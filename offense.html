@@ -565,7 +565,7 @@
         <div class="meta-row">
           <div class="field">
             <label for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
-            <input type="text" id="turnOrderInput" required placeholder="Ex : Monstre 1 > Monstre 2 > Monstre 3 (ou speed tune)" />
+            <input type="text" id="turnOrderInput" required placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" />
           </div>
           <div class="field">
             <label>Tag de l'offense</label>
@@ -575,10 +575,10 @@
                 <span>▾</span>
               </summary>
               <div class="tag-menu" role="listbox" aria-label="Choisir un tag">
-                <button type="button" class="tag-option" data-tag="cleave">cleave</button>
-                <button type="button" class="tag-option" data-tag="cleave cc">cleave cc</button>
-                <button type="button" class="tag-option" data-tag="bruiser">bruiser</button>
-                <button type="button" class="tag-option" data-tag="snipe">snipe</button>
+                <button type="button" class="tag-option" data-tag="cleave">cleave - tuer tout le plus vite (ex: compo lushen)</button>
+                <button type="button" class="tag-option" data-tag="cleave cc">cleave cc - tuer en controllant un max les mobs (ex : team dot)</button>
+                <button type="button" class="tag-option" data-tag="bruiser">bruiser - compo tank (ex : compo byungchul)</button>
+                <button type="button" class="tag-option" data-tag="snipe">snipe - tuer les mobs un par un avec du one shot (ex : compo rigna)</button>
               </div>
             </details>
             <input type="hidden" id="tagInput" value="" />
@@ -588,7 +588,7 @@
         <div class="form-grid">
           <div class="field">
             <label for="runesInput">Runages joués (sets, stats clés, vitesses/ordres)</label>
-            <textarea id="runesInput" required placeholder="Ex : Monstre 1 : Violent/Will (+140 SPD)&#10;Monstre 2 : Rage/Blade (+190% DCC)&#10;Monstre 3 : Violent/Nemesis"></textarea>
+            <textarea id="runesInput" required placeholder="Ex : Leader : Violent/Will (+140 SPD)&#10;Monstre 2 : Rage/Blade (+190% DCC)&#10;Monstre 3 : Violent/Nemesis"></textarea>
           </div>
           <div class="field">
             <label for="tipsInput">Conseils pour la team (cibles, ordre de jeu, pièges)</label>
@@ -653,12 +653,16 @@
 
     function buildThreeMonsterSlots() {
       slotsGrid.innerHTML = "";
+      const slotLabels = ["Leader", "Monstre 2", "Monstre 3"];
+
       for (let i = 0; i < 3; i += 1) {
+        const labelText = slotLabels[i];
+        const isLeader = i === 0;
         const box = document.createElement("div");
         box.className = "slot-box";
         box.innerHTML = `
-          <div class="slot-label">Monstre ${i + 1}</div>
-          <input type="text" id="swFilter${i}" placeholder="Filtrer monstre ${i + 1}..." />
+          <div class="slot-label">${labelText}</div>
+          <input type="text" id="swFilter${i}" placeholder="${isLeader ? "Filtrer le leader..." : `Filtrer monstre ${i + 1}...`}" />
           <select id="swSelect${i}" required>
             <option value="">Chargement des monstres SW...</option>
           </select>
@@ -739,7 +743,8 @@
         m.name.toLowerCase().includes(q) || m.element.toLowerCase().includes(q)
       );
 
-      selectEl.innerHTML = `<option value="">-- Choisir monstre ${slotIndex + 1} (${filtered.length}) --</option>`;
+      const slotName = slotIndex === 0 ? "le leader" : `monstre ${slotIndex + 1}`;
+      selectEl.innerHTML = `<option value="">-- Choisir ${slotName} (${filtered.length}) --</option>`;
       filtered.forEach((m) => {
         const opt = document.createElement("option");
         opt.value = String(m.id);
@@ -938,7 +943,7 @@
         const val = document.getElementById(`swSelect${i}`).value;
         const found = swMonsters.find((m) => String(m.id) === val);
         if (!found) {
-          alert(`Merci de sélectionner le Monstre ${i + 1}.`);
+          alert(i === 0 ? "Merci de sélectionner le leader." : `Merci de sélectionner le Monstre ${i + 1}.`);
           return;
         }
         selectedMonsters.push({
