@@ -312,6 +312,34 @@
       margin-bottom: 0.35rem;
     }
 
+    .runes-wrapper {
+      position: relative;
+    }
+
+    .runes-hint {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.8rem;
+      right: 0.8rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: rgba(184, 169, 172, 0.55);
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      display: none;
+    }
+
+    .runes-hint.visible {
+      display: block;
+    }
+
+    .runes-hint-prefix {
+      visibility: hidden;
+    }
+
     input, select, textarea {
       width: 100%;
       padding: 0.65rem 0.8rem;
@@ -321,6 +349,7 @@
       color: var(--text-main);
       font-family: inherit;
       font-size: 0.92rem;
+      line-height: 1.45;
     }
 
     textarea {
@@ -588,7 +617,12 @@
         <div class="form-grid">
           <div class="field">
             <label for="runesInput">Runages joués (sets, stats clés, vitesses/ordres)</label>
-            <textarea id="runesInput" required placeholder="Nom du monstre :&#10;artéfacts :"></textarea>
+            <div class="runes-wrapper">
+              <textarea id="runesInput" required></textarea>
+              <div id="runesHint" class="runes-hint" aria-hidden="true">
+                <span id="runesHintPrefix" class="runes-hint-prefix">Nom du monstre :</span> set de runes - 2/4/6 - les stats à prioriser
+              </div>
+            </div>
           </div>
           <div class="field">
             <label for="tipsInput">Conseils pour la team (cibles, ordre de jeu, pièges)</label>
@@ -621,6 +655,8 @@
     const slotsGrid = document.getElementById("slotsGrid");
     const siegeForm = document.getElementById("siegeForm");
     const runesInput = document.getElementById("runesInput");
+    const runesHint = document.getElementById("runesHint");
+    const runesHintPrefix = document.getElementById("runesHintPrefix");
     const offenseSearchInput = document.getElementById("offenseSearchInput");
     const offenseGrid = document.getElementById("offenseGrid");
     const tagDropdown = document.getElementById("tagDropdown");
@@ -665,6 +701,26 @@
       return chosen;
     }
 
+    function updateRunesHint() {
+      if (!runesInput || !runesHint || !runesHintPrefix) return;
+      const lines = runesInput.value.split("\n");
+      const firstLine = lines[0] || "";
+      const chosen = getChosenMonsters();
+      const firstMonsterPrefix = chosen[0] ? `${chosen[0].name} :` : "Nom du monstre :";
+
+      const isUntouchedFirstLine =
+        firstLine.trim() === "" || firstLine.trim() === firstMonsterPrefix;
+
+      if (!isUntouchedFirstLine) {
+        runesHint.classList.remove("visible");
+        return;
+      }
+
+      runesHintPrefix.textContent = firstLine.trim() !== "" ? firstLine : firstMonsterPrefix;
+      runesHint.classList.add("visible");
+      runesHint.scrollTop = runesInput.scrollTop;
+    }
+
     function syncRunesTemplate() {
       if (!runesInput) return;
       const chosen = getChosenMonsters();
@@ -672,6 +728,7 @@
         if (!runesInput.dataset.userEdited || runesInput.value.trim() === "") {
           runesInput.value = "";
         }
+        updateRunesHint();
         return;
       }
 
@@ -712,7 +769,19 @@
       });
 
       runesInput.value = blocks.join("\n\n");
+      updateRunesHint();
     }
+
+    runesInput.addEventListener("input", () => {
+      runesInput.dataset.userEdited = "true";
+      updateRunesHint();
+    });
+
+    runesInput.addEventListener("scroll", () => {
+      if (runesHint) {
+        runesHint.scrollTop = runesInput.scrollTop;
+      }
+    });
 
     function buildThreeMonsterSlots() {
       slotsGrid.innerHTML = "";
@@ -1013,6 +1082,8 @@
         updateSlotPreview(i);
       }
       runesInput.value = "";
+      delete runesInput.dataset.userEdited;
+      updateRunesHint();
     }
 
     siegeForm.addEventListener("submit", async (e) => {
@@ -1118,10 +1189,12 @@
       for (let i = 0; i < 3; i += 1) {
         populateSlotSelect(i);
       }
+      updateRunesHint();
     }
 
     (async function initPage() {
       buildThreeMonsterSlots();
+      updateRunesHint();
       await loadCurrentDiscordUser();
       await fetchOffenses();
       await initSwarfarm();
