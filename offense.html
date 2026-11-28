@@ -228,6 +228,76 @@
       line-height: 1.25;
     }
 
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tag-dropdown {
+      position: relative;
+    }
+
+    .tag-summary {
+      list-style: none;
+      cursor: pointer;
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #110f10;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .tag-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tag-dropdown[open] .tag-summary {
+      border-color: rgba(255, 120, 136, 0.5);
+    }
+
+    .tag-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 0.35rem);
+      background: linear-gradient(160deg, rgba(28, 11, 15, 0.98), rgba(12, 9, 10, 0.99));
+      border: 1px solid rgba(255, 120, 136, 0.35);
+      border-radius: 8px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+      z-index: 50;
+    }
+
+    .tag-option {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tag-option:hover,
+    .tag-option.selected {
+      background: rgba(107, 15, 26, 0.65);
+      border-color: rgba(255, 120, 136, 0.45);
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -294,6 +364,27 @@
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+    }
+
+    .pink-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .offense-tag-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffd6dc;
+      background: rgba(122, 18, 32, 0.75);
+      border: 1px solid rgba(255, 130, 146, 0.5);
     }
 
     .pink-card-header {
@@ -436,6 +527,7 @@
 
     @media (max-width: 900px) {
       .slots-grid,
+      .meta-row,
       .form-grid,
       .pink-grid {
         grid-template-columns: 1fr;
@@ -470,10 +562,33 @@
       <form id="siegeForm">
         <div class="slots-grid" id="slotsGrid"></div>
 
+        <div class="meta-row">
+          <div class="field">
+            <label for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
+            <input type="text" id="turnOrderInput" required placeholder="Ex : Monstre 1 > Monstre 2 > Monstre 3 (ou speed tune)" />
+          </div>
+          <div class="field">
+            <label>Tag de l'offense</label>
+            <details class="tag-dropdown" id="tagDropdown">
+              <summary class="tag-summary">
+                <span id="tagSelectedLabel">Choisir un tag...</span>
+                <span>▾</span>
+              </summary>
+              <div class="tag-menu" role="listbox" aria-label="Choisir un tag">
+                <button type="button" class="tag-option" data-tag="cleave">cleave</button>
+                <button type="button" class="tag-option" data-tag="cleave cc">cleave cc</button>
+                <button type="button" class="tag-option" data-tag="bruiser">bruiser</button>
+                <button type="button" class="tag-option" data-tag="snipe">snipe</button>
+              </div>
+            </details>
+            <input type="hidden" id="tagInput" value="" />
+          </div>
+        </div>
+
         <div class="form-grid">
           <div class="field">
             <label for="runesInput">Runages joués (sets, stats clés, vitesses/ordres)</label>
-            <textarea id="runesInput" required placeholder="Ex : Leader : Violent/Will (+140 SPD)&#10;Monstre 2 : Rage/Blade (+190% DCC)&#10;Monstre 3 : Violent/Nemesis"></textarea>
+            <textarea id="runesInput" required placeholder="Ex : Monstre 1 : Violent/Will (+140 SPD)&#10;Monstre 2 : Rage/Blade (+190% DCC)&#10;Monstre 3 : Violent/Nemesis"></textarea>
           </div>
           <div class="field">
             <label for="tipsInput">Conseils pour la team (cibles, ordre de jeu, pièges)</label>
@@ -486,7 +601,7 @@
     </section>
 
     <div class="search-bar-wrap">
-      <input type="text" id="offenseSearchInput" placeholder="Rechercher une offense siège (monstre, rune, conseil, auteur)..." />
+      <input type="text" id="offenseSearchInput" placeholder="Rechercher une offense siège (monstre, tag, turn order, rune, conseil, auteur)..." />
     </div>
 
     <section class="pink-grid" id="offenseGrid"></section>
@@ -507,12 +622,33 @@
     const siegeForm = document.getElementById("siegeForm");
     const offenseSearchInput = document.getElementById("offenseSearchInput");
     const offenseGrid = document.getElementById("offenseGrid");
+    const tagDropdown = document.getElementById("tagDropdown");
+    const tagSelectedLabel = document.getElementById("tagSelectedLabel");
+    const tagInput = document.getElementById("tagInput");
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
       if (menu && menu.open && !menu.contains(e.target)) {
         menu.open = false;
       }
+      if (tagDropdown && tagDropdown.open && !tagDropdown.contains(e.target)) {
+        tagDropdown.open = false;
+      }
+    });
+
+    function setSelectedTag(tagValue) {
+      tagInput.value = tagValue || "";
+      tagSelectedLabel.textContent = tagValue || "Choisir un tag...";
+      document.querySelectorAll(".tag-option").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.tag === tagValue);
+      });
+      if (tagDropdown) tagDropdown.open = false;
+    }
+
+    document.querySelectorAll(".tag-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSelectedTag(btn.dataset.tag || "");
+      });
     });
 
     function buildThreeMonsterSlots() {
@@ -648,6 +784,8 @@
           .toLowerCase();
         return (
           monstersText.includes(q) ||
+          (item.tag || "").toLowerCase().includes(q) ||
+          (item.turnOrder || "").toLowerCase().includes(q) ||
           (item.runes || "").toLowerCase().includes(q) ||
           (item.tips || "").toLowerCase().includes(q) ||
           (item.author || "").toLowerCase().includes(q)
@@ -671,10 +809,21 @@
           )
           .join("");
 
+        const tagBadgeHtml = item.tag
+          ? `<span class="offense-tag-badge">${item.tag}</span>`
+          : `<span></span>`;
+
         card.innerHTML = `
+          <div class="pink-card-top">
+            ${tagBadgeHtml}
+            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+          </div>
           <div class="pink-card-header">
             <div class="trio-row">${trioHtml}</div>
-            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+          </div>
+          <div>
+            <div class="pink-section-title">Turn order</div>
+            <p class="pink-section-text"></p>
           </div>
           <div>
             <div class="pink-section-title">Runages joués</div>
@@ -694,8 +843,9 @@
         `;
 
         const sections = card.querySelectorAll(".pink-section-text");
-        sections[0].textContent = item.runes || "";
-        sections[1].textContent = item.tips || "";
+        sections[0].textContent = item.turnOrder || "-";
+        sections[1].textContent = item.runes || "";
+        sections[2].textContent = item.tips || "";
         card.querySelector(".pink-author").textContent = `Par ${item.author || "Anonyme"}`;
 
         const likedBy = Array.isArray(item.likedBy) ? item.likedBy.map(String) : [];
@@ -806,12 +956,21 @@
         return;
       }
 
+      const turnOrder = document.getElementById("turnOrderInput").value.trim();
+      const tag = tagInput.value.trim();
       const runes = document.getElementById("runesInput").value.trim();
       const tips = document.getElementById("tipsInput").value.trim();
       const author = currentDiscordUser || "Membre Discord";
 
+      if (!tag) {
+        alert("Merci de choisir un tag (cleave, cleave cc, bruiser ou snipe).");
+        return;
+      }
+
       const payload = {
         monsters: selectedMonsters,
+        turnOrder,
+        tag,
         runes,
         tips
       };
@@ -828,6 +987,7 @@
         if (res.ok) {
           await fetchOffenses();
           siegeForm.reset();
+          setSelectedTag("");
           for (let i = 0; i < 3; i += 1) updateSlotPreview(i);
           return;
         }
@@ -848,6 +1008,7 @@
       saveLocalFallback(savedOffenses);
       renderOffenseCards();
       siegeForm.reset();
+      setSelectedTag("");
       for (let i = 0; i < 3; i += 1) updateSlotPreview(i);
     });
 
