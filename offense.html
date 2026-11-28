@@ -324,11 +324,11 @@
       font-family: inherit;
       font-size: 0.92rem;
       line-height: 1.45;
-      color: rgba(184, 169, 172, 0.55);
+      text-align: left;
       pointer-events: none;
-      white-space: pre-wrap;
-      word-break: break-word;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
       display: none;
     }
 
@@ -337,7 +337,11 @@
     }
 
     .runes-hint-prefix {
-      visibility: hidden;
+      opacity: 0;
+    }
+
+    .runes-hint-example {
+      color: rgba(184, 169, 172, 0.55);
     }
 
     input, select, textarea {
@@ -620,7 +624,7 @@
             <div class="runes-wrapper">
               <textarea id="runesInput" required></textarea>
               <div id="runesHint" class="runes-hint" aria-hidden="true">
-                <span id="runesHintPrefix" class="runes-hint-prefix">Nom du monstre :</span> set de runes - 2/4/6 - les stats à prioriser
+                <span id="runesHintPrefix" class="runes-hint-prefix">Nom du monstre :</span> <span class="runes-hint-example">set de runes - 2/4/6 - les stats à prioriser</span>
               </div>
             </div>
           </div>
@@ -701,6 +705,14 @@
       return chosen;
     }
 
+    function ensureDefaultRunesTemplate() {
+      if (!runesInput) return;
+      const chosen = getChosenMonsters();
+      if (chosen.length === 0 && !runesInput.dataset.userEdited && runesInput.value.trim() === "") {
+        runesInput.value = "Nom du monstre :\nartéfacts :";
+      }
+    }
+
     function updateRunesHint() {
       if (!runesInput || !runesHint || !runesHintPrefix) return;
       const lines = runesInput.value.split("\n");
@@ -726,7 +738,7 @@
       const chosen = getChosenMonsters();
       if (chosen.length === 0) {
         if (!runesInput.dataset.userEdited || runesInput.value.trim() === "") {
-          runesInput.value = "";
+          runesInput.value = "Nom du monstre :\nartéfacts :";
         }
         updateRunesHint();
         return;
@@ -735,7 +747,7 @@
       const existingBlocks = runesInput.value
         .split(/\n\s*\n/)
         .map((b) => b.trim())
-        .filter(Boolean);
+        .filter((b) => b && !b.toLowerCase().startsWith("nom du monstre :"));
 
       const blocks = chosen.map((monster, index) => {
         const headerLine = `${monster.name} :`;
@@ -1083,6 +1095,7 @@
       }
       runesInput.value = "";
       delete runesInput.dataset.userEdited;
+      ensureDefaultRunesTemplate();
       updateRunesHint();
     }
 
@@ -1189,11 +1202,13 @@
       for (let i = 0; i < 3; i += 1) {
         populateSlotSelect(i);
       }
+      ensureDefaultRunesTemplate();
       updateRunesHint();
     }
 
     (async function initPage() {
       buildThreeMonsterSlots();
+      ensureDefaultRunesTemplate();
       updateRunesHint();
       await loadCurrentDiscordUser();
       await fetchOffenses();
