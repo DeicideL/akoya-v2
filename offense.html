@@ -324,7 +324,7 @@
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 150px;
       resize: vertical;
     }
 
@@ -588,7 +588,7 @@
         <div class="form-grid">
           <div class="field">
             <label for="runesInput">Runages joués (sets, stats clés, vitesses/ordres)</label>
-            <textarea id="runesInput" required placeholder="Ex : Leader : Violent/Will (+140 SPD)&#10;Monstre 2 : Rage/Blade (+190% DCC)&#10;Monstre 3 : Violent/Nemesis"></textarea>
+            <textarea id="runesInput" required placeholder="Nom du monstre :&#10;artéfacts :"></textarea>
           </div>
           <div class="field">
             <label for="tipsInput">Conseils pour la team (cibles, ordre de jeu, pièges)</label>
@@ -620,6 +620,7 @@
 
     const slotsGrid = document.getElementById("slotsGrid");
     const siegeForm = document.getElementById("siegeForm");
+    const runesInput = document.getElementById("runesInput");
     const offenseSearchInput = document.getElementById("offenseSearchInput");
     const offenseGrid = document.getElementById("offenseGrid");
     const tagDropdown = document.getElementById("tagDropdown");
@@ -651,6 +652,68 @@
       });
     });
 
+    function getChosenMonsters() {
+      const chosen = [];
+      for (let i = 0; i < 3; i += 1) {
+        const selectEl = document.getElementById(`swSelect${i}`);
+        if (!selectEl) continue;
+        const found = swMonsters.find((m) => String(m.id) === selectEl.value);
+        if (found) {
+          chosen.push(found);
+        }
+      }
+      return chosen;
+    }
+
+    function syncRunesTemplate() {
+      if (!runesInput) return;
+      const chosen = getChosenMonsters();
+      if (chosen.length === 0) {
+        if (!runesInput.dataset.userEdited || runesInput.value.trim() === "") {
+          runesInput.value = "";
+        }
+        return;
+      }
+
+      const existingBlocks = runesInput.value
+        .split(/\n\s*\n/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+
+      const blocks = chosen.map((monster, index) => {
+        const headerLine = `${monster.name} :`;
+        const artifactLine = "artéfacts :";
+        const prevBlock = existingBlocks[index] || "";
+        const prevLines = prevBlock.split("\n");
+
+        const runeExtra = prevLines
+          .slice(1)
+          .filter((line) => !line.trim().toLowerCase().startsWith("artéfacts") && !line.trim().toLowerCase().startsWith("artefacts"))
+          .join("\n")
+          .trimEnd();
+
+        const artifactIndex = prevLines.findIndex(
+          (line) => line.trim().toLowerCase().startsWith("artéfacts") || line.trim().toLowerCase().startsWith("artefacts")
+        );
+        const artifactExtra = artifactIndex !== -1
+          ? prevLines
+              .slice(artifactIndex)
+              .join("\n")
+              .replace(/^art[ée]facts\s*:\s*/i, "")
+              .trimEnd()
+          : "";
+
+        const lines = [headerLine];
+        if (runeExtra) {
+          lines.push(runeExtra);
+        }
+        lines.push(artifactExtra ? `${artifactLine} ${artifactExtra}` : artifactLine);
+        return lines.join("\n");
+      });
+
+      runesInput.value = blocks.join("\n\n");
+    }
+
     function buildThreeMonsterSlots() {
       slotsGrid.innerHTML = "";
       const slotLabels = ["Leader", "Monstre 2", "Monstre 3"];
@@ -676,7 +739,10 @@
         const filterEl = document.getElementById(`swFilter${i}`);
         const selectEl = document.getElementById(`swSelect${i}`);
         filterEl.addEventListener("input", () => populateSlotSelect(i, filterEl.value));
-        selectEl.addEventListener("change", () => updateSlotPreview(i));
+        selectEl.addEventListener("change", () => {
+          updateSlotPreview(i);
+          syncRunesTemplate();
+        });
       }
     }
 
@@ -758,6 +824,7 @@
         selectEl.value = previousVal;
       }
       updateSlotPreview(slotIndex);
+      syncRunesTemplate();
     }
 
     function updateSlotPreview(slotIndex) {
@@ -935,6 +1002,19 @@
       });
     }
 
+    function resetFormAfterSubmit() {
+      siegeForm.reset();
+      setSelectedTag("");
+      for (let i = 0; i < 3; i += 1) {
+        const filterEl = document.getElementById(`swFilter${i}`);
+        const selectEl = document.getElementById(`swSelect${i}`);
+        if (filterEl) filterEl.value = "";
+        if (selectEl) selectEl.value = "";
+        updateSlotPreview(i);
+      }
+      runesInput.value = "";
+    }
+
     siegeForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -963,7 +1043,7 @@
 
       const turnOrder = document.getElementById("turnOrderInput").value.trim();
       const tag = tagInput.value.trim();
-      const runes = document.getElementById("runesInput").value.trim();
+      const runes = runesInput.value.trim();
       const tips = document.getElementById("tipsInput").value.trim();
       const author = currentDiscordUser || "Membre Discord";
 
@@ -991,9 +1071,7 @@
         });
         if (res.ok) {
           await fetchOffenses();
-          siegeForm.reset();
-          setSelectedTag("");
-          for (let i = 0; i < 3; i += 1) updateSlotPreview(i);
+          resetFormAfterSubmit();
           return;
         }
       } catch {
@@ -1012,9 +1090,7 @@
       savedOffenses = [localItem, ...savedOffenses];
       saveLocalFallback(savedOffenses);
       renderOffenseCards();
-      siegeForm.reset();
-      setSelectedTag("");
-      for (let i = 0; i < 3; i += 1) updateSlotPreview(i);
+      resetFormAfterSubmit();
     });
 
     offenseSearchInput.addEventListener("input", renderOffenseCards);
