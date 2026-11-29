@@ -505,7 +505,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v5";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v6";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -517,7 +517,7 @@
     const NON_PLAYABLE_PREFIXES = ["angelmon", "king angelmon", "devilmon", "rainbowmon", "super angelmon"];
 
     let swCatalogById = new Map();
-    let swCatalogByFamilyElem = new Map();
+    let swCatalogByNameElem = new Map();
     let currentParsedPayload = null;
     let guildProfiles = [];
     let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
@@ -597,16 +597,14 @@
         list.forEach((m) => {
           if (isNonPlayableName(m.name)) return;
           const idNum = Number(m.id || m.unit_master_id || 0);
+          const masterNum = Number(m.unit_master_id || 0);
           if (idNum > 0) swCatalogById.set(idNum, m);
-          if (m.unit_master_id) swCatalogById.set(Number(m.unit_master_id), m);
+          if (masterNum > 0) swCatalogById.set(masterNum, m);
 
-          const famPrefix = String(m.unit_master_id || m.id || "").slice(0, 3);
           const elem = String(m.element || "").toLowerCase();
-          if (famPrefix && elem) {
-            const famKey = `${famPrefix}_${elem}`;
-            if (!swCatalogByFamilyElem.has(famKey) || m.is_awakened) {
-              swCatalogByFamilyElem.set(famKey, m);
-            }
+          const baseName = normalizeName(m.name);
+          if (baseName && elem) {
+            swCatalogByNameElem.set(`${baseName}_${elem}`, m);
           }
         });
       } catch {
@@ -625,14 +623,16 @@
     }
 
     function resolveMonsterMeta(unit) {
-      const masterId = Number(unit?.unit_master_id || unit?.master_id || unit?.id || 0);
+      const masterId = Number(unit?.unit_master_id || unit?.master_id || 0);
+      if (!masterId) return null;
+
       const attr = Number(unit?.attribute || 0);
       const elemMap = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
-      const elem = elemMap[attr] || "";
+      const elemFromAttr = elemMap[attr] || "";
 
       const exact = swCatalogById.get(masterId);
       if (exact) {
-        const resolvedElem = String(exact.element || elem || "").toLowerCase();
+        const resolvedElem = String(exact.element || elemFromAttr || "").toLowerCase();
         const stars = Number(exact.natural_stars || exact.base_stars || 0) || inferStarsFromMasterId(masterId, unit?.class);
         return {
           ...exact,
@@ -641,141 +641,76 @@
         };
       }
 
-      const famPrefix = String(masterId).slice(0, 3);
-      const famMatch = swCatalogByFamilyElem.get(`${famPrefix}_${elem}`);
-      if (famMatch) {
-        const stars = Number(famMatch.natural_stars || famMatch.base_stars || 0) || inferStarsFromMasterId(masterId, unit?.class);
-        return {
-          ...famMatch,
-          element: String(famMatch.element || elem || "").toLowerCase(),
-          natural_stars: stars
-        };
-      }
-
-      if (masterId > 0) {
-        return {
-          id: masterId,
-          unit_master_id: masterId,
-          name: `Monstre #${masterId}`,
-          element: elem || "unknown",
-          natural_stars: inferStarsFromMasterId(masterId, unit?.class),
-          image_filename: null
-        };
-      }
-
-      return null;
-    }
-
-    function extractQuantity(obj, fallback = 1) {
-      if (!obj || typeof obj !== "object") return fallback;
-      const candidates = [
-        obj.quantity,
-        obj.count,
-        obj.num,
-        obj.monster_num,
-        obj.amount,
-        obj.unit_count
-      ];
-      for (const c of candidates) {
-        const n = Number(c);
-        if (Number.isFinite(n) && n > 0) return n;
-      }
-      return fallback;
-    }
-
-    function collectMonsterArrays(rawJson) {
-      const detailedArrays = [];
-      const sealedArrays = [];
-      const seenRefs = new Set();
-
-      const addArray = (arr, forceSealed = false) => {
-        if (!Array.isArray(arr) || seenRefs.has(arr)) return;
-        seenRefs.add(arr);
-        if (forceSealed) sealedArrays.push(arr);
-        else detailedArrays.push(arr);
-      };
-
-      // Listes classiques d'unités (sorties & stockage)
-      addArray(rawJson.unit_list, false);
-      addArray(rawJson.unit_storage_list, false);
-
-      // Autel de scellement (invoqué & normal, y compris si imbriqué dans un objet)
-      const knownSealedKeys = [
-        "unit_storage_normal_list",
-        "sealed_unit_list",
-        "unit_storage_sealed_list",
-        "summoned_storage_list",
-        "unit_sealed_list",
-        "seal_unit_list",
-        "sealed_monsters",
-        "normal_sealed_list",
-        "summoned_sealed_list"
-      ];
-
-      knownSealedKeys.forEach((key) => {
-        if (Array.isArray(rawJson[key])) addArray(rawJson[key], true);
-      });
-
-      // Recherche récursive légère de tout tableau contenant des objets avec unit_master_id ou master_id
-      const scanObject = (obj, depth = 0) => {
-        if (!obj || typeof obj !== "object" || depth > 3) return;
-        for (const [key, val] of Object.entries(obj)) {
-          if (Array.isArray(val) && !seenRefs.has(val) && val.length > 0) {
-            const sample = val.find((item) => item && typeof item === "object" && (item.unit_master_id || item.master_id));
-            if (sample) {
-              const hasQtyField =
-                typeof sample.quantity === "number" ||
-                typeof sample.count === "number" ||
-                typeof sample.num === "number" ||
-                typeof sample.monster_num === "number";
-              const isSealedKey = /seal|scell|storage|summon/i.test(key);
-              addArray(val, Boolean(hasQtyField || (isSealedKey && !sample.unit_level)));
-            }
-          } else if (val && typeof val === "object" && !Array.isArray(val)) {
-            scanObject(val, depth + 1);
-          }
+      // Tentative via forme non éveillée / éveillée (dans SWEX, le chiffre des dizaines sur 5+ chiffres varie selon l'éveil)
+      const s = String(masterId);
+      if (s.length >= 5) {
+        const unawakenedCandidate = Number(s.slice(0, -2) + "0" + s.slice(-1));
+        const candMatch = swCatalogById.get(unawakenedCandidate);
+        if (candMatch) {
+          const resolvedElem = String(candMatch.element || elemFromAttr || "").toLowerCase();
+          const stars = Number(candMatch.natural_stars || candMatch.base_stars || 0) || inferStarsFromMasterId(masterId, unit?.class);
+          return {
+            ...candMatch,
+            element: resolvedElem,
+            natural_stars: stars
+          };
         }
+      }
+
+      return {
+        id: masterId,
+        unit_master_id: masterId,
+        name: `Monstre #${masterId}`,
+        element: elemFromAttr || "unknown",
+        natural_stars: inferStarsFromMasterId(masterId, unit?.class),
+        image_filename: null
       };
+    }
 
-      scanObject(rawJson, 0);
-
-      return { detailedArrays, sealedArrays };
+    function buildCanonicalKey(meta, masterId) {
+      const elem = String(meta?.element || "unknown").toLowerCase();
+      // Si on a un nom connu (éveillé ou base) et des étoiles nat, on regroupe par nom normalisé + élément + étoiles nat
+      if (meta?.name && !String(meta.name).startsWith("Monstre #")) {
+        return `${normalizeName(meta.name)}__${elem}__${Number(meta.natural_stars || 0)}`;
+      }
+      // Sinon clé stricte sur masterId + élément pour ne jamais mélanger deux monstres différents
+      return `id_${masterId}__${elem}`;
     }
 
     function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
-      const { detailedArrays, sealedArrays } = collectMonsterArrays(rawJson);
-      const boxByFamily = new Map();
+      const activeUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
+      const storageUnits = Array.isArray(rawJson.unit_storage_list) ? rawJson.unit_storage_list : [];
+      const sealedNormalUnits = Array.isArray(rawJson.unit_storage_normal_list) ? rawJson.unit_storage_normal_list : [];
+      const sealedSummonedUnits = Array.isArray(rawJson.summoned_storage_list) ? rawJson.summoned_storage_list : [];
 
-      const registerUnitFromObject = (u, overrideQty = null, forceSixStar = null) => {
+      const boxMap = new Map();
+
+      const addUnit = (u, qty, forceSixStar) => {
         const masterId = Number(u?.unit_master_id || u?.master_id || 0);
-        if (!masterId) return;
-
-        const qty = overrideQty !== null ? Number(overrideQty) : extractQuantity(u, 1);
-        if (!Number.isFinite(qty) || qty <= 0) return;
+        const count = Number(qty);
+        if (!masterId || !Number.isFinite(count) || count <= 0) return;
 
         const meta = resolveMonsterMeta(u);
         if (!meta || isNonPlayableName(meta.name)) return;
 
-        const famId = String(meta.family_id || meta.unit_master_id || meta.id).slice(0, 3);
+        const key = buildCanonicalKey(meta, masterId);
         const elem = String(meta.element || "unknown").toLowerCase();
-        const famKey = `${famId}_${elem}`;
         const natStars = Number(meta.natural_stars || 0);
         const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
         const stars = Number(u?.class || 0);
         const level = Number(u?.unit_level || 0);
-        const isSixStarMax = forceSixStar !== null ? forceSixStar : (stars === 6 && level === 40);
+        const isSixStarMax = forceSixStar !== null ? Boolean(forceSixStar) : (stars === 6 && level === 40);
         const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
 
-        let entry = boxByFamily.get(famKey);
+        let entry = boxMap.get(key);
         if (!entry) {
           entry = {
-            famKey,
-            familyId: famId,
-            id: meta.id,
+            key,
+            id: meta.id || masterId,
             name: meta.name,
             element: elem,
             naturalStars: natStars,
@@ -784,54 +719,44 @@
             readyCount: 0,
             unbuiltCount: 0
           };
-          boxByFamily.set(famKey, entry);
+          boxMap.set(key, entry);
         }
 
         if (isAwakened && meta.image_filename) {
-          entry.id = meta.id;
+          entry.id = meta.id || masterId;
           entry.name = meta.name;
           entry.imageUrl = imgUrl;
         }
 
-        entry.totalCount += qty;
+        entry.totalCount += count;
         if (isSixStarMax) {
-          entry.readyCount += qty;
+          entry.readyCount += count;
         } else {
-          entry.unbuiltCount += qty;
+          entry.unbuiltCount += count;
         }
       };
 
-      // Unités sorties & stockage détaillé
-      detailedArrays.forEach((arr) => {
-        arr.forEach((u) => {
-          const isSealedEntry = !u?.unit_level && (
-            typeof u?.quantity === "number" ||
-            typeof u?.count === "number" ||
-            typeof u?.num === "number" ||
-            typeof u?.monster_num === "number"
-          );
-          if (isSealedEntry) {
-            registerUnitFromObject(u, extractQuantity(u, 1), false);
-          } else {
-            registerUnitFromObject(u, 1, null);
-          }
-        });
+      // 1. Unités actives (sorties) et stockage classique
+      [...activeUnits, ...storageUnits].forEach((u) => {
+        if (u && typeof u.quantity === "number" && !u.unit_level) {
+          addUnit(u, u.quantity, false);
+        } else {
+          addUnit(u, 1, null);
+        }
       });
 
-      // Autel de scellement (invoqué & normal)
-      sealedArrays.forEach((arr) => {
-        arr.forEach((s) => {
-          registerUnitFromObject(s, extractQuantity(s, 1), false);
-        });
+      // 2. Autel de scellement normal et invoqué
+      [...sealedNormalUnits, ...sealedSummonedUnits].forEach((s) => {
+        const q = Number(s?.quantity ?? 1);
+        addUnit(s, q > 0 ? q : 1, false);
       });
 
-      const allEntries = Array.from(boxByFamily.values()).filter((m) => m.totalCount > 0);
+      const allEntries = Array.from(boxMap.values()).filter((m) => m.totalCount > 0);
       const isElem = (el) => ["fire", "water", "wind"].includes(el);
       const isLD = (el) => ["light", "dark"].includes(el);
-
       const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name);
 
-      // Doublons montés (6★40) : affiche le nombre total (incluant le monstre de base + autel de scellement)
+      // Doublons montés (6★40) : au moins 2 exemplaires 6★40, affiche le total possédé (incluant base + autel)
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
         .sort(sortByTotalDesc);
@@ -861,7 +786,7 @@
         wizardName,
         jsonDate,
         updatedAt: nowIso,
-        boxMap: Object.fromEntries(boxByFamily),
+        boxMap: Object.fromEntries(boxMap),
         allMonsters: allEntries,
         builtNat4ElemDoubles,
         builtNat4LDDoubles,
@@ -892,8 +817,8 @@
           const val = Number(m[countField] ?? 0);
           const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
           const label = showNumber
-            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Total possédé: ${val} (dont 6★40: ${m.readyCount || 0})`
-            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté (x${m.unbuiltCount || 1})`;
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Total: ${val} (6★40: ${m.readyCount || 0})`
+            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
 
           return `
             <div class="mob-badge" title="${label}">
