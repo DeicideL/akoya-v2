@@ -285,7 +285,7 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 0.75rem;
       margin-bottom: 1rem;
     }
@@ -323,6 +323,11 @@
       padding: 0.95rem;
       background: #0c0a0e;
       border: 1px solid rgba(255, 190, 198, 0.15);
+      margin-bottom: 0.9rem;
+    }
+
+    .box-card:last-child {
+      margin-bottom: 0;
     }
 
     .box-card-title {
@@ -376,10 +381,13 @@
       color: #fff;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1200px) {
       .summary-strip {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
+    }
+
+    @media (max-width: 1120px) {
       .built-dupes-grid {
         grid-template-columns: 1fr;
       }
@@ -387,7 +395,7 @@
 
     @media (max-width: 640px) {
       .summary-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
       }
       .mob-badge {
         width: 48px;
@@ -471,6 +479,10 @@
           <div class="kpi-val" id="kpiBuiltNat5LD">0</div>
         </div>
         <div class="kpi-card">
+          <div class="kpi-label">2★ &amp; 3★ Nat montés (doubles)</div>
+          <div class="kpi-val" id="kpiBuiltNat23All">0</div>
+        </div>
+        <div class="kpi-card">
           <div class="kpi-label">Possédés non montés (1★-5★ nat)</div>
           <div class="kpi-val" id="kpiUnbuiltAll">0</div>
         </div>
@@ -496,6 +508,11 @@
       </div>
 
       <div class="box-card">
+        <h3 class="box-card-title" id="builtNat23AllTitle">2★ &amp; 3★ Nat montés (tous attributs) — Doubles (0)</h3>
+        <div class="monster-mini-grid" id="builtNat23AllGrid"></div>
+      </div>
+
+      <div class="box-card">
         <h3 class="box-card-title" id="unbuiltAllTitle">Monstres possédés non montés (5★ à 1★ nat) — sans nombre (0)</h3>
         <div class="monster-mini-grid" id="unbuiltAllGrid"></div>
       </div>
@@ -505,7 +522,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v6";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v7";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -641,7 +658,6 @@
         };
       }
 
-      // Tentative via forme non éveillée / éveillée (dans SWEX, le chiffre des dizaines sur 5+ chiffres varie selon l'éveil)
       const s = String(masterId);
       if (s.length >= 5) {
         const unawakenedCandidate = Number(s.slice(0, -2) + "0" + s.slice(-1));
@@ -669,11 +685,9 @@
 
     function buildCanonicalKey(meta, masterId) {
       const elem = String(meta?.element || "unknown").toLowerCase();
-      // Si on a un nom connu (éveillé ou base) et des étoiles nat, on regroupe par nom normalisé + élément + étoiles nat
       if (meta?.name && !String(meta.name).startsWith("Monstre #")) {
         return `${normalizeName(meta.name)}__${elem}__${Number(meta.natural_stars || 0)}`;
       }
-      // Sinon clé stricte sur masterId + élément pour ne jamais mélanger deux monstres différents
       return `id_${masterId}__${elem}`;
     }
 
@@ -736,7 +750,6 @@
         }
       };
 
-      // 1. Unités actives (sorties) et stockage classique
       [...activeUnits, ...storageUnits].forEach((u) => {
         if (u && typeof u.quantity === "number" && !u.unit_level) {
           addUnit(u, u.quantity, false);
@@ -745,7 +758,6 @@
         }
       });
 
-      // 2. Autel de scellement normal et invoqué
       [...sealedNormalUnits, ...sealedSummonedUnits].forEach((s) => {
         const q = Number(s?.quantity ?? 1);
         addUnit(s, q > 0 ? q : 1, false);
@@ -756,7 +768,6 @@
       const isLD = (el) => ["light", "dark"].includes(el);
       const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name);
 
-      // Doublons montés (6★40) : au moins 2 exemplaires 6★40, affiche le total possédé (incluant base + autel)
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
         .sort(sortByTotalDesc);
@@ -773,7 +784,10 @@
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
         .sort(sortByTotalDesc);
 
-      // Uniquement les monstres réellement possédés avec au moins 1 exemplaire non monté
+      const builtNat23AllDoubles = allEntries
+        .filter((m) => m.readyCount >= 2 && (m.naturalStars === 2 || m.naturalStars === 3))
+        .sort(sortByTotalDesc);
+
       const unbuiltAllMonsters = allEntries
         .filter((m) => m.unbuiltCount > 0 && m.totalCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
         .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name));
@@ -792,6 +806,7 @@
         builtNat4LDDoubles,
         builtNat5ElemDoubles,
         builtNat5LDDoubles,
+        builtNat23AllDoubles,
         unbuiltAllMonsters
       };
     }
@@ -842,6 +857,7 @@
       const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
       const n5Elem = Array.isArray(profile.builtNat5ElemDoubles) ? profile.builtNat5ElemDoubles : [];
       const n5LD = Array.isArray(profile.builtNat5LDDoubles) ? profile.builtNat5LDDoubles : [];
+      const n23All = Array.isArray(profile.builtNat23AllDoubles) ? profile.builtNat23AllDoubles : [];
       const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters)
         ? profile.unbuiltAllMonsters.filter((m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0)
         : [];
@@ -850,6 +866,7 @@
       document.getElementById("kpiBuiltNat4LD").textContent = String(n4LD.length);
       document.getElementById("kpiBuiltNat5Elem").textContent = String(n5Elem.length);
       document.getElementById("kpiBuiltNat5LD").textContent = String(n5LD.length);
+      document.getElementById("kpiBuiltNat23All").textContent = String(n23All.length);
       document.getElementById("kpiUnbuiltAll").textContent = String(unbuiltAll.length);
 
       renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
@@ -868,6 +885,11 @@
         prefix: "x"
       });
       renderMonsterGrid("builtNat5LDGrid", "builtNat5LDTitle", "5★ Nat L&D montés — Doubles", n5LD, {
+        showNumber: true,
+        countField: "totalCount",
+        prefix: "x"
+      });
+      renderMonsterGrid("builtNat23AllGrid", "builtNat23AllTitle", "2★ & 3★ Nat montés (tous attributs) — Doubles", n23All, {
         showNumber: true,
         countField: "totalCount",
         prefix: "x"
@@ -913,7 +935,7 @@
         localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★ tous attr.) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
