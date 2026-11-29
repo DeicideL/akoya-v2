@@ -618,15 +618,15 @@
     }
 
     function resolveMonsterMeta(unit) {
-      const masterId = Number(unit.unit_master_id || unit.master_id || 0);
-      const attr = Number(unit.attribute || 0);
+      const masterId = Number(unit?.unit_master_id || unit?.master_id || 0);
+      const attr = Number(unit?.attribute || 0);
       const elemMap = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
       const elem = elemMap[attr] || "";
 
       const exact = swCatalogById.get(masterId);
       if (exact) {
         const resolvedElem = String(exact.element || elem || "").toLowerCase();
-        const stars = Number(exact.natural_stars || exact.base_stars || 0) || inferStarsFromMasterId(masterId, unit.class);
+        const stars = Number(exact.natural_stars || exact.base_stars || 0) || inferStarsFromMasterId(masterId, unit?.class);
         return {
           ...exact,
           element: resolvedElem,
@@ -637,7 +637,7 @@
       const famPrefix = String(masterId).slice(0, 3);
       const famMatch = swCatalogByFamilyElem.get(`${famPrefix}_${elem}`);
       if (famMatch) {
-        const stars = Number(famMatch.natural_stars || famMatch.base_stars || 0) || inferStarsFromMasterId(masterId, unit.class);
+        const stars = Number(famMatch.natural_stars || famMatch.base_stars || 0) || inferStarsFromMasterId(masterId, unit?.class);
         return {
           ...famMatch,
           element: String(famMatch.element || elem || "").toLowerCase(),
@@ -645,13 +645,13 @@
         };
       }
 
-      if (elem && masterId > 0) {
+      if (masterId > 0) {
         return {
           id: masterId,
           unit_master_id: masterId,
           name: `Monstre #${masterId}`,
-          element: elem,
-          natural_stars: inferStarsFromMasterId(masterId, unit.class),
+          element: elem || "unknown",
+          natural_stars: inferStarsFromMasterId(masterId, unit?.class),
           image_filename: null
         };
       }
@@ -669,14 +669,26 @@
 
       const boxByFamily = new Map();
 
-      const registerUnit = (unitMasterId, quantity, isSixStarMax, isAwakened) => {
-        const meta = resolveMonsterMeta({ unit_master_id: unitMasterId });
+      const registerUnitFromObject = (u, overrideQty = null, forceSixStar = null) => {
+        const masterId = Number(u?.unit_master_id || u?.master_id || 0);
+        if (!masterId) return;
+
+        const qty = overrideQty !== null ? Number(overrideQty) : Number(u?.quantity || 1);
+        if (qty <= 0) return;
+
+        const meta = resolveMonsterMeta(u);
         if (!meta || isNonPlayableName(meta.name)) return;
 
         const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
-        const famKey = `${famPrefix}_${meta.element}`;
+        const elem = meta.element || "unknown";
+        const famKey = `${famPrefix}_${elem}`;
         const natStars = Number(meta.natural_stars || 0);
         const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
+
+        const stars = Number(u?.class || 0);
+        const level = Number(u?.unit_level || 0);
+        const isSixStarMax = forceSixStar !== null ? forceSixStar : (stars === 6 && level === 40);
+        const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
 
         let entry = boxByFamily.get(famKey);
         if (!entry) {
@@ -685,7 +697,7 @@
             familyId: famPrefix,
             id: meta.id,
             name: meta.name,
-            element: meta.element,
+            element: elem,
             naturalStars: natStars,
             imageUrl: imgUrl,
             totalCount: 0,
@@ -695,40 +707,29 @@
           boxByFamily.set(famKey, entry);
         }
 
-        if (isAwakened) {
+        if (isAwakened && meta.image_filename) {
           entry.id = meta.id;
           entry.name = meta.name;
           entry.imageUrl = imgUrl;
         }
 
-        entry.totalCount += quantity;
+        entry.totalCount += qty;
         if (isSixStarMax) {
-          entry.readyCount += quantity;
+          entry.readyCount += qty;
         } else {
-          entry.unbuiltCount += quantity;
+          entry.unbuiltCount += qty;
         }
       };
 
       [...activeUnits, ...storageUnits].forEach((u) => {
-        const masterId = Number(u.unit_master_id || 0);
-        if (!masterId) return;
-
-        const stars = Number(u.class || 0);
-        const level = Number(u.unit_level || 0);
-        const isSixStarMax = stars === 6 && level === 40;
-        const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
-
-        registerUnit(masterId, 1, isSixStarMax, isAwakened);
+        if (u && typeof u.quantity === "number" && !u.unit_level) {
+          registerUnitFromObject(u, u.quantity, false);
+        } else {
+          registerUnitFromObject(u, 1, null);
+        }
       });
 
-      sealedStorage.forEach((s) => {
-        const masterId = Number(s.unit_master_id || 0);
-        const qty = Number(s.quantity || 0);
-        if (!masterId || qty <= 0) return;
-
-        const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
-        registerUnit(masterId, qty, false, isAwakened);
-      });
+      sealedStorage.forEach((s) => registerUnitFromObject(s, s?.quantity, false));
 
       const allEntries = Array.from(boxByFamily.values());
 
