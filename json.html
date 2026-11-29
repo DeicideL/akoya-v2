@@ -505,7 +505,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v4";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v5";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -666,6 +666,23 @@
       return null;
     }
 
+    function extractQuantity(obj, fallback = 1) {
+      if (!obj || typeof obj !== "object") return fallback;
+      const candidates = [
+        obj.quantity,
+        obj.count,
+        obj.num,
+        obj.monster_num,
+        obj.amount,
+        obj.unit_count
+      ];
+      for (const c of candidates) {
+        const n = Number(c);
+        if (Number.isFinite(n) && n > 0) return n;
+      }
+      return fallback;
+    }
+
     function collectMonsterArrays(rawJson) {
       const detailedArrays = [];
       const sealedArrays = [];
@@ -674,40 +691,53 @@
       const addArray = (arr, forceSealed = false) => {
         if (!Array.isArray(arr) || seenRefs.has(arr)) return;
         seenRefs.add(arr);
-        if (forceSealed) {
-          sealedArrays.push(arr);
-        } else {
-          detailedArrays.push(arr);
-        }
+        if (forceSealed) sealedArrays.push(arr);
+        else detailedArrays.push(arr);
       };
 
-      // Unités sorties & stockage détaillé
+      // Listes classiques d'unités (sorties & stockage)
       addArray(rawJson.unit_list, false);
       addArray(rawJson.unit_storage_list, false);
 
-      // Autel de scellement (invoqué & normal)
+      // Autel de scellement (invoqué & normal, y compris si imbriqué dans un objet)
       const knownSealedKeys = [
         "unit_storage_normal_list",
         "sealed_unit_list",
         "unit_storage_sealed_list",
         "summoned_storage_list",
         "unit_sealed_list",
-        "seal_unit_list"
+        "seal_unit_list",
+        "sealed_monsters",
+        "normal_sealed_list",
+        "summoned_sealed_list"
       ];
+
       knownSealedKeys.forEach((key) => {
         if (Array.isArray(rawJson[key])) addArray(rawJson[key], true);
       });
 
-      // Scan de tout tableau racine contenant des objets monstres (unit_master_id ou master_id)
-      Object.entries(rawJson || {}).forEach(([key, val]) => {
-        if (!Array.isArray(val) || seenRefs.has(val) || !val.length) return;
-        const sample = val.find((item) => item && typeof item === "object" && (item.unit_master_id || item.master_id));
-        if (!sample) return;
+      // Recherche récursive légère de tout tableau contenant des objets avec unit_master_id ou master_id
+      const scanObject = (obj, depth = 0) => {
+        if (!obj || typeof obj !== "object" || depth > 3) return;
+        for (const [key, val] of Object.entries(obj)) {
+          if (Array.isArray(val) && !seenRefs.has(val) && val.length > 0) {
+            const sample = val.find((item) => item && typeof item === "object" && (item.unit_master_id || item.master_id));
+            if (sample) {
+              const hasQtyField =
+                typeof sample.quantity === "number" ||
+                typeof sample.count === "number" ||
+                typeof sample.num === "number" ||
+                typeof sample.monster_num === "number";
+              const isSealedKey = /seal|scell|storage|summon/i.test(key);
+              addArray(val, Boolean(hasQtyField || (isSealedKey && !sample.unit_level)));
+            }
+          } else if (val && typeof val === "object" && !Array.isArray(val)) {
+            scanObject(val, depth + 1);
+          }
+        }
+      };
 
-        const hasQuantity = typeof sample.quantity === "number" || typeof sample.count === "number";
-        const isSealedByName = /seal|scell|storage|summon/i.test(key) && hasQuantity;
-        addArray(val, Boolean(hasQuantity || isSealedByName));
-      });
+      scanObject(rawJson, 0);
 
       return { detailedArrays, sealedArrays };
     }
@@ -723,15 +753,12 @@
         const masterId = Number(u?.unit_master_id || u?.master_id || 0);
         if (!masterId) return;
 
-        const rawQty = overrideQty !== null
-          ? Number(overrideQty)
-          : Number(u?.quantity ?? u?.count ?? 1);
-        if (!Number.isFinite(rawQty) || rawQty <= 0) return;
+        const qty = overrideQty !== null ? Number(overrideQty) : extractQuantity(u, 1);
+        if (!Number.isFinite(qty) || qty <= 0) return;
 
         const meta = resolveMonsterMeta(u);
         if (!meta || isNonPlayableName(meta.name)) return;
 
-        // Utilise family_id du catalogue si dispo, sinon les 3 premiers chiffres de unit_master_id
         const famId = String(meta.family_id || meta.unit_master_id || meta.id).slice(0, 3);
         const elem = String(meta.element || "unknown").toLowerCase();
         const famKey = `${famId}_${elem}`;
@@ -766,52 +793,60 @@
           entry.imageUrl = imgUrl;
         }
 
-        entry.totalCount += rawQty;
+        entry.totalCount += qty;
         if (isSixStarMax) {
-          entry.readyCount += rawQty;
+          entry.readyCount += qty;
         } else {
-          entry.unbuiltCount += rawQty;
+          entry.unbuiltCount += qty;
         }
       };
 
       // Unités sorties & stockage détaillé
       detailedArrays.forEach((arr) => {
         arr.forEach((u) => {
-          const qty = typeof u?.quantity === "number" && !u?.unit_level ? u.quantity : null;
-          registerUnitFromObject(u, qty, qty !== null ? false : null);
+          const isSealedEntry = !u?.unit_level && (
+            typeof u?.quantity === "number" ||
+            typeof u?.count === "number" ||
+            typeof u?.num === "number" ||
+            typeof u?.monster_num === "number"
+          );
+          if (isSealedEntry) {
+            registerUnitFromObject(u, extractQuantity(u, 1), false);
+          } else {
+            registerUnitFromObject(u, 1, null);
+          }
         });
       });
 
       // Autel de scellement (invoqué & normal)
       sealedArrays.forEach((arr) => {
         arr.forEach((s) => {
-          const qty = typeof s?.quantity === "number" ? s.quantity : (typeof s?.count === "number" ? s.count : 1);
-          registerUnitFromObject(s, qty, false);
+          registerUnitFromObject(s, extractQuantity(s, 1), false);
         });
       });
 
-      const allEntries = Array.from(boxByFamily.values());
+      const allEntries = Array.from(boxByFamily.values()).filter((m) => m.totalCount > 0);
       const isElem = (el) => ["fire", "water", "wind"].includes(el);
       const isLD = (el) => ["light", "dark"].includes(el);
 
-      const sortByReadyDesc = (a, b) => b.readyCount - a.readyCount || a.name.localeCompare(b.name);
+      const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name);
 
-      // Doublons montés (6★40) : affiche le nombre total monté (incluant le monstre de base)
+      // Doublons montés (6★40) : affiche le nombre total (incluant le monstre de base + autel de scellement)
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
-        .sort(sortByReadyDesc);
+        .sort(sortByTotalDesc);
 
       const builtNat4LDDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isLD(m.element))
-        .sort(sortByReadyDesc);
+        .sort(sortByTotalDesc);
 
       const builtNat5ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isElem(m.element))
-        .sort(sortByReadyDesc);
+        .sort(sortByTotalDesc);
 
       const builtNat5LDDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
-        .sort(sortByReadyDesc);
+        .sort(sortByTotalDesc);
 
       // Uniquement les monstres réellement possédés avec au moins 1 exemplaire non monté
       const unbuiltAllMonsters = allEntries
@@ -837,7 +872,7 @@
     }
 
     function renderMonsterGrid(containerId, titleId, baseTitle, list, options = {}) {
-      const { showNumber = true, countField = "readyCount", prefix = "x" } = options;
+      const { showNumber = true, countField = "totalCount", prefix = "x" } = options;
       const grid = document.getElementById(containerId);
       const title = document.getElementById(titleId);
       const safeList = Array.isArray(list) ? list : [];
@@ -857,7 +892,7 @@
           const val = Number(m[countField] ?? 0);
           const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
           const label = showNumber
-            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés total: ${val}`
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Total possédé: ${val} (dont 6★40: ${m.readyCount || 0})`
             : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté (x${m.unbuiltCount || 1})`;
 
           return `
@@ -894,22 +929,22 @@
 
       renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
         showNumber: true,
-        countField: "readyCount",
+        countField: "totalCount",
         prefix: "x"
       });
       renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés — Doubles", n4LD, {
         showNumber: true,
-        countField: "readyCount",
+        countField: "totalCount",
         prefix: "x"
       });
       renderMonsterGrid("builtNat5ElemGrid", "builtNat5ElemTitle", "5★ Nat Élémentaires montés — Doubles", n5Elem, {
         showNumber: true,
-        countField: "readyCount",
+        countField: "totalCount",
         prefix: "x"
       });
       renderMonsterGrid("builtNat5LDGrid", "builtNat5LDTitle", "5★ Nat L&D montés — Doubles", n5LD, {
         showNumber: true,
-        countField: "readyCount",
+        countField: "totalCount",
         prefix: "x"
       });
       renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Monstres possédés non montés (5★ à 1★ nat) — sans nombre", unbuiltAll, {
