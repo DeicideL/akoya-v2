@@ -156,7 +156,7 @@
 
     .page-wrap {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1440px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -285,74 +285,74 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.85rem;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
       margin-bottom: 1rem;
     }
 
     .kpi-card {
       border-radius: 10px;
-      padding: 0.85rem 1rem;
+      padding: 0.8rem 0.9rem;
       background: linear-gradient(160deg, rgba(28, 16, 22, 0.92), rgba(12, 9, 12, 0.96));
       border: 1px solid rgba(255, 190, 198, 0.16);
     }
 
     .kpi-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
     .kpi-val {
       margin-top: 0.25rem;
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 900;
       color: #fff;
     }
 
-    .box-grid-main {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .box-grid-elem {
+    .built-dupes-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0.85rem;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
     }
 
     .box-card {
       border-radius: 10px;
-      padding: 0.85rem;
+      padding: 0.95rem;
       background: #0c0a0e;
       border: 1px solid rgba(255, 190, 198, 0.15);
     }
 
     .box-card-title {
-      margin: 0 0 0.6rem;
-      font-size: 0.88rem;
+      margin: 0 0 0.7rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      color: #e8e2f5;
+      color: #f2ecff;
     }
 
     .monster-mini-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
 
     .mob-badge {
       position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(255, 190, 198, 0.2);
+      border: 1px solid rgba(255, 190, 198, 0.24);
       background: #17131d;
       flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mob-badge:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 130, 150, 0.65);
     }
 
     .mob-badge img {
@@ -364,29 +364,34 @@
 
     .mob-count-pill {
       position: absolute;
-      right: 1px;
-      bottom: 1px;
-      padding: 0.04rem 0.28rem;
-      border-radius: 3px;
-      font-size: 0.64rem;
-      font-weight: 800;
+      right: 2px;
+      bottom: 2px;
+      padding: 0.08rem 0.34rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1.1;
       background: rgba(5, 5, 8, 0.92);
+      border: 1px solid rgba(255, 190, 198, 0.25);
       color: #fff;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1120px) {
       .summary-strip {
         grid-template-columns: repeat(2, 1fr);
       }
-      .box-grid-main {
+      .built-dupes-grid {
         grid-template-columns: 1fr;
       }
     }
 
     @media (max-width: 640px) {
-      .summary-strip,
-      .box-grid-elem {
+      .summary-strip {
         grid-template-columns: 1fr;
+      }
+      .mob-badge {
+        width: 48px;
+        height: 48px;
       }
     }
   </style>
@@ -420,7 +425,7 @@
         <div>
           <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Importation de ton JSON SWEX pour extraire ta box, tes doublons (6★40 et total) et tes monstres non up.
+            Doublons montés (6★40) par rareté/élément et monstres non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -450,47 +455,49 @@
 
       <div class="summary-strip">
         <div class="kpi-card">
-          <div class="kpi-label">Familles / Unités box</div>
-          <div class="kpi-val" id="kpiTotalFamilies">0</div>
+          <div class="kpi-label">4★ Nat Élém. montés (doubles)</div>
+          <div class="kpi-val" id="kpiBuiltNat4Elem">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Doublons 6★ lvl 40</div>
-          <div class="kpi-val" id="kpiDupesReady">0</div>
+          <div class="kpi-label">4★ Nat L&amp;D montés (doubles)</div>
+          <div class="kpi-val" id="kpiBuiltNat4LD">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Doublons (avec non up)</div>
-          <div class="kpi-val" id="kpiDupesTotal">0</div>
+          <div class="kpi-label">5★ Nat Élém. montés (doubles)</div>
+          <div class="kpi-val" id="kpiBuiltNat5Elem">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Monstres non up (4★+ / doublons)</div>
-          <div class="kpi-val" id="kpiUnbuilt">0</div>
+          <div class="kpi-label">5★ Nat L&amp;D montés (doubles)</div>
+          <div class="kpi-val" id="kpiBuiltNat5LD">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Autres non montés (1★-5★ nat)</div>
+          <div class="kpi-val" id="kpiUnbuiltAll">0</div>
         </div>
       </div>
 
-      <div class="box-grid-main">
+      <div class="built-dupes-grid">
         <div class="box-card">
-          <h3 class="box-card-title" id="ld5Title">L&amp;D Nat 5 (0)</h3>
-          <div class="monster-mini-grid" id="ld5Grid"></div>
+          <h3 class="box-card-title" id="builtNat4ElemTitle">4★ Nat Élémentaires montés — Doubles (0)</h3>
+          <div class="monster-mini-grid" id="builtNat4ElemGrid"></div>
         </div>
         <div class="box-card">
-          <h3 class="box-card-title" id="ld4Title">L&amp;D Nat 4 (0)</h3>
-          <div class="monster-mini-grid" id="ld4Grid"></div>
+          <h3 class="box-card-title" id="builtNat4LDTitle">4★ Nat L&amp;D montés — Doubles (0)</h3>
+          <div class="monster-mini-grid" id="builtNat4LDGrid"></div>
         </div>
         <div class="box-card">
-          <h3 class="box-card-title" id="dupesTitle">Doublons (0)</h3>
-          <div class="monster-mini-grid" id="dupesGrid"></div>
+          <h3 class="box-card-title" id="builtNat5ElemTitle">5★ Nat Élémentaires montés — Doubles (0)</h3>
+          <div class="monster-mini-grid" id="builtNat5ElemGrid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="builtNat5LDTitle">5★ Nat L&amp;D montés — Doubles (0)</h3>
+          <div class="monster-mini-grid" id="builtNat5LDGrid"></div>
         </div>
       </div>
 
-      <div class="box-grid-elem">
-        <div class="box-card">
-          <h3 class="box-card-title" id="nat5ElemTitle">Nat 5 Élémentaires (0)</h3>
-          <div class="monster-mini-grid" id="nat5ElemGrid"></div>
-        </div>
-        <div class="box-card">
-          <h3 class="box-card-title" id="unbuiltTitle">Monstres non up à monter (0)</h3>
-          <div class="monster-mini-grid" id="unbuiltGrid"></div>
-        </div>
+      <div class="box-card">
+        <h3 class="box-card-title" id="unbuiltAllTitle">Autres monstres non montés (5★ à 1★ nat) — sans nombre (0)</h3>
+        <div class="monster-mini-grid" id="unbuiltAllGrid"></div>
       </div>
     </section>
   </main>
@@ -498,7 +505,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v1";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v2";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -571,7 +578,7 @@
             profileSelectLabel.textContent = "JSON guilde (vice-lead) :";
           } else {
             roleDescription.textContent =
-              "Rôle akoya : importation et mise à jour de ta box / doublons / monstres non up.";
+              "Rôle akoya : importation et mise à jour de ta box / doublons / monstres non montés.";
             profileSelectLabel.textContent = "Mon JSON :";
           }
         }
@@ -609,12 +616,12 @@
 
     function inferStarsFromMasterId(masterId, fallbackStars) {
       const n = Number(fallbackStars || 0);
-      if (n === 4 || n === 5) return n;
+      if (n >= 1 && n <= 5) return n;
       const str = String(masterId || "");
       const code = Number(str.slice(0, 3) || 0);
       if (code >= 200 && code < 300) return 4;
       if (code >= 300) return 5;
-      return 0;
+      return 3;
     }
 
     function resolveMonsterMeta(unit) {
@@ -732,30 +739,34 @@
       sealedStorage.forEach((s) => registerUnitFromObject(s, s?.quantity, false));
 
       const allEntries = Array.from(boxByFamily.values());
+      const isElem = (el) => ["fire", "water", "wind"].includes(el);
+      const isLD = (el) => ["light", "dark"].includes(el);
 
-      const ldNat5List = allEntries.filter(
-        (m) => ["light", "dark"].includes(m.element) && m.naturalStars === 5
-      );
-      const ldNat4List = allEntries.filter(
-        (m) => ["light", "dark"].includes(m.element) && m.naturalStars === 4
-      );
-      const nat5ElemList = allEntries.filter(
-        (m) => ["fire", "water", "wind"].includes(m.element) && m.naturalStars === 5
-      );
+      const sortByDoublesDesc = (a, b) => (b.readyCount - 1) - (a.readyCount - 1) || a.name.localeCompare(b.name);
 
-      const duplicatesReady = allEntries
-        .filter((m) => m.readyCount >= 2)
-        .map((m) => ({ ...m, extraCount: m.readyCount - 1 }))
-        .sort((a, b) => b.extraCount - a.extraCount);
+      const builtNat4ElemDoubles = allEntries
+        .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
+        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
+        .sort(sortByDoublesDesc);
 
-      const duplicatesTotal = allEntries
-        .filter((m) => m.totalCount >= 2)
-        .map((m) => ({ ...m, extraCount: m.totalCount - 1 }))
-        .sort((a, b) => b.extraCount - a.extraCount);
+      const builtNat4LDDoubles = allEntries
+        .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isLD(m.element))
+        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
+        .sort(sortByDoublesDesc);
 
-      const unbuiltMonsters = allEntries
-        .filter((m) => m.unbuiltCount > 0 && (m.naturalStars >= 4 || m.totalCount >= 2))
-        .sort((a, b) => b.naturalStars - a.naturalStars || b.unbuiltCount - a.unbuiltCount);
+      const builtNat5ElemDoubles = allEntries
+        .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isElem(m.element))
+        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
+        .sort(sortByDoublesDesc);
+
+      const builtNat5LDDoubles = allEntries
+        .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
+        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
+        .sort(sortByDoublesDesc);
+
+      const unbuiltAllMonsters = allEntries
+        .filter((m) => m.unbuiltCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
+        .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name));
 
       const nowIso = new Date().toISOString();
       const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
@@ -767,16 +778,16 @@
         updatedAt: nowIso,
         boxMap: Object.fromEntries(boxByFamily),
         allMonsters: allEntries,
-        ldNat5List,
-        ldNat4List,
-        nat5ElemList,
-        duplicatesReady,
-        duplicatesTotal,
-        unbuiltMonsters
+        builtNat4ElemDoubles,
+        builtNat4LDDoubles,
+        builtNat5ElemDoubles,
+        builtNat5LDDoubles,
+        unbuiltAllMonsters
       };
     }
 
-    function renderMonsterGrid(containerId, titleId, baseTitle, list, countField = "totalCount", prefix = "x") {
+    function renderMonsterGrid(containerId, titleId, baseTitle, list, options = {}) {
+      const { showNumber = true, countField = "doubleCount", prefix = "+" } = options;
       const grid = document.getElementById(containerId);
       const title = document.getElementById(titleId);
       const safeList = Array.isArray(list) ? list : [];
@@ -793,12 +804,16 @@
 
       grid.innerHTML = safeList
         .map((m) => {
-          const val = Number(m[countField] || m.totalCount || 1);
-          const label = `${m.name || "Monstre"} (${m.element || "?"}) — Total: ${m.totalCount || 1}, 6★40: ${m.readyCount || 0}, Non up: ${m.unbuiltCount || 0}`;
+          const val = Number(m[countField] ?? 0);
+          const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
+          const label = showNumber
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés: ${m.readyCount || 0} (Doubles: ${val})`
+            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
+
           return `
             <div class="mob-badge" title="${label}">
               <img src="${m.imageUrl || "logo.png"}" alt="${m.name || ""}" loading="lazy" />
-              <span class="mob-count-pill">${prefix}${val}</span>
+              ${pillHtml}
             </div>
           `;
         })
@@ -813,21 +828,41 @@
       document.getElementById("dateBadge").textContent = `JSON : ${formatDateLabel(profile.jsonDate || profile.updatedAt)}`;
       document.getElementById("fileBadge").textContent = `Fichier : ${profile.fileName || "—"}`;
 
-      const allMonsters = Array.isArray(profile.allMonsters) ? profile.allMonsters : [];
-      const dupesReady = Array.isArray(profile.duplicatesReady) ? profile.duplicatesReady : [];
-      const dupesTotal = Array.isArray(profile.duplicatesTotal) ? profile.duplicatesTotal : [];
-      const unbuilt = Array.isArray(profile.unbuiltMonsters) ? profile.unbuiltMonsters : [];
+      const n4Elem = Array.isArray(profile.builtNat4ElemDoubles) ? profile.builtNat4ElemDoubles : [];
+      const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
+      const n5Elem = Array.isArray(profile.builtNat5ElemDoubles) ? profile.builtNat5ElemDoubles : [];
+      const n5LD = Array.isArray(profile.builtNat5LDDoubles) ? profile.builtNat5LDDoubles : [];
+      const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters) ? profile.unbuiltAllMonsters : [];
 
-      document.getElementById("kpiTotalFamilies").textContent = String(allMonsters.length);
-      document.getElementById("kpiDupesReady").textContent = String(dupesReady.length);
-      document.getElementById("kpiDupesTotal").textContent = String(dupesTotal.length);
-      document.getElementById("kpiUnbuilt").textContent = String(unbuilt.length);
+      document.getElementById("kpiBuiltNat4Elem").textContent = String(n4Elem.length);
+      document.getElementById("kpiBuiltNat4LD").textContent = String(n4LD.length);
+      document.getElementById("kpiBuiltNat5Elem").textContent = String(n5Elem.length);
+      document.getElementById("kpiBuiltNat5LD").textContent = String(n5LD.length);
+      document.getElementById("kpiUnbuiltAll").textContent = String(unbuiltAll.length);
 
-      renderMonsterGrid("ld5Grid", "ld5Title", "L&D Nat 5", profile.ldNat5List, "totalCount", "x");
-      renderMonsterGrid("ld4Grid", "ld4Title", "L&D Nat 4", profile.ldNat4List, "totalCount", "x");
-      renderMonsterGrid("dupesGrid", "dupesTitle", "Doublons (extra total)", dupesTotal, "extraCount", "+");
-      renderMonsterGrid("nat5ElemGrid", "nat5ElemTitle", "Nat 5 Élémentaires", profile.nat5ElemList, "totalCount", "x");
-      renderMonsterGrid("unbuiltGrid", "unbuiltTitle", "Monstres non up", unbuilt, "unbuiltCount", "non up x");
+      renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
+        showNumber: true,
+        countField: "doubleCount",
+        prefix: "+"
+      });
+      renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés — Doubles", n4LD, {
+        showNumber: true,
+        countField: "doubleCount",
+        prefix: "+"
+      });
+      renderMonsterGrid("builtNat5ElemGrid", "builtNat5ElemTitle", "5★ Nat Élémentaires montés — Doubles", n5Elem, {
+        showNumber: true,
+        countField: "doubleCount",
+        prefix: "+"
+      });
+      renderMonsterGrid("builtNat5LDGrid", "builtNat5LDTitle", "5★ Nat L&D montés — Doubles", n5LD, {
+        showNumber: true,
+        countField: "doubleCount",
+        prefix: "+"
+      });
+      renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Autres monstres non montés (5★ à 1★ nat)", unbuiltAll, {
+        showNumber: false
+      });
 
       const canSave = Boolean(sessionState.authenticated && sessionState.canWrite);
       btnSaveGithub.disabled = !canSave;
@@ -865,7 +900,9 @@
         const parsed = extractBoxFromSwex(raw, file.name, file.lastModified);
         localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
         renderBoxProfile(parsed);
-        showStatus(`JSON "${file.name}" chargé : ${parsed.allMonsters.length} familles détectées, ${parsed.duplicatesTotal.length} doublons et ${parsed.unbuiltMonsters.length} monstres non up.`);
+        showStatus(
+          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D) | Non montés : ${parsed.unbuiltAllMonsters.length}.`
+        );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
       } finally {
