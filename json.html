@@ -553,7 +553,6 @@
     const NON_PLAYABLE_PREFIXES = ["angelmon", "king angelmon", "devilmon", "rainbowmon", "super angelmon"];
 
     let swCatalogById = new Map();
-    let swCatalogByNameElem = new Map();
     let currentParsedPayload = null;
     let guildProfiles = [];
     let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
@@ -566,6 +565,51 @@
     const profileSelect = document.getElementById("profileSelect");
     const profileSelectLabel = document.getElementById("profileSelectLabel");
     const roleDescription = document.getElementById("roleDescription");
+
+    function cleanupOldLocalProfiles() {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("akoya_my_box_profile_") && k !== LOCAL_PROFILE_KEY) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+      } catch {
+        // Ignore
+      }
+    }
+
+    function saveProfileSafelyToLocal(parsed) {
+      cleanupOldLocalProfiles();
+      try {
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
+        return true;
+      } catch {
+        // Fallback léger : retire boxMap/allMonsters si le quota localStorage est dépassé
+        try {
+          const compact = {
+            fileName: parsed.fileName,
+            wizardName: parsed.wizardName,
+            jsonDate: parsed.jsonDate,
+            updatedAt: parsed.updatedAt,
+            allNat5Elem: parsed.allNat5Elem,
+            allNat5LD: parsed.allNat5LD,
+            builtNat4ElemDoubles: parsed.builtNat4ElemDoubles,
+            builtNat4LDDoubles: parsed.builtNat4LDDoubles,
+            builtNat5ElemDoubles: parsed.builtNat5ElemDoubles,
+            builtNat5LDDoubles: parsed.builtNat5LDDoubles,
+            builtNat23AllDoubles: parsed.builtNat23AllDoubles,
+            unbuiltAllMonsters: parsed.unbuiltAllMonsters
+          };
+          localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(compact));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    }
 
     function showStatus(msg) {
       statusBanner.textContent = msg;
@@ -636,12 +680,6 @@
           const masterNum = Number(m.unit_master_id || 0);
           if (idNum > 0) swCatalogById.set(idNum, m);
           if (masterNum > 0) swCatalogById.set(masterNum, m);
-
-          const elem = String(m.element || "").toLowerCase();
-          const baseName = normalizeName(m.name);
-          if (baseName && elem) {
-            swCatalogByNameElem.set(`${baseName}_${elem}`, m);
-          }
         });
       } catch {
         // Ignore si hors ligne
@@ -975,10 +1013,10 @@
         const text = await file.text();
         const raw = JSON.parse(text);
         const parsed = extractBoxFromSwex(raw, file.name, file.lastModified);
-        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
+        const saved = saveProfileSafelyToLocal(parsed);
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé${saved ? "" : " (cache navigateur plein, affichage actif en session)"} — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
@@ -1050,6 +1088,7 @@
     });
 
     (async function initPage() {
+      cleanupOldLocalProfiles();
       await loadSession();
       await loadSwCatalog();
       await loadGuildProfiles();
