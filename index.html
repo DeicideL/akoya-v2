@@ -395,12 +395,11 @@
     }
 
     .latest-vitrine-card {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 1.35fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 1rem 1.15rem;
+      gap: 1.25rem;
+      padding: 1rem 1.2rem;
       border-radius: 10px;
       background: linear-gradient(160deg, rgba(42, 13, 18, 0.9), rgba(14, 10, 12, 0.96));
       border: 1px solid rgba(255, 130, 146, 0.32);
@@ -419,6 +418,7 @@
       object-fit: cover;
       background: #181214;
       border: 1px solid rgba(255, 190, 198, 0.22);
+      flex-shrink: 0;
     }
 
     .latest-vitrine-name {
@@ -429,26 +429,55 @@
     }
 
     .latest-vitrine-meta {
-      margin: 0;
+      margin: 0 0 0.25rem;
       font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    .latest-vitrine-right {
+    .latest-vitrine-author {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .latest-vitrine-runage {
+      padding-left: 1rem;
+      border-left: 1px solid rgba(255, 190, 198, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .latest-vitrine-runage-top {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
-      font-size: 0.82rem;
-      color: var(--text-muted);
+      justify-content: space-between;
+      gap: 0.5rem;
     }
 
-    .latest-vitrine-right a {
+    .runage-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ff9aa8;
+    }
+
+    .runage-text {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .latest-vitrine-runage a {
       color: #ff9aa8;
       text-decoration: none;
+      font-size: 0.82rem;
       font-weight: 600;
     }
 
-    .latest-vitrine-right a:hover {
+    .latest-vitrine-runage a:hover {
       text-decoration: underline;
     }
 
@@ -506,8 +535,16 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .two-col-grid {
+      .two-col-grid,
+      .latest-vitrine-card {
         grid-template-columns: 1fr;
+      }
+
+      .latest-vitrine-runage {
+        padding-left: 0;
+        padding-top: 0.75rem;
+        border-left: none;
+        border-top: 1px solid rgba(255, 190, 198, 0.16);
       }
     }
 
@@ -583,7 +620,7 @@
       <a class="stat-tile" href="absence.html">
         <span class="stat-label">Absences</span>
         <span class="stat-value" id="countAbsences">—</span>
-        <span class="stat-sub">Consulter ou signaler</span>
+        <span class="stat-sub" id="subAbsences">Consulter ou signaler</span>
       </a>
     </section>
 
@@ -620,7 +657,7 @@
     <section class="absence-strip" aria-label="Signaler une absence">
       <div>
         <h2>Signaler une absence</h2>
-        <p>Indisponible pour un siège ou un événement de guilde ? Préviens l'équipe à l'avance.</p>
+        <p id="absenceStripInfo">Indisponible pour un siège ou un événement de guilde ? Préviens l'équipe à l'avance.</p>
       </div>
       <a class="btn-action" href="absence.html">Signaler une absence</a>
     </section>
@@ -771,6 +808,22 @@
       }
     }
 
+    function getVitrineRunageText(card) {
+      const candidates = [
+        card.runage,
+        card.runes,
+        card.rune,
+        card.build,
+        card.runageText
+      ];
+      for (const val of candidates) {
+        if (typeof val === "string" && val.trim()) {
+          return val.trim();
+        }
+      }
+      return "Non renseigné";
+    }
+
     async function loadVitrineHome() {
       const countEl = document.getElementById("countVitrine");
       const boxEl = document.getElementById("latestVitrineBox");
@@ -804,14 +857,23 @@
               <div>
                 <h3 class="latest-vitrine-name">${latest.monsterName || "Monstre"}</h3>
                 <p class="latest-vitrine-meta">${infoLine || "Fiche monstre"}</p>
+                <span class="latest-vitrine-author">Par ${latest.author || "Anonyme"}</span>
               </div>
             </div>
-            <div class="latest-vitrine-right">
-              <span>Par ${latest.author || "Anonyme"}</span>
-              <a href="projets.html">Ouvrir la fiche →</a>
+            <div class="latest-vitrine-runage">
+              <div class="latest-vitrine-runage-top">
+                <span class="runage-label">Runage</span>
+                <a href="projets.html">Ouvrir la fiche →</a>
+              </div>
+              <p class="runage-text" id="latestVitrineRunageText"></p>
             </div>
           </article>
         `;
+
+        const runageEl = document.getElementById("latestVitrineRunageText");
+        if (runageEl) {
+          runageEl.textContent = getVitrineRunageText(latest);
+        }
       } catch {
         if (boxEl) {
           boxEl.innerHTML = `<p class="empty-msg">Impossible de charger la dernière fiche vitrine.</p>`;
@@ -819,36 +881,71 @@
       }
     }
 
-    async function loadOptionalCounts() {
-      const endpoints = [
-        { url: `${AUTH_API}/api/events`, elId: "countEvents" },
-        { url: `${AUTH_API}/api/absences`, elId: "countAbsences" }
-      ];
+    function extractCollection(payload) {
+      if (Array.isArray(payload)) return payload.filter((item) => item && !item.deleted);
+      if (payload && Array.isArray(payload.absences)) return payload.absences.filter((item) => item && !item.deleted);
+      if (payload && Array.isArray(payload.events)) return payload.events.filter((item) => item && !item.deleted);
+      if (payload && Array.isArray(payload.items)) return payload.items.filter((item) => item && !item.deleted);
+      return null;
+    }
 
-      await Promise.all(
-        endpoints.map(async ({ url, elId }) => {
-          const el = document.getElementById(elId);
-          if (!el) return;
-          try {
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (Array.isArray(data)) {
-              el.textContent = String(data.length);
-            } else if (typeof data?.count === "number") {
-              el.textContent = String(data.count);
-            }
-          } catch {
-            // Garde "—" si la route n'existe pas encore
+    async function fetchFromCandidates(paths) {
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      for (const path of paths) {
+        try {
+          const res = await fetch(`${AUTH_API}${path}`, { headers });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const list = extractCollection(data);
+          if (list !== null) return list;
+          if (data && typeof data.count === "number") {
+            return Array.from({ length: data.count });
           }
-        })
-      );
+        } catch {
+          // Essaie le chemin suivant
+        }
+      }
+      return null;
+    }
+
+    async function loadEventsCount() {
+      const el = document.getElementById("countEvents");
+      if (!el) return;
+      const list = await fetchFromCandidates(["/api/events", "/api/guild-events"]);
+      if (list) el.textContent = String(list.length);
+    }
+
+    async function loadAbsencesInfo() {
+      const countEl = document.getElementById("countAbsences");
+      const subEl = document.getElementById("subAbsences");
+      const stripInfoEl = document.getElementById("absenceStripInfo");
+
+      const list = await fetchFromCandidates([
+        "/api/absences",
+        "/api/absence",
+        "/api/guild-absences"
+      ]);
+
+      if (!list) return;
+
+      if (countEl) countEl.textContent = String(list.length);
+      if (subEl) {
+        subEl.textContent = list.length === 1 ? "1 absence enregistrée" : `${list.length} absences enregistrées`;
+      }
+      if (stripInfoEl && list.length > 0) {
+        const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+        const who = latest.author || latest.member || latest.username || latest.pseudo || "Un membre";
+        stripInfoEl.textContent = `${list.length} absence(s) signalée(s) (dernière : ${who}). Besoin d'en ajouter une ?`;
+      }
     }
 
     updateSessionBadge();
     loadOffensesHome();
     loadVitrineHome();
-    loadOptionalCounts();
+    loadEventsCount();
+    loadAbsencesInfo();
   </script>
 </body>
 </html>
