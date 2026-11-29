@@ -185,7 +185,7 @@
       padding: 0.85rem;
       margin-bottom: 1rem;
       display: grid;
-      grid-template-columns: 1fr 220px;
+      grid-template-columns: 1fr 260px;
       gap: 1rem;
       align-items: center;
     }
@@ -199,7 +199,7 @@
     .boss-full-preview {
       position: relative;
       width: 100%;
-      height: 150px;
+      height: 210px;
       border-radius: 8px;
       overflow: hidden;
       background: #141012;
@@ -207,12 +207,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0.5rem;
     }
 
     .boss-full-preview img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: none;
     }
 
@@ -232,7 +233,7 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: #fff;
-      background: rgba(9, 7, 8, 0.82);
+      background: rgba(9, 7, 8, 0.85);
       border: 1px solid rgba(255, 190, 198, 0.25);
       display: none;
     }
@@ -290,7 +291,7 @@
 
     .meta-row {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1.35fr 1.15fr;
       gap: 0.85rem;
       margin-bottom: 0.85rem;
     }
@@ -385,7 +386,7 @@
     }
 
     textarea {
-      min-height: 170px;
+      min-height: 185px;
       resize: vertical;
     }
 
@@ -473,32 +474,33 @@
     .boss-banner {
       position: relative;
       width: 100%;
-      height: 155px;
+      height: 260px;
       background: #140d0f;
       border-bottom: 2px solid rgba(255, 190, 198, 0.24);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0.65rem;
     }
 
     .boss-banner img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
     .boss-banner-label {
       position: absolute;
-      bottom: 0.55rem;
+      bottom: 0.6rem;
       left: 0.65rem;
-      padding: 0.25rem 0.65rem;
+      padding: 0.28rem 0.7rem;
       border-radius: 6px;
       font-size: 0.85rem;
       font-weight: 800;
       color: #fff;
-      background: rgba(9, 7, 8, 0.82);
+      background: rgba(9, 7, 8, 0.85);
       border: 1px solid rgba(255, 190, 198, 0.25);
     }
 
@@ -509,7 +511,7 @@
 
     .five-unit {
       position: relative;
-      padding: 0.55rem 0.35rem 0.65rem;
+      padding: 0.6rem 0.35rem 0.65rem;
       border-right: 1px solid rgba(255, 190, 198, 0.18);
       display: flex;
       flex-direction: column;
@@ -523,8 +525,8 @@
     }
 
     .five-unit img {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 7px;
       object-fit: cover;
       background: #181214;
@@ -539,20 +541,21 @@
     }
 
     .five-role {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: #ff9aa8;
       font-weight: 700;
+      min-height: 0.9rem;
     }
 
     .btn-toggle-runes {
       margin-top: 0.2rem;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       border: 1px solid rgba(255, 130, 150, 0.65);
       background: linear-gradient(160deg, #7a1220, #2c090e);
       color: #fff;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
@@ -571,7 +574,7 @@
       display: none;
       flex-direction: column;
       gap: 0.75rem;
-      padding-top: 0.25rem;
+      padding-top: 0.5rem;
       border-top: 1px solid rgba(255, 190, 198, 0.16);
     }
 
@@ -581,7 +584,7 @@
 
     .rune-unit-row {
       display: grid;
-      grid-template-columns: 64px 1fr;
+      grid-template-columns: 68px 1fr;
       gap: 0.8rem;
       align-items: center;
       background: rgba(10, 7, 8, 0.55);
@@ -608,7 +611,7 @@
     }
 
     .rune-unit-caption {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #ff9aa8;
       line-height: 1.15;
@@ -619,6 +622,13 @@
       line-height: 1.45;
       color: #f5f1f2;
       white-space: pre-line;
+    }
+
+    .drawer-info-box {
+      background: rgba(10, 7, 8, 0.55);
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
     }
 
     .pve-section-title {
@@ -643,13 +653,81 @@
       padding-top: 0.35rem;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .vote-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .like-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-like,
+    .btn-dislike {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 130, 146, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-like {
+      color: #ff9aa8;
+    }
+
+    .btn-dislike {
+      color: #c8b4b8;
+    }
+
+    .btn-like:hover {
+      background: rgba(107, 15, 26, 0.55);
+      border-color: rgba(255, 130, 146, 0.65);
+      transform: scale(1.06);
+    }
+
+    .btn-dislike:hover {
+      background: rgba(65, 15, 24, 0.65);
+      border-color: rgba(255, 130, 146, 0.55);
+      transform: scale(1.06);
+    }
+
+    .btn-like.liked {
+      background: rgba(122, 18, 32, 0.78);
+      border-color: rgba(255, 130, 146, 0.9);
+      color: #ff6b81;
+    }
+
+    .btn-dislike.disliked {
+      background: rgba(52, 12, 20, 0.85);
+      border-color: rgba(255, 120, 136, 0.75);
+      color: #ff8fa0;
+    }
+
+    .like-count {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f5f1f2;
     }
 
     .pve-author {
       font-size: 0.8rem;
       font-weight: 700;
       color: #d6bec3;
+      text-align: right;
     }
 
     @media (max-width: 1024px) {
@@ -724,17 +802,17 @@
             <input type="text" id="turnOrderInput" required placeholder="Ex : Monstre 2 > Monstre 3 > Leader > Monstre 4 > Monstre 5" />
           </div>
           <div class="field">
-            <label>Tag du contenu PvE</label>
+            <label>Tag de la team PvE</label>
             <details class="tag-dropdown" id="tagDropdown">
               <summary class="tag-summary">
                 <span id="tagSelectedLabel">Choisir un tag...</span>
                 <span>▾</span>
               </summary>
               <div class="tag-menu" role="listbox" aria-label="Choisir un tag">
-                <button type="button" class="tag-option" data-tag="cairos">cairos - donjons abyssaux (géant, dragon, nécro, spirituelle)</button>
-                <button type="button" class="tag-option" data-tag="raid">raid - r5 / bêtes élémentaires</button>
-                <button type="button" class="tag-option" data-tag="toa">toa - tour normale / difficile / hell</button>
-                <button type="button" class="tag-option" data-tag="labyrinthe">labyrinthe - boss & salles du labyrinthe</button>
+                <button type="button" class="tag-option" data-tag="team débutante">team débutante - axé pour une première team</button>
+                <button type="button" class="tag-option" data-tag="team avancé">team avancé - team non speed mais un minimum rapide (run autour de 1 min)</button>
+                <button type="button" class="tag-option" data-tag="speed team">speed team - simple à runer</button>
+                <button type="button" class="tag-option" data-tag="speed team hard">speed team hard - très dur à runer</button>
               </div>
             </details>
             <input type="hidden" id="tagInput" value="" />
@@ -1050,6 +1128,19 @@
       });
     }
 
+    function extractVoterIds(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .map((entry) => {
+          if (typeof entry === "string" || typeof entry === "number") return String(entry);
+          if (entry && typeof entry === "object") {
+            return String(entry.userId || entry.id || entry.username || entry.name || "");
+          }
+          return "";
+        })
+        .filter(Boolean);
+    }
+
     function renderPveCards() {
       const q = pveSearchInput.value.trim().toLowerCase();
       const list = savedPveTeams.filter((item) => {
@@ -1087,7 +1178,7 @@
         const fiveRowHtml = monsters
           .map((m, i) => {
             const isFifth = i === monsters.length - 1;
-            const roleText = i === 0 ? "Leader" : `Monstre ${i + 1}`;
+            const roleText = i === 0 ? "Leader" : "";
             return `
               <div class="five-unit">
                 <img src="${m.imageUrl}" alt="${m.name}" />
@@ -1095,7 +1186,7 @@
                 <div class="five-role">${roleText}</div>
                 ${
                   isFifth
-                    ? `<button type="button" class="btn-toggle-runes" title="Afficher ou masquer les runages" aria-expanded="${isExpanded}">
+                    ? `<button type="button" class="btn-toggle-runes" title="Afficher ou masquer les détails" aria-expanded="${isExpanded}">
                         ${isExpanded ? "⌃" : "⌄"}
                       </button>`
                     : ""
@@ -1106,18 +1197,15 @@
           .join("");
 
         const drawerRowsHtml = monsters
-          .map((m, i) => {
-            const roleText = i === 0 ? "Leader" : `Monstre ${i + 1}`;
-            return `
-              <div class="rune-unit-row">
-                <div class="rune-unit-box">
-                  <img src="${m.imageUrl}" alt="${m.name}" />
-                  <span class="rune-unit-caption">${m.name} (${roleText})</span>
-                </div>
-                <div class="rune-lines"></div>
+          .map((m) => `
+            <div class="rune-unit-row">
+              <div class="rune-unit-box">
+                <img src="${m.imageUrl}" alt="${m.name}" />
+                <span class="rune-unit-caption">${m.name}</span>
               </div>
-            `;
-          })
+              <div class="rune-lines"></div>
+            </div>
+          `)
           .join("");
 
         card.innerHTML = `
@@ -1134,19 +1222,29 @@
             <div class="five-row">${fiveRowHtml}</div>
           </div>
 
-          <div class="runes-drawer ${isExpanded ? "open" : ""}">${drawerRowsHtml}</div>
-
-          <div>
-            <div class="pve-section-title">Turn order</div>
-            <p class="pve-section-text"></p>
-          </div>
-
-          <div>
-            <div class="pve-section-title">Conseils pour la team</div>
-            <p class="pve-section-text"></p>
+          <div class="runes-drawer ${isExpanded ? "open" : ""}">
+            ${drawerRowsHtml}
+            <div class="drawer-info-box">
+              <div class="pve-section-title">Turn order</div>
+              <p class="pve-section-text drawer-turn-order"></p>
+            </div>
+            <div class="drawer-info-box">
+              <div class="pve-section-title">Conseils pour la team</div>
+              <p class="pve-section-text drawer-tips"></p>
+            </div>
           </div>
 
           <div class="pve-footer">
+            <div class="vote-group">
+              <div class="like-box">
+                <button type="button" class="btn-like" aria-label="Liker cette team">♡</button>
+                <span class="like-count">0</span>
+              </div>
+              <div class="like-box">
+                <button type="button" class="btn-dislike" aria-label="Disliker cette team">💔</button>
+                <span class="like-count dislike-count">0</span>
+              </div>
+            </div>
             <div class="pve-author"></div>
           </div>
         `;
@@ -1156,10 +1254,136 @@
           el.textContent = runesPerUnit[idx] || "runage :\nartéfacts :";
         });
 
-        const sections = card.querySelectorAll(".pve-section-text");
-        sections[0].textContent = item.turnOrder || "-";
-        sections[1].textContent = item.tips || "";
+        card.querySelector(".drawer-turn-order").textContent = item.turnOrder || "-";
+        card.querySelector(".drawer-tips").textContent = item.tips || "";
         card.querySelector(".pve-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const likedIds = extractVoterIds(item.likedBy);
+        const isLiked = Boolean(currentUserId && likedIds.includes(currentUserId));
+        const likesCount = typeof item.likes === "number" ? item.likes : likedIds.length;
+
+        const dislikedIds = extractVoterIds(item.dislikedBy);
+        const isDisliked = Boolean(currentUserId && dislikedIds.includes(currentUserId));
+        const dislikesCount = typeof item.dislikes === "number" ? item.dislikes : dislikedIds.length;
+
+        const likeBtn = card.querySelector(".btn-like");
+        const likeCountEl = card.querySelector(".like-count:not(.dislike-count)");
+        likeBtn.textContent = isLiked ? "♥" : "♡";
+        likeBtn.classList.toggle("liked", isLiked);
+        likeCountEl.textContent = String(likesCount);
+
+        const dislikeBtn = card.querySelector(".btn-dislike");
+        const dislikeCountEl = card.querySelector(".dislike-count");
+        dislikeBtn.classList.toggle("disliked", isDisliked);
+        dislikeCountEl.textContent = String(dislikesCount);
+
+        const actorName = currentDiscordUser || "Membre Discord";
+
+        likeBtn.addEventListener("click", async () => {
+          const token = getAuthToken();
+          if (!token) {
+            alert("Tu dois être connecté avec Discord pour liker une fiche.");
+            return;
+          }
+
+          try {
+            const res = await fetch(`${AUTH_API}/api/pve-teams/${encodeURIComponent(item.id)}/like`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
+            });
+            if (res.ok) {
+              await fetchPveTeams();
+              return;
+            }
+          } catch {
+            // Repli local
+          }
+
+          const actorKey = currentUserId || "local_user";
+          const updated = savedPveTeams.map((o) => {
+            if (o.id !== item.id) return o;
+            const lb = extractVoterIds(o.likedBy);
+            const db = extractVoterIds(o.dislikedBy);
+            const lNames = Array.isArray(o.likedByUsers) ? [...o.likedByUsers] : [];
+            const dNames = Array.isArray(o.dislikedByUsers) ? [...o.dislikedByUsers] : [];
+            const exists = lb.includes(actorKey);
+            const nextLb = exists ? lb.filter((id) => id !== actorKey) : [...lb, actorKey];
+            const nextDb = !exists ? db.filter((id) => id !== actorKey) : db;
+            const nextLNames = exists
+              ? lNames.filter((n) => n !== actorName)
+              : [...new Set([...lNames, actorName])];
+            const nextDNames = !exists ? dNames.filter((n) => n !== actorName) : dNames;
+            return {
+              ...o,
+              likedBy: nextLb,
+              likedByUsers: nextLNames,
+              likes: nextLb.length,
+              dislikedBy: nextDb,
+              dislikedByUsers: nextDNames,
+              dislikes: nextDb.length
+            };
+          });
+          savedPveTeams = updated;
+          saveLocalPve(updated);
+          renderPveCards();
+        });
+
+        dislikeBtn.addEventListener("click", async () => {
+          const token = getAuthToken();
+          if (!token) {
+            alert("Tu dois être connecté avec Discord pour disliker une fiche.");
+            return;
+          }
+
+          try {
+            const res = await fetch(`${AUTH_API}/api/pve-teams/${encodeURIComponent(item.id)}/dislike`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
+            });
+            if (res.ok) {
+              await fetchPveTeams();
+              return;
+            }
+          } catch {
+            // Repli local
+          }
+
+          const actorKey = currentUserId || "local_user";
+          const updated = savedPveTeams.map((o) => {
+            if (o.id !== item.id) return o;
+            const lb = extractVoterIds(o.likedBy);
+            const db = extractVoterIds(o.dislikedBy);
+            const lNames = Array.isArray(o.likedByUsers) ? [...o.likedByUsers] : [];
+            const dNames = Array.isArray(o.dislikedByUsers) ? [...o.dislikedByUsers] : [];
+            const exists = db.includes(actorKey);
+            const nextDb = exists ? db.filter((id) => id !== actorKey) : [...db, actorKey];
+            const nextLb = !exists ? lb.filter((id) => id !== actorKey) : lb;
+            const nextDNames = exists
+              ? dNames.filter((n) => n !== actorName)
+              : [...new Set([...dNames, actorName])];
+            const nextLNames = !exists ? lNames.filter((n) => n !== actorName) : lNames;
+            return {
+              ...o,
+              dislikedBy: nextDb,
+              dislikedByUsers: nextDNames,
+              dislikes: nextDb.length,
+              likedBy: nextLb,
+              likedByUsers: nextLNames,
+              likes: nextLb.length
+            };
+          });
+          savedPveTeams = updated;
+          saveLocalPve(updated);
+          renderPveCards();
+        });
 
         const toggleBtn = card.querySelector(".btn-toggle-runes");
         const drawerEl = card.querySelector(".runes-drawer");
@@ -1311,6 +1535,12 @@
         ...payload,
         author,
         authorId: currentUserId,
+        likes: 0,
+        likedBy: [],
+        likedByUsers: [],
+        dislikes: 0,
+        dislikedBy: [],
+        dislikedByUsers: [],
         createdAt: new Date().toISOString()
       };
       savedPveTeams = [localItem, ...savedPveTeams];
