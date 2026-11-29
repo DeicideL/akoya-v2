@@ -285,7 +285,7 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 0.65rem;
       margin-bottom: 1rem;
     }
@@ -381,13 +381,10 @@
       color: #fff;
     }
 
-    @media (max-width: 1280px) {
-      .summary-strip {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
     @media (max-width: 1120px) {
+      .summary-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
       .built-dupes-grid {
         grid-template-columns: 1fr;
       }
@@ -479,14 +476,6 @@
           <div class="kpi-val" id="kpiBuiltNat4LD">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">5★ Nat Élém. montés (doubles)</div>
-          <div class="kpi-val" id="kpiBuiltNat5Elem">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">5★ Nat L&amp;D montés (doubles)</div>
-          <div class="kpi-val" id="kpiBuiltNat5LD">0</div>
-        </div>
-        <div class="kpi-card">
           <div class="kpi-label">2★ &amp; 3★ Nat montés (doubles)</div>
           <div class="kpi-val" id="kpiBuiltNat23All">0</div>
         </div>
@@ -516,14 +505,6 @@
           <h3 class="box-card-title" id="builtNat4LDTitle">4★ Nat L&amp;D montés — Doubles (0)</h3>
           <div class="monster-mini-grid" id="builtNat4LDGrid"></div>
         </div>
-        <div class="box-card">
-          <h3 class="box-card-title" id="builtNat5ElemTitle">5★ Nat Élémentaires montés — Doubles (0)</h3>
-          <div class="monster-mini-grid" id="builtNat5ElemGrid"></div>
-        </div>
-        <div class="box-card">
-          <h3 class="box-card-title" id="builtNat5LDTitle">5★ Nat L&amp;D montés — Doubles (0)</h3>
-          <div class="monster-mini-grid" id="builtNat5LDGrid"></div>
-        </div>
       </div>
 
       <div class="box-card">
@@ -541,7 +522,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v8";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v9";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -587,7 +568,6 @@
         localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
         return true;
       } catch {
-        // Fallback léger : retire boxMap/allMonsters si le quota localStorage est dépassé
         try {
           const compact = {
             fileName: parsed.fileName,
@@ -598,8 +578,6 @@
             allNat5LD: parsed.allNat5LD,
             builtNat4ElemDoubles: parsed.builtNat4ElemDoubles,
             builtNat4LDDoubles: parsed.builtNat4LDDoubles,
-            builtNat5ElemDoubles: parsed.builtNat5ElemDoubles,
-            builtNat5LDDoubles: parsed.builtNat5LDDoubles,
             builtNat23AllDoubles: parsed.builtNat23AllDoubles,
             unbuiltAllMonsters: parsed.unbuiltAllMonsters
           };
@@ -841,14 +819,6 @@
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isLD(m.element))
         .sort(sortByTotalDesc);
 
-      const builtNat5ElemDoubles = allEntries
-        .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isElem(m.element))
-        .sort(sortByTotalDesc);
-
-      const builtNat5LDDoubles = allEntries
-        .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
-        .sort(sortByTotalDesc);
-
       const builtNat23AllDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && (m.naturalStars === 2 || m.naturalStars === 3))
         .sort(sortByTotalDesc);
@@ -871,8 +841,6 @@
         allNat5LD,
         builtNat4ElemDoubles,
         builtNat4LDDoubles,
-        builtNat5ElemDoubles,
-        builtNat5LDDoubles,
         builtNat23AllDoubles,
         unbuiltAllMonsters
       };
@@ -924,8 +892,6 @@
       const allN5LD = Array.isArray(profile.allNat5LD) ? profile.allNat5LD : [];
       const n4Elem = Array.isArray(profile.builtNat4ElemDoubles) ? profile.builtNat4ElemDoubles : [];
       const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
-      const n5Elem = Array.isArray(profile.builtNat5ElemDoubles) ? profile.builtNat5ElemDoubles : [];
-      const n5LD = Array.isArray(profile.builtNat5LDDoubles) ? profile.builtNat5LDDoubles : [];
       const n23All = Array.isArray(profile.builtNat23AllDoubles) ? profile.builtNat23AllDoubles : [];
       const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters)
         ? profile.unbuiltAllMonsters.filter((m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0)
@@ -935,8 +901,6 @@
       document.getElementById("kpiAllNat5LD").textContent = String(allN5LD.length);
       document.getElementById("kpiBuiltNat4Elem").textContent = String(n4Elem.length);
       document.getElementById("kpiBuiltNat4LD").textContent = String(n4LD.length);
-      document.getElementById("kpiBuiltNat5Elem").textContent = String(n5Elem.length);
-      document.getElementById("kpiBuiltNat5LD").textContent = String(n5LD.length);
       document.getElementById("kpiBuiltNat23All").textContent = String(n23All.length);
       document.getElementById("kpiUnbuiltAll").textContent = String(unbuiltAll.length);
 
@@ -956,16 +920,6 @@
         prefix: "x"
       });
       renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés — Doubles", n4LD, {
-        showNumber: true,
-        countField: "totalCount",
-        prefix: "x"
-      });
-      renderMonsterGrid("builtNat5ElemGrid", "builtNat5ElemTitle", "5★ Nat Élémentaires montés — Doubles", n5Elem, {
-        showNumber: true,
-        countField: "totalCount",
-        prefix: "x"
-      });
-      renderMonsterGrid("builtNat5LDGrid", "builtNat5LDTitle", "5★ Nat L&D montés — Doubles", n5LD, {
         showNumber: true,
         countField: "totalCount",
         prefix: "x"
@@ -1016,7 +970,7 @@
         const saved = saveProfileSafelyToLocal(parsed);
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé${saved ? "" : " (cache navigateur plein, affichage actif en session)"} — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé${saved ? "" : " (cache navigateur plein, affichage actif en session)"} — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
