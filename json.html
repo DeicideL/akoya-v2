@@ -907,26 +907,43 @@
 function computeRuneEfficiencyPercent(rune) {
   if (!rune || !Array.isArray(rune.sec_eff)) return 0;
 
-  let total = 0;
+  // Max théorique d'une rune légendaire 6★ (base + grind) par type de stat
+  const maxByStat = {
+    2: 50,   // SPD (ex: 6*5 rolls + meules)
+    4: 90,   // DEF%
+    6: 90,   // HP%
+    8: 90,   // ATK%
+    11: 30,  // CR%
+    12: 35,  // CD%
+    9: 40,   // RES%
+    10: 40,  // ACC%
+    1: 2975, // HP flat
+    3: 200,  // ATK flat
+    5: 200   // DEF flat
+  };
+
+  let ratioSum = 0;
+  let counted = 0;
+
   for (const sec of rune.sec_eff) {
     if (!Array.isArray(sec)) continue;
     const statId = Number(sec[0]);
     const base = Number(sec[1] || 0);
     const grind = Number(sec[3] || 0);
     const val = base + grind;
+    const maxVal = maxByStat[statId];
 
-    if (statId === 2) total += (val / 30) * 20;
-    else if (statId === 4 || statId === 6) total += (val / 40) * 20;
-    else if (statId === 8) total += (val / 40) * 20;
-    else if (statId === 11 || statId === 12) total += (val / 35) * 20;
-    else if (statId === 9 || statId === 10) total += (val / 40) * 20;
-    else if (statId === 1) total += (val / 2448) * 15;
-    else if (statId === 3 || statId === 5) total += (val / 160) * 15;
+    if (maxVal && val > 0) {
+      ratioSum += val / maxVal;
+      counted++;
+    }
   }
 
-  // Facteur d'ajustement pour viser ~111.41% sur le vio top 50
-  const adjusted = total * 2.64;
-  return Math.round(adjusted * 100) / 100;
+  if (counted === 0) return 0;
+
+  // Normalisation sur 4 sous-stats en pourcentage
+  const eff = (ratioSum / 4) * 100;
+  return Math.round(eff * 100) / 100;
 }
 
     function getRuneSpdSubAndGrind(rune) {
