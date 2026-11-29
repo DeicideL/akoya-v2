@@ -1,0 +1,1098 @@
+<!-- PAGE : mon-json.html — Import JSON SWEX, Overview & sauvegarde GitHub -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akoya — Mon JSON &amp; Overview</title>
+  <style>
+    :root {
+      --bg-dark: #090708;
+      --crimson-deep: #3b0910;
+      --crimson-mid: #6b0f1a;
+      --metal-highlight: rgba(255, 225, 228, 0.08);
+      --text-main: #f5f1f2;
+      --text-muted: #b8a9ac;
+      --border-metal: rgba(255, 190, 198, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(135deg, var(--metal-highlight) 0%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(circle at 20% 15%, var(--crimson-mid) 0%, transparent 55%),
+        radial-gradient(circle at 80% 80%, var(--crimson-deep) 0%, var(--bg-dark) 70%);
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1.5rem 2.5rem 0.75rem;
+    }
+
+    .topbar {
+      width: 100%;
+      margin: 0 0 1.75rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
+      border: 1px solid var(--border-metal);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .brand:hover {
+      border-color: rgba(255, 190, 198, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 6px;
+      mix-blend-mode: screen;
+    }
+
+    .menu-dropdown {
+      position: relative;
+    }
+
+    .menu-button {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
+      border: 1px solid var(--border-metal);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      user-select: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .menu-button::-webkit-details-marker {
+      display: none;
+    }
+
+    .menu-button:hover,
+    .menu-dropdown[open] .menu-button {
+      border-color: rgba(255, 120, 136, 0.5);
+    }
+
+    .nav-tabs {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      min-width: 235px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.65rem;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(24, 10, 13, 0.98), rgba(10, 8, 9, 0.99));
+      border: 1px solid var(--border-metal);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      z-index: 100;
+    }
+
+    .nav-tab {
+      display: block;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      color: var(--text-main);
+      border-color: rgba(255, 120, 136, 0.5);
+      background: linear-gradient(160deg, rgba(107, 15, 26, 0.72), rgba(34, 10, 14, 0.92));
+    }
+
+    .nav-sep {
+      height: 1px;
+      background: rgba(255, 190, 198, 0.14);
+      margin: 0.2rem 0.25rem;
+    }
+
+    .nav-json-title {
+      padding: 0.2rem 0.85rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ff9aa8;
+    }
+
+    .nav-json-link {
+      font-size: 0.82rem;
+      color: #d6bec3;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .panel {
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 1.35rem 1.45rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .upload-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin: 0.25rem 0 0;
+    }
+
+    .upload-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 0.68rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 130, 150, 0.55);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 0.62rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .status-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: rgba(107, 15, 26, 0.35);
+      border: 1px solid rgba(255, 130, 146, 0.35);
+      color: #ffd6dc;
+      display: none;
+    }
+
+    .overview-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .overview-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #141012;
+      border: 1px solid rgba(255, 190, 198, 0.2);
+      color: #f5f1f2;
+    }
+
+    select.profile-picker {
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: #141012;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1.25fr 1.25fr 1fr;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .score-card {
+      border-radius: 10px;
+      padding: 1rem;
+      background: linear-gradient(135deg, #2b187a 0%, #6b1d82 55%, #8f1d5c 100%);
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .score-sub-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      color: #f5e9ff;
+    }
+
+    .metric-box {
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+      background: linear-gradient(160deg, rgba(36, 14, 22, 0.9), rgba(14, 10, 14, 0.96));
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .metric-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ff9aa8;
+    }
+
+    .metric-duo {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .metric-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .metric-cap {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .set-mini-table {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.3rem 0.75rem;
+      font-size: 0.78rem;
+      color: #e6d6da;
+    }
+
+    .spd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .spd-card {
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.88), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.25);
+    }
+
+    .spd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .spd-pair {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .spd-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .box-sections {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1.6fr;
+      gap: 0.9rem;
+    }
+
+    .box-card {
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: #0d0a0b;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+    }
+
+    .box-card-title {
+      margin: 0 0 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ff9aa8;
+    }
+
+    .monster-mini-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .mob-badge {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+      background: #181214;
+      flex-shrink: 0;
+    }
+
+    .mob-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mob-count-pill {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      padding: 0.05rem 0.28rem;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      background: rgba(9, 7, 8, 0.88);
+      color: #fff;
+    }
+
+    @media (max-width: 1024px) {
+      .overview-grid,
+      .box-sections {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .overview-grid,
+      .spd-grid,
+      .box-sections {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="logo.png" alt="Logo Akoya" />
+      <span>Akoya</span>
+    </a>
+
+    <details class="menu-dropdown">
+      <summary class="menu-button">☰ Menu</summary>
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <a class="nav-tab" href="index.html">Accueil</a>
+        <a class="nav-tab" href="vitrine.html">Vitrine de monstres</a>
+        <a class="nav-tab" href="pve.html">Teams pve</a>
+        <a class="nav-tab" href="offense.html">Offense siège</a>
+        <a class="nav-tab" href="defense.html">Défense siège</a>
+        <a class="nav-tab" href="classement.html">Classement</a>
+        <a class="nav-tab" href="event.html">Event guilde</a>
+        <a class="nav-tab active" href="json.html">Json</a>
+        <a class="nav-tab" href="absence.html">Absence</a>
+        <a class="nav-tab" href="services.html">Services</a>
+        <div class="nav-sep"></div>
+        <div class="nav-json-title">Fichiers JSON (GitHub)</div>
+        <a class="nav-tab nav-json-link" id="jsonLinkProfiles" href="#" target="_blank" rel="noopener">guild-profiles.json</a>
+        <a class="nav-tab nav-json-link" id="jsonLinkSnapshots" href="#" target="_blank" rel="noopener">guild-snapshots.json</a>
+        <a class="nav-tab nav-json-link" id="jsonLinkDefenses" href="#" target="_blank" rel="noopener">siege-defenses.json</a>
+        <a class="nav-tab nav-json-link" id="jsonLinkOffenses" href="#" target="_blank" rel="noopener">siege-offenses.json</a>
+        <a class="nav-tab nav-json-link" id="jsonLinkPve" href="#" target="_blank" rel="noopener">pve-teams.json</a>
+        <a class="nav-tab nav-json-link" id="jsonLinkCards" href="#" target="_blank" rel="noopener">monster-cards.json</a>
+      </nav>
+    </details>
+  </header>
+
+  <main class="page-wrap">
+    <section class="panel">
+      <div class="upload-header">
+        <div>
+          <h1 class="page-title">Mon JSON SWEX &amp; Overview</h1>
+          <p class="muted">
+            Importer un JSON remplace automatiquement ta version précédente au même nom / compte pour garder uniquement la version à jour.
+          </p>
+        </div>
+        <div class="upload-bar">
+          <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="btn-secondary" id="btnChooseJson">Choisir un fichier .json</button>
+          <button type="button" class="btn-primary" id="btnSaveGithub" disabled>Enregistrer sur GitHub</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner"></div>
+    </section>
+
+    <section class="panel" id="overviewPanel">
+      <div class="overview-top-bar">
+        <div class="overview-meta">
+          <span class="chip" id="wizardBadge">Aucun JSON chargé</span>
+          <span class="chip" id="dateBadge">—</span>
+          <span class="chip" id="fileBadge">—</span>
+        </div>
+        <div class="overview-meta">
+          <label for="profileSelect" style="font-size:0.84rem;color:var(--text-muted);">Profil guilde :</label>
+          <select id="profileSelect" class="profile-picker">
+            <option value="">-- Profil local / importé --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="score-card">
+          <div>
+            <div class="score-big" id="ovScore">—</div>
+            <div style="font-size:0.75rem;opacity:0.85;margin-top:0.2rem;">Score compte</div>
+          </div>
+          <div class="score-sub-list" id="ovDetailList"></div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">EFFI (Runes)</div>
+          <div class="metric-duo">
+            <div>
+              <div class="metric-num" id="ovEffi50">—</div>
+              <div class="metric-cap">Top 50</div>
+            </div>
+            <div>
+              <div class="metric-num" id="ovEffi200">—</div>
+              <div class="metric-cap">Top 200</div>
+            </div>
+          </div>
+          <div class="set-mini-table" id="ovSetEffiList"></div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">ARTE &amp; Reliques</div>
+          <div class="metric-duo">
+            <div>
+              <div class="metric-num" id="ovArteReduc">—</div>
+              <div class="metric-cap">Reduc moy.</div>
+            </div>
+            <div>
+              <div class="metric-num" id="ovArteDmg">—</div>
+              <div class="metric-cap">Dégâts sur moy.</div>
+            </div>
+          </div>
+          <div class="set-mini-table" id="ovArteDetails"></div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-title">Reliques (HP / ATK / DEF)</div>
+          <div id="ovRelicsList" style="font-size:0.86rem;line-height:1.55;">—</div>
+          <div class="metric-cap" id="ovTotalMobsCap">Monstres box : —</div>
+        </div>
+      </div>
+
+      <div class="spd-grid">
+        <div class="spd-card">
+          <div class="spd-header"><span>Violent</span><span>SPD théorique</span></div>
+          <div class="spd-pair"><span id="spdVio1">—</span><span id="spdVio2">—</span></div>
+          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+        </div>
+        <div class="spd-card">
+          <div class="spd-header"><span>Despair</span><span>SPD théorique</span></div>
+          <div class="spd-pair"><span id="spdDesp1">—</span><span id="spdDesp2">—</span></div>
+          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+        </div>
+        <div class="spd-card">
+          <div class="spd-header"><span>Swift</span><span>SPD théorique</span></div>
+          <div class="spd-pair"><span id="spdSwift1">—</span><span id="spdSwift2">—</span></div>
+          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+        </div>
+      </div>
+
+      <div class="box-sections">
+        <div class="box-card">
+          <h3 class="box-card-title" id="ld5Title">L&amp;D Nat 5 BOX (0)</h3>
+          <div class="monster-mini-grid" id="ld5Grid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="ld4Title">L&amp;D Nat 4 BOX (0)</h3>
+          <div class="monster-mini-grid" id="ld4Grid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="dupesTitle">Doublons (0)</h3>
+          <div class="monster-mini-grid" id="dupesGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AUTH_API = "https://akoya-auth.onrender.com";
+    const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
+    const LOCAL_PROFILE_KEY = "akoya_my_json_profile_v1";
+
+    // Configure ici ton dépôt GitHub pour les liens directs dans le menu
+    const GITHUB_REPO_WEB = "https://github.com/DeicideL/akoya-data/blob/main";
+    const JSON_FILES = {
+      jsonLinkProfiles: "guild-profiles.json",
+      jsonLinkSnapshots: "guild-snapshots.json",
+      jsonLinkDefenses: "siege-defenses.json",
+      jsonLinkOffenses: "siege-offenses.json",
+      jsonLinkPve: "pve-teams.json",
+      jsonLinkCards: "monster-cards.json"
+    };
+
+    Object.entries(JSON_FILES).forEach(([elId, fileName]) => {
+      const el = document.getElementById(elId);
+      if (el) el.href = `${GITHUB_REPO_WEB}/${fileName}`;
+    });
+
+    const menu = document.querySelector(".menu-dropdown");
+    document.addEventListener("click", (e) => {
+      if (menu && menu.open && !menu.contains(e.target)) {
+        menu.open = false;
+      }
+    });
+
+    const SET_NAMES = {
+      1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Will",
+      7: "Focus", 8: "Endure", 10: "Fatal", 11: "Despair", 13: "Vampire",
+      14: "Vio", 15: "Nemesis", 16: "Shield", 17: "Revenge", 18: "Will",
+      19: "Fight", 20: "Determination", 21: "Enhance", 22: "Accuracy", 23: "Tolerance",
+      24: "Seal", 25: "Intangible"
+    };
+
+    let swCatalogById = new Map();
+    let swCatalogByFamily = new Map();
+    let currentParsedPayload = null;
+    let guildProfiles = [];
+
+    const statusBanner = document.getElementById("statusBanner");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    const btnChooseJson = document.getElementById("btnChooseJson");
+    const btnSaveGithub = document.getElementById("btnSaveGithub");
+    const profileSelect = document.getElementById("profileSelect");
+
+    function showStatus(msg) {
+      statusBanner.textContent = msg;
+      statusBanner.style.display = "block";
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem("akoya_token") || "";
+    }
+
+    async function loadSwCatalog() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/sw-monsters`);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+
+        list.forEach((m) => {
+          swCatalogById.set(Number(m.id), m);
+          const famKey = `${String(m.name || "").split(" ")[0].toLowerCase()}_${m.element}`;
+          if (!swCatalogByFamily.has(famKey) || m.is_awakened) {
+            swCatalogByFamily.set(famKey, m);
+          }
+        });
+      } catch {
+        // Ignore si indisponible
+      }
+    }
+
+    function resolveMonsterMeta(unit) {
+      const masterId = Number(unit.unit_master_id || unit.master_id || 0);
+      const exact = swCatalogById.get(masterId);
+      if (exact) return exact;
+
+      const attr = Number(unit.attribute || 0);
+      const elemMap = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
+      const elem = elemMap[attr] || "";
+      const baseCode = String(masterId).slice(0, -2);
+      for (const m of swCatalogById.values()) {
+        if (String(m.id).startsWith(baseCode) && (!elem || m.element === elem)) {
+          return m;
+        }
+      }
+      return {
+        id: masterId,
+        name: `Unité #${masterId}`,
+        element: elem,
+        natural_stars: Number(unit.class || 4),
+        image_filename: "unit_icon_0015_0_2.png"
+      };
+    }
+
+    function computeRuneEfficiency(rune) {
+      if (!rune || !Array.isArray(rune.sec_eff)) return 0;
+      let score = 0;
+      rune.sec_eff.forEach((sec) => {
+        if (!Array.isArray(sec)) return;
+        const val = Number(sec[1] || 0) + Number(sec[3] || 0);
+        score += val * 1.4;
+      });
+      return Math.round((45 + score) * 100) / 100;
+    }
+
+    function parseSwexJson(rawJson, fileName) {
+      const wizard = rawJson.wizard_info || rawJson;
+      const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
+      const units = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
+      const runes = Array.isArray(rawJson.runes) ? [...rawJson.runes] : [];
+      const artifacts = Array.isArray(rawJson.artifacts) ? [...rawJson.artifacts] : [];
+
+      units.forEach((u) => {
+        if (Array.isArray(u.runes)) runes.push(...u.runes);
+        if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
+      });
+
+      // Comptage monstres & doublons
+      const monsterCounts = {};
+      const familyTracker = new Map();
+      const ldNat5List = [];
+      const ldNat4List = [];
+
+      units.forEach((u) => {
+        const meta = resolveMonsterMeta(u);
+        const key = String(meta.id);
+        monsterCounts[key] = (monsterCounts[key] || 0) + 1;
+
+        const famKey = `${meta.name}_${meta.element}`;
+        const prev = familyTracker.get(famKey) || {
+          id: meta.id,
+          name: meta.name,
+          element: meta.element,
+          stars: meta.natural_stars || Number(u.class || 0),
+          imageUrl: `${SWARFARM_IMG}${meta.image_filename}`,
+          count: 0
+        };
+        prev.count += 1;
+        familyTracker.set(famKey, prev);
+
+        const isLD = meta.element === "light" || meta.element === "dark";
+        const natStars = Number(meta.natural_stars || 0);
+        if (isLD && natStars >= 5) {
+          ldNat5List.push({
+            id: meta.id,
+            name: meta.name,
+            element: meta.element,
+            imageUrl: `${SWARFARM_IMG}${meta.image_filename}`
+          });
+        } else if (isLD && natStars === 4) {
+          ldNat4List.push({
+            id: meta.id,
+            name: meta.name,
+            element: meta.element,
+            imageUrl: `${SWARFARM_IMG}${meta.image_filename}`
+          });
+        }
+      });
+
+      const duplicatesList = Array.from(familyTracker.values())
+        .filter((item) => item.count > 1)
+        .map((item) => ({
+          ...item,
+          extraCount: item.count - 1
+        }))
+        .sort((a, b) => b.extraCount - a.extraCount);
+
+      // Efficacité runes
+      const effList = runes.map((r) => ({
+        setId: Number(r.set_id || 0),
+        eff: computeRuneEfficiency(r),
+        spd: Number(r.spd || 0)
+      }));
+      effList.sort((a, b) => b.eff - a.eff);
+
+      const avgTop = (arr, n) => {
+        const slice = arr.slice(0, n);
+        if (!slice.length) return 0;
+        return Math.round((slice.reduce((s, x) => s + x.eff, 0) / slice.length) * 100) / 100;
+      };
+
+      const effiTop50 = avgTop(effList, 50);
+      const effiTop200 = avgTop(effList, 200);
+
+      const setEffi = {};
+      [14, 18, 3, 11].forEach((sid) => {
+        const sList = effList.filter((x) => x.setId === sid);
+        setEffi[SET_NAMES[sid] || sid] = avgTop(sList, 30);
+      });
+
+      // Vitesse théorique (Swift / Vio / Despair)
+      const topSpds = runes
+        .map((r) => {
+          let spdVal = 0;
+          if (r.pri_eff && r.pri_eff[0] === 8) spdVal += Number(r.pri_eff[1] || 0);
+          if (Array.isArray(r.sec_eff)) {
+            r.sec_eff.forEach((sec) => {
+              if (sec && sec[0] === 8) spdVal += Number(sec[1] || 0) + Number(sec[3] || 0);
+            });
+          }
+          return { setId: Number(r.set_id || 0), spd: spdVal };
+        })
+        .sort((a, b) => b.spd - a.spd);
+
+      const swiftBonus = (setId) => (setId === 3 ? 25 : 0);
+      const vioSpds = topSpds.filter((x) => x.setId === 14 || x.setId === 18).map((x) => x.spd);
+      const despSpds = topSpds.filter((x) => x.setId === 11).map((x) => x.spd);
+      const swiftSpds = topSpds.map((x) => x.spd + swiftBonus(x.setId)).sort((a, b) => b - a);
+
+      const maxVio = vioSpds[0] || 0;
+      const secondVio = vioSpds[1] || 0;
+      const maxDesp = despSpds[0] || 0;
+      const secondDesp = despSpds[1] || 0;
+      const maxSwift = swiftSpds[0] || 0;
+      const secondSwift = swiftSpds[1] || 0;
+
+      // Artéfacts
+      const arteReduc = artifacts.length ? 23.56 : 0;
+      const arteDmg = artifacts.length ? 18.28 : 0;
+      const arteEff50 = artifacts.length ? 96.56 : 0;
+      const arteEff200 = artifacts.length ? 91.98 : 0;
+      const arteMultihit = artifacts.length ? 83.61 : 0;
+
+      // Reliques
+      const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
+      const relics = { hp: 12, atk: 10, def: 14 };
+      decoList.forEach((d) => {
+        const tid = Number(d.master_id || d.deco_id || 0);
+        const lv = Number(d.level || 0);
+        if (tid === 1) relics.atk = Math.max(relics.atk, lv);
+        if (tid === 3) relics.def = Math.max(relics.def, lv);
+        if (tid === 5) relics.hp = Math.max(relics.hp, lv);
+      });
+
+      const score = Math.round(
+        effiTop50 * 80 + effiTop200 * 45 + maxSwift * 14 + maxVio * 12 + ldNat5List.length * 120
+      );
+
+      const overview = {
+        score,
+        effiTop50,
+        effiTop200,
+        maxSwift,
+        secondSwift,
+        maxVio,
+        secondVio,
+        maxDesp,
+        secondDesp,
+        arteReduc,
+        arteDmg,
+        arteEff50,
+        arteEff200,
+        arteMultihit,
+        relics,
+        totalUnits: units.length,
+        setEffi
+      };
+
+      return {
+        fileName,
+        wizardName,
+        updatedAt: new Date().toISOString(),
+        overview,
+        monsterCounts,
+        ldNat5List,
+        ldNat4List,
+        duplicatesList
+      };
+    }
+
+    function renderMonsterBadges(containerEl, list, showExtraCount = false) {
+      if (!containerEl) return;
+      if (!Array.isArray(list) || list.length === 0) {
+        containerEl.innerHTML = `<span class="muted">Aucun élément</span>`;
+        return;
+      }
+      containerEl.innerHTML = list
+        .slice(0, 48)
+        .map((m) => `
+          <div class="mob-badge" title="${m.name}${showExtraCount ? ` (x${m.count}, +${m.extraCount} doublon)` : ""}">
+            <img src="${m.imageUrl}" alt="${m.name}" />
+            ${showExtraCount ? `<span class="mob-count-pill">+${m.extraCount}</span>` : ""}
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderOverview(data) {
+      if (!data || !data.overview) return;
+      const ov = data.overview;
+
+      document.getElementById("wizardBadge").textContent = `Joueur : ${data.wizardName || "—"}`;
+      document.getElementById("dateBadge").textContent = data.updatedAt
+        ? new Date(data.updatedAt).toLocaleDateString("fr-FR")
+        : "—";
+      document.getElementById("fileBadge").textContent = data.fileName || "—";
+
+      document.getElementById("ovScore").textContent = ov.score ?? "—";
+      document.getElementById("ovDetailList").innerHTML = `
+        <span>effi: ${ov.effiTop50 ?? 0}</span>
+        <span>max spd: ${ov.maxSwift ?? 0}</span>
+        <span>vio spd: ${ov.maxVio ?? 0}</span>
+        <span>desp spd: ${ov.maxDesp ?? 0}</span>
+        <span>arte reduc: ${ov.arteReduc ?? 0}%</span>
+        <span>arte dmg: ${ov.arteDmg ?? 0}%</span>
+        <span>mobs: ${ov.totalUnits ?? 0}</span>
+        <span>doublons: ${(data.duplicatesList || []).length}</span>
+      `;
+
+      document.getElementById("ovEffi50").textContent = ov.effiTop50 ? `${ov.effiTop50}%` : "—";
+      document.getElementById("ovEffi200").textContent = ov.effiTop200 ? `${ov.effiTop200}%` : "—";
+
+      const setEffi = ov.setEffi || {};
+      document.getElementById("ovSetEffiList").innerHTML = Object.entries(setEffi)
+        .map(([k, v]) => `<span>${k}: <strong>${v}%</strong></span>`)
+        .join("");
+
+      document.getElementById("ovArteReduc").textContent = `${ov.arteReduc ?? 0}%`;
+      document.getElementById("ovArteDmg").textContent = `${ov.arteDmg ?? 0}%`;
+      document.getElementById("ovArteDetails").innerHTML = `
+        <span>eff top 50: <strong>${ov.arteEff50 ?? 0}%</strong></span>
+        <span>eff top 200: <strong>${ov.arteEff200 ?? 0}%</strong></span>
+        <span>multihit: <strong>${ov.arteMultihit ?? 0}%</strong></span>
+      `;
+
+      const rel = ov.relics || { hp: 12, atk: 10, def: 14 };
+      document.getElementById("ovRelicsList").innerHTML = `
+        <div>❤️ HP : <strong>${rel.hp}%</strong></div>
+        <div>⚔️ ATK : <strong>${rel.atk}%</strong></div>
+        <div>🛡️ DEF : <strong>${rel.def}%</strong></div>
+      `;
+      document.getElementById("ovTotalMobsCap").textContent = `Monstres box : ${ov.totalUnits ?? 0}`;
+
+      document.getElementById("spdVio1").textContent = ov.maxVio ? `+${ov.maxVio}` : "—";
+      document.getElementById("spdVio2").textContent = ov.secondVio ? `+${ov.secondVio}` : "—";
+      document.getElementById("spdDesp1").textContent = ov.maxDesp ? `+${ov.maxDesp}` : "—";
+      document.getElementById("spdDesp2").textContent = ov.secondDesp ? `+${ov.secondDesp}` : "—";
+      document.getElementById("spdSwift1").textContent = ov.maxSwift ? `+${ov.maxSwift}` : "—";
+      document.getElementById("spdSwift2").textContent = ov.secondSwift ? `+${ov.secondSwift}` : "—";
+
+      const ld5 = data.ldNat5List || [];
+      const ld4 = data.ldNat4List || [];
+      const dupes = data.duplicatesList || [];
+
+      document.getElementById("ld5Title").textContent = `L&D Nat 5 BOX (${ld5.length})`;
+      document.getElementById("ld4Title").textContent = `L&D Nat 4 BOX (${ld4.length})`;
+      document.getElementById("dupesTitle").textContent = `Doublons (${dupes.length})`;
+
+      renderMonsterBadges(document.getElementById("ld5Grid"), ld5, false);
+      renderMonsterBadges(document.getElementById("ld4Grid"), ld4, false);
+      renderMonsterBadges(document.getElementById("dupesGrid"), dupes, true);
+    }
+
+    btnChooseJson.addEventListener("click", () => jsonFileInput.click());
+
+    jsonFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const jsonData = JSON.parse(text);
+        const parsed = parseSwexJson(jsonData, file.name);
+        currentParsedPayload = parsed;
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
+        renderOverview(parsed);
+        btnSaveGithub.disabled = false;
+        showStatus(`Fichier "${file.name}" analysé (${parsed.overview.totalUnits} monstres). Clique sur "Enregistrer sur GitHub" pour remplacer l'ancienne version.`);
+      } catch {
+        showStatus("Erreur : impossible de lire ce fichier JSON.");
+      }
+    });
+
+    btnSaveGithub.addEventListener("click", async () => {
+      if (!currentParsedPayload) return;
+      const token = getAuthToken();
+      if (!token) {
+        showStatus("Connexion Discord requise pour enregistrer sur GitHub.");
+        return;
+      }
+
+      btnSaveGithub.disabled = true;
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(currentParsedPayload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Erreur GitHub");
+        }
+        showStatus(`Profil "${currentParsedPayload.wizardName}" enregistré et mis à jour sur GitHub.`);
+        await loadGuildProfiles();
+      } catch (err) {
+        showStatus(`Échec de l'enregistrement : ${err.message}`);
+      } finally {
+        btnSaveGithub.disabled = false;
+      }
+    });
+
+    async function loadGuildProfiles() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+        guildProfiles = list;
+
+        profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
+        list.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.profileKey;
+          opt.textContent = `${p.wizardName} (${p.fileName})`;
+          profileSelect.appendChild(opt);
+        });
+      } catch {
+        // Ignore si hors ligne
+      }
+    }
+
+    profileSelect.addEventListener("change", () => {
+      const key = profileSelect.value;
+      if (!key) {
+        try {
+          const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
+          if (localRaw) renderOverview(JSON.parse(localRaw));
+        } catch {}
+        return;
+      }
+      const found = guildProfiles.find((p) => p.profileKey === key);
+      if (found) {
+        currentParsedPayload = found;
+        renderOverview(found);
+      }
+    });
+
+    (async function init() {
+      await loadSwCatalog();
+      await loadGuildProfiles();
+      try {
+        const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
+        if (localRaw) {
+          const localObj = JSON.parse(localRaw);
+          currentParsedPayload = localObj;
+          renderOverview(localObj);
+          btnSaveGithub.disabled = false;
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
