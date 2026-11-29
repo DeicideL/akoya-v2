@@ -425,7 +425,7 @@
         <div>
           <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Doublons montés (6★40, total incluant le monstre de base) et monstres non montés (1★ à 5★ nat, autel de scellement &amp; stockage inclus).
+            Doublons montés (6★40, total incluant le monstre de base) et monstres possédés non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -471,7 +471,7 @@
           <div class="kpi-val" id="kpiBuiltNat5LD">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Autres non montés (1★-5★ nat)</div>
+          <div class="kpi-label">Possédés non montés (1★-5★ nat)</div>
           <div class="kpi-val" id="kpiUnbuiltAll">0</div>
         </div>
       </div>
@@ -496,7 +496,7 @@
       </div>
 
       <div class="box-card">
-        <h3 class="box-card-title" id="unbuiltAllTitle">Autres monstres non montés (5★ à 1★ nat) — sans nombre (0)</h3>
+        <h3 class="box-card-title" id="unbuiltAllTitle">Monstres possédés non montés (5★ à 1★ nat) — sans nombre (0)</h3>
         <div class="monster-mini-grid" id="unbuiltAllGrid"></div>
       </div>
     </section>
@@ -505,7 +505,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v3";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v4";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -625,7 +625,7 @@
     }
 
     function resolveMonsterMeta(unit) {
-      const masterId = Number(unit?.unit_master_id || unit?.master_id || 0);
+      const masterId = Number(unit?.unit_master_id || unit?.master_id || unit?.id || 0);
       const attr = Number(unit?.attribute || 0);
       const elemMap = { 1: "water", 2: "fire", 3: "wind", 4: "light", 5: "dark" };
       const elem = elemMap[attr] || "";
@@ -681,11 +681,11 @@
         }
       };
 
-      // Listes classiques d'unités sorties et de stockage
+      // Unités sorties & stockage détaillé
       addArray(rawJson.unit_list, false);
       addArray(rawJson.unit_storage_list, false);
 
-      // Clés connues de l'autel de scellement (invoqué / normal / scellé)
+      // Autel de scellement (invoqué & normal)
       const knownSealedKeys = [
         "unit_storage_normal_list",
         "sealed_unit_list",
@@ -698,13 +698,13 @@
         if (Array.isArray(rawJson[key])) addArray(rawJson[key], true);
       });
 
-      // Détection automatique de tout autre tableau de niveau racine contenant des unités avec unit_master_id
+      // Scan de tout tableau racine contenant des objets monstres (unit_master_id ou master_id)
       Object.entries(rawJson || {}).forEach(([key, val]) => {
         if (!Array.isArray(val) || seenRefs.has(val) || !val.length) return;
         const sample = val.find((item) => item && typeof item === "object" && (item.unit_master_id || item.master_id));
         if (!sample) return;
 
-        const hasQuantity = typeof sample.quantity === "number" && !sample.unit_level;
+        const hasQuantity = typeof sample.quantity === "number" || typeof sample.count === "number";
         const isSealedByName = /seal|scell|storage|summon/i.test(key) && hasQuantity;
         addArray(val, Boolean(hasQuantity || isSealedByName));
       });
@@ -723,15 +723,18 @@
         const masterId = Number(u?.unit_master_id || u?.master_id || 0);
         if (!masterId) return;
 
-        const qty = overrideQty !== null ? Number(overrideQty) : Number(u?.quantity || 1);
-        if (!Number.isFinite(qty) || qty <= 0) return;
+        const rawQty = overrideQty !== null
+          ? Number(overrideQty)
+          : Number(u?.quantity ?? u?.count ?? 1);
+        if (!Number.isFinite(rawQty) || rawQty <= 0) return;
 
         const meta = resolveMonsterMeta(u);
         if (!meta || isNonPlayableName(meta.name)) return;
 
-        const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
-        const elem = meta.element || "unknown";
-        const famKey = `${famPrefix}_${elem}`;
+        // Utilise family_id du catalogue si dispo, sinon les 3 premiers chiffres de unit_master_id
+        const famId = String(meta.family_id || meta.unit_master_id || meta.id).slice(0, 3);
+        const elem = String(meta.element || "unknown").toLowerCase();
+        const famKey = `${famId}_${elem}`;
         const natStars = Number(meta.natural_stars || 0);
         const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
@@ -744,7 +747,7 @@
         if (!entry) {
           entry = {
             famKey,
-            familyId: famPrefix,
+            familyId: famId,
             id: meta.id,
             name: meta.name,
             element: elem,
@@ -763,29 +766,26 @@
           entry.imageUrl = imgUrl;
         }
 
-        entry.totalCount += qty;
+        entry.totalCount += rawQty;
         if (isSixStarMax) {
-          entry.readyCount += qty;
+          entry.readyCount += rawQty;
         } else {
-          entry.unbuiltCount += qty;
+          entry.unbuiltCount += rawQty;
         }
       };
 
       // Unités sorties & stockage détaillé
       detailedArrays.forEach((arr) => {
         arr.forEach((u) => {
-          if (u && typeof u.quantity === "number" && !u.unit_level) {
-            registerUnitFromObject(u, u.quantity, false);
-          } else {
-            registerUnitFromObject(u, 1, null);
-          }
+          const qty = typeof u?.quantity === "number" && !u?.unit_level ? u.quantity : null;
+          registerUnitFromObject(u, qty, qty !== null ? false : null);
         });
       });
 
       // Autel de scellement (invoqué & normal)
       sealedArrays.forEach((arr) => {
         arr.forEach((s) => {
-          const qty = typeof s?.quantity === "number" ? s.quantity : 1;
+          const qty = typeof s?.quantity === "number" ? s.quantity : (typeof s?.count === "number" ? s.count : 1);
           registerUnitFromObject(s, qty, false);
         });
       });
@@ -796,7 +796,7 @@
 
       const sortByReadyDesc = (a, b) => b.readyCount - a.readyCount || a.name.localeCompare(b.name);
 
-      // Compte total des exemplaires montés (6★40), incluant le monstre de base
+      // Doublons montés (6★40) : affiche le nombre total monté (incluant le monstre de base)
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
         .sort(sortByReadyDesc);
@@ -813,8 +813,9 @@
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
         .sort(sortByReadyDesc);
 
+      // Uniquement les monstres réellement possédés avec au moins 1 exemplaire non monté
       const unbuiltAllMonsters = allEntries
-        .filter((m) => m.unbuiltCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
+        .filter((m) => m.unbuiltCount > 0 && m.totalCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
         .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name));
 
       const nowIso = new Date().toISOString();
@@ -857,7 +858,7 @@
           const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
           const label = showNumber
             ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés total: ${val}`
-            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
+            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté (x${m.unbuiltCount || 1})`;
 
           return `
             <div class="mob-badge" title="${label}">
@@ -881,7 +882,9 @@
       const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
       const n5Elem = Array.isArray(profile.builtNat5ElemDoubles) ? profile.builtNat5ElemDoubles : [];
       const n5LD = Array.isArray(profile.builtNat5LDDoubles) ? profile.builtNat5LDDoubles : [];
-      const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters) ? profile.unbuiltAllMonsters : [];
+      const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters)
+        ? profile.unbuiltAllMonsters.filter((m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0)
+        : [];
 
       document.getElementById("kpiBuiltNat4Elem").textContent = String(n4Elem.length);
       document.getElementById("kpiBuiltNat4LD").textContent = String(n4LD.length);
@@ -909,7 +912,7 @@
         countField: "readyCount",
         prefix: "x"
       });
-      renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Autres monstres non montés (5★ à 1★ nat)", unbuiltAll, {
+      renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Monstres possédés non montés (5★ à 1★ nat) — sans nombre", unbuiltAll, {
         showNumber: false
       });
 
@@ -950,7 +953,7 @@
         localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D) | Non montés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
