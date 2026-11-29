@@ -665,6 +665,7 @@
 
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
+    const FIREBASE_DB_URL = "https://akoya-guilde-default-rtdb.europe-west1.firebasedatabase.app";
     const LOCAL_OFFENSES_KEY = "akoya_siege_offenses_fallback_v1";
 
     if (window.location.hash && window.location.hash.includes("token=")) {
@@ -715,6 +716,10 @@
     function getTimestamp(item) {
       if (item && item.createdAt) {
         const t = Date.parse(item.createdAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      if (item && item.startDate) {
+        const t = Date.parse(item.startDate);
         if (!Number.isNaN(t)) return t;
       }
       const numId = Number(item && item.id);
@@ -881,50 +886,21 @@
       }
     }
 
-    function extractArrayFromPayload(payload) {
-      if (Array.isArray(payload)) {
-        return payload.filter((item) => item && !item.deleted);
-      }
-      if (payload && typeof payload === "object") {
-        for (const key of ["absences", "absence", "guildAbsences", "events", "items", "data", "results"]) {
-          if (Array.isArray(payload[key])) {
-            return payload[key].filter((item) => item && !item.deleted);
-          }
-        }
-      }
-      return null;
-    }
-
-    async function fetchCollection(paths) {
-      const token = getAuthToken();
-      const headerSets = token
-        ? [{ Authorization: `Bearer ${token}` }, {}]
-        : [{}];
-
-      for (const path of paths) {
-        for (const headers of headerSets) {
-          try {
-            const res = await fetch(`${AUTH_API}${path}`, { headers });
-            if (!res.ok) continue;
-            const data = await res.json();
-            const list = extractArrayFromPayload(data);
-            if (list !== null) return list;
-            if (data && typeof data.count === "number") {
-              return Array.from({ length: data.count });
-            }
-          } catch {
-            // Essaie la combinaison suivante
-          }
-        }
-      }
-      return null;
-    }
-
     async function loadEventsCount() {
       const el = document.getElementById("countEvents");
       if (!el) return;
-      const list = await fetchCollection(["/api/events", "/api/guild-events"]);
-      if (list) el.textContent = String(list.length);
+      try {
+        const res = await fetch(`${AUTH_API}/api/events`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          el.textContent = String(data.length);
+        } else if (typeof data?.count === "number") {
+          el.textContent = String(data.count);
+        }
+      } catch {
+        // Garde "—" si indisponible
+      }
     }
 
     async function loadAbsencesInfo() {
@@ -932,25 +908,25 @@
       const subEl = document.getElementById("subAbsences");
       const stripInfoEl = document.getElementById("absenceStripInfo");
 
-      const list = await fetchCollection([
-        "/api/absences",
-        "/api/absence",
-        "/api/guild-absences",
-        "/api/absence-entries"
-      ]);
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/absences.json`);
+        if (!res.ok) throw new Error("Erreur HTTP Firebase");
+        const data = await res.json();
+        const list = data
+          ? Object.entries(data).map(([id, val]) => ({ id, ...(val || {}) }))
+          : [];
 
-      if (!list) return;
-
-      if (countEl) countEl.textContent = String(list.length);
-      if (subEl) {
-        subEl.textContent = list.length === 1 ? "1 absence enregistrée" : `${list.length} absences enregistrées`;
-      }
-      if (stripInfoEl && list.length > 0) {
-        const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
-        const who =
-          (latest && (latest.author || latest.member || latest.username || latest.pseudo || latest.name)) ||
-          "Un membre";
-        stripInfoEl.textContent = `${list.length} absence(s) enregistrée(s) (dernière : ${who}). Besoin d'en signaler une ?`;
+        if (countEl) countEl.textContent = String(list.length);
+        if (subEl) {
+          subEl.textContent = list.length === 1 ? "1 absence enregistrée" : `${list.length} absences enregistrées`;
+        }
+        if (stripInfoEl && list.length > 0) {
+          const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+          const who = (latest && latest.pseudo) || "Un membre";
+          stripInfoEl.textContent = `${list.length} absence(s) enregistrée(s) (dernière : ${who}). Besoin d'en signaler une ?`;
+        }
+      } catch {
+        if (countEl) countEl.textContent = "—";
       }
     }
 
