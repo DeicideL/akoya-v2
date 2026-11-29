@@ -1,3 +1,4 @@
+<!-- PAGE : pve.html — Fiches teams PvE (Boss + 5 monstres) -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -38,12 +39,12 @@
         radial-gradient(circle at 80% 80%, var(--crimson-deep) 0%, var(--bg-dark) 70%);
       display: flex;
       flex-direction: column;
-      padding: 0.75rem 1.5rem 2rem 0.75rem;
+      padding: 0.75rem 1.5rem 2.5rem 0.75rem;
     }
 
     .topbar {
       width: 100%;
-      margin: 0 0 2rem 0;
+      margin: 0 0 1.75rem 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -153,45 +154,521 @@
       background: linear-gradient(160deg, rgba(107, 15, 26, 0.72), rgba(34, 10, 14, 0.92));
     }
 
-    .content {
-      flex: 1;
-      display: grid;
-      place-items: center;
-    }
-
-    .card {
+    .page-wrap {
       width: 100%;
-      max-width: 720px;
-      padding: 2.5rem;
-      border-radius: 14px;
-      background: linear-gradient(160deg, rgba(28, 12, 15, 0.88), rgba(10, 8, 9, 0.94));
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .builder-zone {
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 1.4rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .builder-title {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .boss-slot-box {
+      background: #0d0a0b;
       border: 1px solid var(--border-metal);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 1rem;
+      align-items: center;
     }
 
-    h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
-      letter-spacing: 0.03em;
+    .boss-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
-    p {
-      margin: 0;
+    .boss-full-preview {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #141012;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .boss-full-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .boss-full-placeholder {
+      font-size: 0.9rem;
       color: var(--text-muted);
-      line-height: 1.65;
+      padding: 0.75rem;
+      text-align: center;
     }
 
-    @media (max-width: 600px) {
-      .brand {
-        font-size: 1.15rem;
-        padding: 0.55rem 0.95rem;
+    .boss-badge-caption {
+      position: absolute;
+      left: 0.65rem;
+      bottom: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(9, 7, 8, 0.82);
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      display: none;
+    }
+
+    .slots-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .slot-box {
+      background: #0d0a0b;
+      border: 1px solid var(--border-metal);
+      border-radius: 8px;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .slot-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ff9aa8;
+    }
+
+    .slot-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #141012;
+      border: 1px solid rgba(255, 190, 198, 0.12);
+      border-radius: 7px;
+      padding: 0.4rem 0.55rem;
+      min-height: 48px;
+    }
+
+    .slot-preview img {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #1d181a;
+      flex-shrink: 0;
+    }
+
+    .slot-preview-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tag-dropdown {
+      position: relative;
+    }
+
+    .tag-summary {
+      list-style: none;
+      cursor: pointer;
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #110f10;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .tag-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tag-dropdown[open] .tag-summary {
+      border-color: rgba(255, 120, 136, 0.5);
+    }
+
+    .tag-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 0.35rem);
+      background: linear-gradient(160deg, rgba(28, 11, 15, 0.98), rgba(12, 9, 10, 0.99));
+      border: 1px solid rgba(255, 120, 136, 0.35);
+      border-radius: 8px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+      z-index: 50;
+    }
+
+    .tag-option {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tag-option:hover,
+    .tag-option.selected {
+      background: rgba(107, 15, 26, 0.65);
+      border-color: rgba(255, 120, 136, 0.45);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #110f10;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+    }
+
+    .btn-save {
+      padding: 0.7rem 1.35rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 130, 150, 0.55);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save:hover {
+      filter: brightness(1.12);
+    }
+
+    .search-bar-wrap {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .pve-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2.25rem;
+    }
+
+    .pve-card {
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.94), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.35);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      color: #f5f1f2;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .pve-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pve-tag-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffd6dc;
+      background: rgba(122, 18, 32, 0.75);
+      border: 1px solid rgba(255, 130, 146, 0.5);
+    }
+
+    .btn-delete {
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 120, 136, 0.4);
+      background: rgba(107, 15, 26, 0.45);
+      color: #f5f1f2;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: rgba(130, 20, 34, 0.75);
+    }
+
+    .team-board {
+      border: 2px solid rgba(255, 190, 198, 0.28);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(10, 7, 8, 0.72);
+    }
+
+    .boss-banner {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      background: #140d0f;
+      border-bottom: 2px solid rgba(255, 190, 198, 0.24);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .boss-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .boss-banner-label {
+      position: absolute;
+      bottom: 0.55rem;
+      left: 0.65rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(9, 7, 8, 0.82);
+      border: 1px solid rgba(255, 190, 198, 0.25);
+    }
+
+    .five-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .five-unit {
+      position: relative;
+      padding: 0.55rem 0.35rem 0.65rem;
+      border-right: 1px solid rgba(255, 190, 198, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.25rem;
+    }
+
+    .five-unit:last-child {
+      border-right: none;
+    }
+
+    .five-unit img {
+      width: 46px;
+      height: 46px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #181214;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+    }
+
+    .five-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .five-role {
+      font-size: 0.68rem;
+      color: #ff9aa8;
+      font-weight: 700;
+    }
+
+    .btn-toggle-runes {
+      margin-top: 0.2rem;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 130, 150, 0.65);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-toggle-runes:hover {
+      filter: brightness(1.15);
+      transform: scale(1.06);
+    }
+
+    .runes-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid rgba(255, 190, 198, 0.16);
+    }
+
+    .runes-drawer.open {
+      display: flex;
+    }
+
+    .rune-unit-row {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 0.8rem;
+      align-items: center;
+      background: rgba(10, 7, 8, 0.55);
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .rune-unit-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.2rem;
+    }
+
+    .rune-unit-box img {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #181214;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+    }
+
+    .rune-unit-caption {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #ff9aa8;
+      line-height: 1.15;
+    }
+
+    .rune-lines {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #f5f1f2;
+      white-space: pre-line;
+    }
+
+    .pve-section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ff9aa8;
+      margin: 0 0 0.25rem;
+    }
+
+    .pve-section-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #f5f1f2;
+      white-space: pre-line;
+    }
+
+    .pve-footer {
+      margin-top: auto;
+      padding-top: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .pve-author {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #d6bec3;
+    }
+
+    @media (max-width: 1024px) {
+      .slots-grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .boss-slot-box,
+      .slots-grid-5,
+      .meta-row,
+      .form-grid,
+      .pve-grid {
+        grid-template-columns: 1fr;
       }
 
-      .brand-logo {
-        width: 36px;
-        height: 36px;
+      .five-row {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
   </style>
@@ -217,20 +694,667 @@
     </details>
   </header>
 
-  <main class="content">
-    <section class="card">
-      <h1>Teams PvE</h1>
-      <p>Retrouve ici les compositions, runages et conseils de la guilde pour les contenus PvE (Cairos, Dimension, Labyrinthe...).</p>
+  <main class="page-wrap">
+    <section class="builder-zone">
+      <h1 class="builder-title">Créer une fiche team PvE (Boss + 5 monstres)</h1>
+
+      <form id="pveForm">
+        <!-- Case Boss -->
+        <div class="boss-slot-box">
+          <div class="boss-controls">
+            <div class="slot-label">Boss / Contenu</div>
+            <input type="text" id="bossFilter" placeholder="Filtrer le boss (ex : Giant, Dragon, Necro, R5...)" />
+            <select id="bossSelect" required>
+              <option value="">Chargement des monstres / boss...</option>
+            </select>
+          </div>
+          <div class="boss-full-preview">
+            <img id="bossFullImg" src="" alt="" />
+            <span id="bossFullPlaceholder" class="boss-full-placeholder">Aucun boss choisi</span>
+            <span id="bossBadgeCaption" class="boss-badge-caption"></span>
+          </div>
+        </div>
+
+        <!-- 5 cases monstres : Leader + 2, 3, 4, 5 -->
+        <div class="slots-grid-5" id="slotsGrid5"></div>
+
+        <div class="meta-row">
+          <div class="field">
+            <label for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
+            <input type="text" id="turnOrderInput" required placeholder="Ex : Monstre 2 > Monstre 3 > Leader > Monstre 4 > Monstre 5" />
+          </div>
+          <div class="field">
+            <label>Tag du contenu PvE</label>
+            <details class="tag-dropdown" id="tagDropdown">
+              <summary class="tag-summary">
+                <span id="tagSelectedLabel">Choisir un tag...</span>
+                <span>▾</span>
+              </summary>
+              <div class="tag-menu" role="listbox" aria-label="Choisir un tag">
+                <button type="button" class="tag-option" data-tag="cairos">cairos - donjons abyssaux (géant, dragon, nécro, spirituelle)</button>
+                <button type="button" class="tag-option" data-tag="raid">raid - r5 / bêtes élémentaires</button>
+                <button type="button" class="tag-option" data-tag="toa">toa - tour normale / difficile / hell</button>
+                <button type="button" class="tag-option" data-tag="labyrinthe">labyrinthe - boss & salles du labyrinthe</button>
+              </div>
+            </details>
+            <input type="hidden" id="tagInput" value="" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="runesInput">Runages joués (préremplis automatiquement pour les 5 monstres)</label>
+            <textarea id="runesInput" required></textarea>
+          </div>
+          <div class="field">
+            <label for="tipsInput">Conseils pour la team (prérequis, fiabilité, pièges)</label>
+            <textarea id="tipsInput" required placeholder="Ex : Précision requise sur le break def, ordre de focus, alternatives..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-save">Ajouter</button>
+      </form>
     </section>
+
+    <div class="search-bar-wrap">
+      <input type="text" id="pveSearchInput" placeholder="Rechercher une team PvE (boss, monstre, tag, turn order, rune, conseil, auteur)..." />
+    </div>
+
+    <section class="pve-grid" id="pveGrid"></section>
   </main>
 
   <script>
-    const menu = document.querySelector('.menu-dropdown');
-    document.addEventListener('click', (e) => {
+    const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
+    const AUTH_API = "https://akoya-auth.onrender.com";
+    const LOCAL_PVE_KEY = "akoya_pve_teams_fallback_v1";
+
+    const SLOT_LABELS = ["Leader", "Monstre 2", "Monstre 3", "Monstre 4", "Monstre 5"];
+
+    let swMonsters = [];
+    let savedPveTeams = [];
+    let currentDiscordUser = null;
+    let currentUserId = null;
+    let canDeletePve = false;
+    const expandedCardIds = new Set();
+
+    const slotsGrid5 = document.getElementById("slotsGrid5");
+    const bossFilter = document.getElementById("bossFilter");
+    const bossSelect = document.getElementById("bossSelect");
+    const bossFullImg = document.getElementById("bossFullImg");
+    const bossFullPlaceholder = document.getElementById("bossFullPlaceholder");
+    const bossBadgeCaption = document.getElementById("bossBadgeCaption");
+    const pveForm = document.getElementById("pveForm");
+    const runesInput = document.getElementById("runesInput");
+    const pveSearchInput = document.getElementById("pveSearchInput");
+    const pveGrid = document.getElementById("pveGrid");
+    const tagDropdown = document.getElementById("tagDropdown");
+    const tagSelectedLabel = document.getElementById("tagSelectedLabel");
+    const tagInput = document.getElementById("tagInput");
+
+    const menu = document.querySelector(".menu-dropdown");
+    document.addEventListener("click", (e) => {
       if (menu && menu.open && !menu.contains(e.target)) {
         menu.open = false;
       }
+      if (tagDropdown && tagDropdown.open && !tagDropdown.contains(e.target)) {
+        tagDropdown.open = false;
+      }
     });
+
+    function setSelectedTag(tagValue) {
+      tagInput.value = tagValue || "";
+      tagSelectedLabel.textContent = tagValue || "Choisir un tag...";
+      document.querySelectorAll(".tag-option").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.tag === tagValue);
+      });
+      if (tagDropdown) tagDropdown.open = false;
+    }
+
+    document.querySelectorAll(".tag-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSelectedTag(btn.dataset.tag || "");
+      });
+    });
+
+    function buildFiveMonsterSlots() {
+      slotsGrid5.innerHTML = "";
+      for (let i = 0; i < 5; i += 1) {
+        const labelText = SLOT_LABELS[i];
+        const box = document.createElement("div");
+        box.className = "slot-box";
+        box.innerHTML = `
+          <div class="slot-label">${labelText}</div>
+          <input type="text" id="pveFilter${i}" placeholder="Filtrer ${labelText.toLowerCase()}..." />
+          <select id="pveSelect${i}" required>
+            <option value="">Chargement...</option>
+          </select>
+          <div class="slot-preview">
+            <img id="pvePreviewImg${i}" src="" alt="" style="display:none;" />
+            <span id="pvePreviewText${i}" class="slot-preview-text">Aucun choisi</span>
+          </div>
+        `;
+        slotsGrid5.appendChild(box);
+
+        const filterEl = document.getElementById(`pveFilter${i}`);
+        const selectEl = document.getElementById(`pveSelect${i}`);
+        filterEl.addEventListener("input", () => populateMonsterSelect(i, filterEl.value));
+        selectEl.addEventListener("change", () => {
+          updateMonsterPreview(i);
+          syncRunesTemplate();
+        });
+      }
+    }
+
+    function getChosenFiveMonsters() {
+      const list = [];
+      for (let i = 0; i < 5; i += 1) {
+        const selectEl = document.getElementById(`pveSelect${i}`);
+        const found = selectEl ? swMonsters.find((m) => String(m.id) === selectEl.value) : null;
+        list.push(found || null);
+      }
+      return list;
+    }
+
+    function syncRunesTemplate() {
+      if (!runesInput) return;
+      const chosenList = getChosenFiveMonsters();
+      const existingBlocks = runesInput.value
+        .split(/\n\s*\n/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+
+      const blocks = chosenList.map((monster, index) => {
+        const roleLabel = SLOT_LABELS[index];
+        const titleLine = monster ? `${monster.name} (${roleLabel}) :` : `${roleLabel} :`;
+        const prevBlock = existingBlocks[index] || "";
+        const prevLines = prevBlock.split("\n");
+
+        const runeLine = prevLines.find((l) => /^runage\s*:/i.test(l.trim())) || "runage :";
+        const artifactLine = prevLines.find((l) => /^art[ée]facts\s*:/i.test(l.trim())) || "artéfacts :";
+
+        return `${titleLine}\n${runeLine.trim()}\n${artifactLine.trim()}`;
+      });
+
+      runesInput.value = blocks.join("\n\n");
+    }
+
+    function populateBossSelect(filterText = "") {
+      const previousVal = bossSelect.value;
+      const q = filterText.trim().toLowerCase();
+
+      const filtered = swMonsters.filter((m) =>
+        m.name.toLowerCase().includes(q) || m.element.toLowerCase().includes(q)
+      );
+
+      bossSelect.innerHTML = `<option value="">-- Choisir le boss (${filtered.length}) --</option>`;
+      filtered.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = String(m.id);
+        opt.textContent = `${m.name} (${m.element})`;
+        bossSelect.appendChild(opt);
+      });
+
+      if (q && filtered.length > 0) {
+        bossSelect.value = String(filtered[0].id);
+      } else if (previousVal && filtered.some((m) => String(m.id) === previousVal)) {
+        bossSelect.value = previousVal;
+      }
+      updateBossPreview();
+    }
+
+    function updateBossPreview() {
+      const selected = swMonsters.find((m) => String(m.id) === bossSelect.value);
+      if (!selected) {
+        bossFullImg.style.display = "none";
+        bossFullImg.src = "";
+        bossFullPlaceholder.style.display = "block";
+        bossBadgeCaption.style.display = "none";
+        return;
+      }
+      bossFullImg.src = `${SWARFARM_IMG}${selected.image_filename}`;
+      bossFullImg.alt = selected.name;
+      bossFullImg.style.display = "block";
+      bossFullPlaceholder.style.display = "none";
+      bossBadgeCaption.textContent = `Boss : ${selected.name} (${selected.element})`;
+      bossBadgeCaption.style.display = "inline-block";
+    }
+
+    bossFilter.addEventListener("input", () => populateBossSelect(bossFilter.value));
+    bossSelect.addEventListener("change", updateBossPreview);
+
+    function populateMonsterSelect(slotIndex, filterText = "") {
+      const selectEl = document.getElementById(`pveSelect${slotIndex}`);
+      const previousVal = selectEl.value;
+      const q = filterText.trim().toLowerCase();
+
+      const filtered = swMonsters.filter((m) =>
+        m.name.toLowerCase().includes(q) || m.element.toLowerCase().includes(q)
+      );
+
+      selectEl.innerHTML = `<option value="">-- Choisir (${filtered.length}) --</option>`;
+      filtered.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = String(m.id);
+        opt.textContent = `${m.name} (${m.element} · ${m.natural_stars}★)`;
+        selectEl.appendChild(opt);
+      });
+
+      if (q && filtered.length > 0) {
+        selectEl.value = String(filtered[0].id);
+      } else if (previousVal && filtered.some((m) => String(m.id) === previousVal)) {
+        selectEl.value = previousVal;
+      }
+      updateMonsterPreview(slotIndex);
+      syncRunesTemplate();
+    }
+
+    function updateMonsterPreview(slotIndex) {
+      const selectEl = document.getElementById(`pveSelect${slotIndex}`);
+      const imgEl = document.getElementById(`pvePreviewImg${slotIndex}`);
+      const textEl = document.getElementById(`pvePreviewText${slotIndex}`);
+
+      const selected = swMonsters.find((m) => String(m.id) === selectEl.value);
+      if (!selected) {
+        imgEl.style.display = "none";
+        textEl.style.color = "#b8a9ac";
+        textEl.textContent = "Aucun choisi";
+        return;
+      }
+      imgEl.src = `${SWARFARM_IMG}${selected.image_filename}`;
+      imgEl.alt = selected.name;
+      imgEl.style.display = "block";
+      textEl.style.color = "#f5f1f2";
+      textEl.textContent = `${selected.name} · ${selected.element} (${selected.natural_stars}★)`;
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem("akoya_token") || "";
+    }
+
+    async function loadCurrentDiscordUser() {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`${AUTH_API}/api/session`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          currentDiscordUser =
+            data.user.globalName || data.user.username || "Membre Discord";
+          currentUserId = data.user.userId ? String(data.user.userId) : null;
+          canDeletePve = Boolean(data.canDelete);
+        }
+      } catch {
+        // Ignore en cas d'erreur réseau
+      }
+    }
+
+    function loadLocalPve() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((t) => !t.deleted) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalPve(list) {
+      try {
+        localStorage.setItem(LOCAL_PVE_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore
+      }
+    }
+
+    async function fetchPveTeams() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/pve-teams`);
+        if (!res.ok) throw new Error("API PvE indisponible");
+        const list = await res.json();
+        savedPveTeams = Array.isArray(list) ? list : [];
+      } catch {
+        savedPveTeams = loadLocalPve();
+      }
+      renderPveCards();
+    }
+
+    function parseRunesByMonster(runesText, monsters) {
+      const blocks = String(runesText || "")
+        .split(/\n\s*\n/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+
+      return monsters.map((m, idx) => {
+        const rawBlock = blocks[idx] || "";
+        const lines = rawBlock.split("\n").map((l) => l.trim()).filter(Boolean);
+        const detailLines = lines.filter((l, lineIdx) => {
+          if (lineIdx === 0 && !/^runage\s*:/i.test(l) && !/^art[ée]facts\s*:/i.test(l)) {
+            return false;
+          }
+          return true;
+        });
+
+        let runePart = detailLines.find((l) => /^runage\s*:/i.test(l));
+        let artifactPart = detailLines.find((l) => /^art[ée]facts\s*:/i.test(l));
+
+        if (!runePart && detailLines.length > 0) {
+          runePart = `runage : ${detailLines[0]}`;
+        }
+        if (!runePart) runePart = "runage :";
+        if (!artifactPart) artifactPart = "artéfacts :";
+
+        return `${runePart}\n${artifactPart}`;
+      });
+    }
+
+    function renderPveCards() {
+      const q = pveSearchInput.value.trim().toLowerCase();
+      const list = savedPveTeams.filter((item) => {
+        if (!q) return true;
+        const bossName = item.boss?.name || "";
+        const monstersText = (item.monsters || [])
+          .map((m) => `${m.name || ""} ${m.element || ""}`)
+          .join(" ")
+          .toLowerCase();
+        return (
+          bossName.toLowerCase().includes(q) ||
+          monstersText.includes(q) ||
+          (item.tag || "").toLowerCase().includes(q) ||
+          (item.turnOrder || "").toLowerCase().includes(q) ||
+          (item.runes || "").toLowerCase().includes(q) ||
+          (item.tips || "").toLowerCase().includes(q) ||
+          (item.author || "").toLowerCase().includes(q)
+        );
+      });
+
+      pveGrid.innerHTML = "";
+      list.forEach((item) => {
+        const cardId = String(item.id);
+        const isExpanded = expandedCardIds.has(cardId);
+        const monsters = Array.isArray(item.monsters) ? item.monsters.slice(0, 5) : [];
+        const runesPerUnit = parseRunesByMonster(item.runes, monsters);
+
+        const card = document.createElement("article");
+        card.className = "pve-card";
+
+        const tagBadgeHtml = item.tag
+          ? `<span class="pve-tag-badge">${item.tag}</span>`
+          : `<span></span>`;
+
+        const fiveRowHtml = monsters
+          .map((m, i) => {
+            const isFifth = i === monsters.length - 1;
+            const roleText = i === 0 ? "Leader" : `Monstre ${i + 1}`;
+            return `
+              <div class="five-unit">
+                <img src="${m.imageUrl}" alt="${m.name}" />
+                <div class="five-name">${m.name}</div>
+                <div class="five-role">${roleText}</div>
+                ${
+                  isFifth
+                    ? `<button type="button" class="btn-toggle-runes" title="Afficher ou masquer les runages" aria-expanded="${isExpanded}">
+                        ${isExpanded ? "⌃" : "⌄"}
+                      </button>`
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("");
+
+        const drawerRowsHtml = monsters
+          .map((m, i) => {
+            const roleText = i === 0 ? "Leader" : `Monstre ${i + 1}`;
+            return `
+              <div class="rune-unit-row">
+                <div class="rune-unit-box">
+                  <img src="${m.imageUrl}" alt="${m.name}" />
+                  <span class="rune-unit-caption">${m.name} (${roleText})</span>
+                </div>
+                <div class="rune-lines"></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="pve-card-top">
+            ${tagBadgeHtml}
+            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+          </div>
+
+          <div class="team-board">
+            <div class="boss-banner">
+              <img src="${item.boss?.imageUrl || ""}" alt="${item.boss?.name || "Boss"}" />
+              <div class="boss-banner-label">Boss : ${item.boss?.name || "-"}</div>
+            </div>
+            <div class="five-row">${fiveRowHtml}</div>
+          </div>
+
+          <div class="runes-drawer ${isExpanded ? "open" : ""}">${drawerRowsHtml}</div>
+
+          <div>
+            <div class="pve-section-title">Turn order</div>
+            <p class="pve-section-text"></p>
+          </div>
+
+          <div>
+            <div class="pve-section-title">Conseils pour la team</div>
+            <p class="pve-section-text"></p>
+          </div>
+
+          <div class="pve-footer">
+            <div class="pve-author"></div>
+          </div>
+        `;
+
+        const runeLineEls = card.querySelectorAll(".rune-lines");
+        runeLineEls.forEach((el, idx) => {
+          el.textContent = runesPerUnit[idx] || "runage :\nartéfacts :";
+        });
+
+        const sections = card.querySelectorAll(".pve-section-text");
+        sections[0].textContent = item.turnOrder || "-";
+        sections[1].textContent = item.tips || "";
+        card.querySelector(".pve-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const toggleBtn = card.querySelector(".btn-toggle-runes");
+        const drawerEl = card.querySelector(".runes-drawer");
+        if (toggleBtn && drawerEl) {
+          toggleBtn.addEventListener("click", () => {
+            const nowOpen = !drawerEl.classList.contains("open");
+            drawerEl.classList.toggle("open", nowOpen);
+            toggleBtn.textContent = nowOpen ? "⌃" : "⌄";
+            toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+            if (nowOpen) {
+              expandedCardIds.add(cardId);
+            } else {
+              expandedCardIds.delete(cardId);
+            }
+          });
+        }
+
+        const delBtn = card.querySelector(".btn-delete");
+        if (!canDeletePve) {
+          delBtn.style.display = "none";
+        } else {
+          delBtn.addEventListener("click", async () => {
+            const token = getAuthToken();
+            if (!token) {
+              alert("Connexion Discord requise.");
+              return;
+            }
+            const confirmed = window.confirm(
+              `Confirmer la suppression de la team PvE (${item.boss?.name || "Boss"}) ?`
+            );
+            if (!confirmed) return;
+
+            try {
+              const res = await fetch(`${AUTH_API}/api/pve-teams/${encodeURIComponent(item.id)}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (res.ok) {
+                await fetchPveTeams();
+                return;
+              }
+            } catch {
+              // Repli local
+            }
+
+            savedPveTeams = savedPveTeams.filter((t) => t.id !== item.id);
+            saveLocalPve(savedPveTeams);
+            renderPveCards();
+          });
+        }
+
+        pveGrid.appendChild(card);
+      });
+    }
+
+    function resetFormAfterSubmit() {
+      pveForm.reset();
+      setSelectedTag("");
+      bossFilter.value = "";
+      bossSelect.value = "";
+      updateBossPreview();
+      for (let i = 0; i < 5; i += 1) {
+        const filterEl = document.getElementById(`pveFilter${i}`);
+        const selectEl = document.getElementById(`pveSelect${i}`);
+        if (filterEl) filterEl.value = "";
+        if (selectEl) selectEl.value = "";
+        updateMonsterPreview(i);
+      }
+      syncRunesTemplate();
+    }
+
+    pveForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const chosenBoss = swMonsters.find((m) => String(m.id) === bossSelect.value);
+      if (!chosenBoss) {
+        alert("Merci de sélectionner le boss.");
+        return;
+      }
+
+      const selectedMonsters = [];
+      for (let i = 0; i < 5; i += 1) {
+        const val = document.getElementById(`pveSelect${i}`).value;
+        const found = swMonsters.find((m) => String(m.id) === val);
+        if (!found) {
+          alert(`Merci de sélectionner ${SLOT_LABELS[i]}.`);
+          return;
+        }
+        selectedMonsters.push({
+          id: found.id,
+          name: found.name,
+          element: found.element,
+          stars: found.natural_stars,
+          imageUrl: `${SWARFARM_IMG}${found.image_filename}`
+        });
+      }
+
+      const token = getAuthToken();
+      if (!token) {
+        alert("Tu dois être connecté avec Discord pour ajouter une fiche.");
+        return;
+      }
+
+      const turnOrder = document.getElementById("turnOrderInput").value.trim();
+      const tag = tagInput.value.trim();
+      const runes = runesInput.value.trim();
+      const tips = document.getElementById("tipsInput").value.trim();
+      const author = currentDiscordUser || "Membre Discord";
+
+      if (!tag) {
+        alert("Merci de choisir un tag.");
+        return;
+      }
+
+      const payload = {
+        boss: {
+          id: chosenBoss.id,
+          name: chosenBoss.name,
+          element: chosenBoss.element,
+          imageUrl: `${SWARFARM_IMG}${chosenBoss.image_filename}`
+        },
+        monsters: selectedMonsters,
+        turnOrder,
+        tag,
+        runes,
+        tips
+      };
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/pve-teams`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          await fetchPveTeams();
+          resetFormAfterSubmit();
+          return;
+        }
+      } catch {
+        // Repli local
+      }
+
+      const localItem = {
+        id: String(Date.now()),
+        ...payload,
+        author,
+        authorId: currentUserId,
+        createdAt: new Date().toISOString()
+      };
+      savedPveTeams = [localItem, ...savedPveTeams];
+      saveLocalPve(savedPveTeams);
+      renderPveCards();
+      resetFormAfterSubmit();
+    });
+
+    pveSearchInput.addEventListener("input", renderPveCards);
+
+    const FALLBACK_MONSTERS = [
+      { id: 1, name: "Lushen", element: "wind", natural_stars: 4, image_filename: "unit_icon_0015_0_2.png" },
+      { id: 2, name: "Veromos", element: "dark", natural_stars: 5, image_filename: "unit_icon_0034_0_4.png" },
+      { id: 3, name: "Tiana", element: "wind", natural_stars: 5, image_filename: "unit_icon_0045_0_2.png" },
+      { id: 4, name: "Zaiross", element: "fire", natural_stars: 5, image_filename: "unit_icon_0028_0_1.png" },
+      { id: 5, name: "Bastet", element: "water", natural_stars: 5, image_filename: "unit_icon_0048_0_0.png" },
+      { id: 6, name: "Leo", element: "wind", natural_stars: 5, image_filename: "unit_icon_0037_0_2.png" },
+      { id: 7, name: "Rica", element: "fire", natural_stars: 5, image_filename: "unit_icon_0035_0_1.png" },
+      { id: 8, name: "Seara", element: "wind", natural_stars: 5, image_filename: "unit_icon_0031_0_2.png" }
+    ];
+
+    async function initSwarfarm() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/sw-monsters`);
+        if (!res.ok) throw new Error("Réponse non OK");
+        const list = await res.json();
+        swMonsters = Array.isArray(list) && list.length > 0 ? list : FALLBACK_MONSTERS;
+      } catch {
+        swMonsters = FALLBACK_MONSTERS;
+      }
+      populateBossSelect();
+      for (let i = 0; i < 5; i += 1) {
+        populateMonsterSelect(i);
+      }
+      syncRunesTemplate();
+    }
+
+    (async function initPage() {
+      buildFiveMonsterSlots();
+      syncRunesTemplate();
+      await loadCurrentDiscordUser();
+      await fetchPveTeams();
+      await initSwarfarm();
+    })();
   </script>
 </body>
 </html>
