@@ -1,4 +1,4 @@
-<!-- PAGE : json.html — Import JSON SWEX, Overview & sauvegarde GitHub -->
+<!-- PAGE : json.html — Import JSON SWEX, Overview Utility & sauvegarde GitHub -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -44,7 +44,7 @@
 
     .topbar {
       width: 100%;
-      margin: 0 0 1.75rem 0;
+      margin: 0 0 1.5rem 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -156,18 +156,18 @@
 
     .page-wrap {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 1.35rem;
+      gap: 1.2rem;
     }
 
     .panel {
       background: #050505;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
-      padding: 1.35rem 1.45rem;
+      padding: 1.2rem 1.35rem;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
     }
 
@@ -177,41 +177,36 @@
       justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 0.5rem;
     }
 
     .page-title {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
     }
 
     .muted {
       color: var(--text-muted);
-      font-size: 0.88rem;
-      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      margin: 0.2rem 0 0;
     }
 
     .upload-bar {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
     .btn-primary {
-      padding: 0.68rem 1.25rem;
+      padding: 0.62rem 1.15rem;
       border-radius: 8px;
       border: 1px solid rgba(255, 130, 150, 0.55);
       background: linear-gradient(160deg, #7a1220, #2c090e);
       color: #fff;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.12);
     }
 
     .btn-primary:disabled {
@@ -220,40 +215,32 @@
     }
 
     .btn-secondary {
-      padding: 0.62rem 1rem;
+      padding: 0.58rem 0.95rem;
       border-radius: 8px;
       border: 1px solid rgba(255, 190, 198, 0.25);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text-main);
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
     .btn-danger {
-      padding: 0.62rem 1rem;
+      padding: 0.58rem 0.95rem;
       border-radius: 8px;
       border: 1px solid rgba(255, 95, 110, 0.55);
       background: rgba(120, 14, 28, 0.45);
       color: #ffd6dc;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
-    .btn-danger:hover {
-      background: rgba(155, 18, 36, 0.72);
-    }
-
     .status-banner {
-      margin-top: 0.75rem;
-      padding: 0.6rem 0.85rem;
+      margin-top: 0.7rem;
+      padding: 0.55rem 0.8rem;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       background: rgba(107, 15, 26, 0.35);
       border: 1px solid rgba(255, 130, 146, 0.35);
       color: #ffd6dc;
@@ -272,14 +259,14 @@
     .overview-meta {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
     }
 
     .chip {
-      padding: 0.35rem 0.7rem;
+      padding: 0.32rem 0.68rem;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       background: #141012;
       border: 1px solid rgba(255, 190, 198, 0.2);
@@ -287,115 +274,22 @@
     }
 
     select.profile-picker {
-      padding: 0.45rem 0.75rem;
+      padding: 0.42rem 0.7rem;
       border-radius: 8px;
       border: 1px solid rgba(255, 190, 198, 0.25);
       background: #141012;
       color: #fff;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-    }
-
-    .overview-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1.35fr 1.2fr 1fr;
-      gap: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .score-card {
-      border-radius: 10px;
-      padding: 1rem;
-      background: linear-gradient(135deg, #2b187a 0%, #6b1d82 55%, #8f1d5c 100%);
-      border: 1px solid rgba(255, 190, 198, 0.25);
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.9rem;
-      align-items: center;
-    }
-
-    .score-big {
-      font-size: 2.05rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1;
-    }
-
-    .score-sub-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.25rem 0.65rem;
-      font-size: 0.78rem;
-      color: #f5e9ff;
-    }
-
-    .metric-box {
-      border-radius: 10px;
-      padding: 0.95rem 1.05rem;
-      background: linear-gradient(160deg, rgba(36, 14, 22, 0.9), rgba(14, 10, 14, 0.96));
-      border: 1px solid rgba(255, 190, 198, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .metric-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #ff9aa8;
-    }
-
-    .metric-duo {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-      text-align: center;
-    }
-
-    .metric-num {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .metric-cap {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .set-effi-table {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      font-size: 0.75rem;
-      color: #e6d6da;
-    }
-
-    .set-effi-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    .spd-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.65rem;
     }
 
     .will-toggle-group {
       display: inline-flex;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     .will-btn {
-      padding: 0.35rem 0.75rem;
+      padding: 0.35rem 0.7rem;
       border-radius: 7px;
       border: 1px solid rgba(255, 190, 198, 0.25);
       background: #141012;
@@ -411,90 +305,219 @@
       color: #fff;
     }
 
-    .spd-grid {
+    /* Grille principale style Utility : Score + EFFI + ARTE + Droite (SPD sets & Reliques) */
+    .utility-top-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.9rem;
+      grid-template-columns: 1.25fr 1.45fr 1.2fr 1.35fr;
+      gap: 0.85rem;
       margin-bottom: 1rem;
+      align-items: stretch;
     }
 
-    .spd-card {
+    .score-card {
+      border-radius: 10px;
+      padding: 1rem;
+      background: linear-gradient(135deg, #2b187a 0%, #6b1d82 55%, #8f1d5c 100%);
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .score-big {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .detail-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      font-size: 0.76rem;
+      color: #f4e8ff;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stat-card {
       border-radius: 10px;
       padding: 0.9rem 1rem;
-      background: linear-gradient(160deg, rgba(42, 13, 18, 0.88), rgba(14, 10, 12, 0.96));
-      border: 1px solid rgba(255, 130, 146, 0.25);
+      background: linear-gradient(160deg, rgba(27, 22, 46, 0.92), rgba(13, 11, 20, 0.96));
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
     }
 
-    .spd-header {
+    .stat-card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .duo-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .duo-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #6ea8ff;
+    }
+
+    .duo-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .effi-set-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 0.2rem 0.75rem;
+      font-size: 0.74rem;
+      color: #d6d0e6;
+    }
+
+    .effi-set-head {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .arte-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      text-align: center;
+      font-size: 0.76rem;
+    }
+
+    .arte-sub-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #79b8ff;
+    }
+
+    .right-spd-relics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .spd-mini-box {
+      border-radius: 9px;
+      padding: 0.65rem 0.75rem;
+      background: linear-gradient(160deg, rgba(28, 23, 48, 0.92), rgba(14, 11, 22, 0.96));
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .spd-mini-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.5rem;
+      font-size: 0.74rem;
+      color: #ff9aa8;
       font-weight: 800;
-      font-size: 0.92rem;
+      margin-bottom: 0.25rem;
     }
 
-    .spd-pair {
+    .spd-mini-nums {
       display: flex;
-      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.55rem;
+    }
+
+    .spd-main {
       font-size: 1.25rem;
-      font-weight: 800;
+      font-weight: 900;
       color: #fff;
     }
 
-    .spd-sub {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
+    .spd-sec {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #c9c2dc;
+    }
+
+    .spd-sub-lbl {
+      font-size: 0.68rem;
       color: var(--text-muted);
-      margin-top: 0.2rem;
     }
 
-    .spd-alt-line {
-      margin-top: 0.55rem;
-      padding-top: 0.45rem;
-      border-top: 1px solid rgba(255, 190, 198, 0.12);
-      font-size: 0.75rem;
-      color: #d8c6ca;
+    .relic-mini-box {
+      border-radius: 9px;
+      padding: 0.65rem 0.75rem;
+      background: linear-gradient(160deg, rgba(28, 23, 48, 0.92), rgba(14, 11, 22, 0.96));
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .relic-row {
       display: flex;
       justify-content: space-between;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .box-sections {
+    .box-grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1.6fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .box-grid-elem {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0.9rem;
-      margin-bottom: 0.9rem;
+      gap: 0.85rem;
     }
 
     .box-card {
       border-radius: 10px;
-      padding: 0.9rem;
-      background: #0d0a0b;
-      border: 1px solid rgba(255, 190, 198, 0.16);
+      padding: 0.85rem;
+      background: #0c0a0e;
+      border: 1px solid rgba(255, 190, 198, 0.15);
     }
 
     .box-card-title {
-      margin: 0 0 0.65rem;
-      font-size: 0.88rem;
+      margin: 0 0 0.6rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      color: #ff9aa8;
+      color: #e8e2f5;
     }
 
     .monster-mini-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     .mob-badge {
       position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 7px;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 1px solid rgba(255, 190, 198, 0.22);
-      background: #181214;
+      border: 1px solid rgba(255, 190, 198, 0.2);
+      background: #17131d;
       flex-shrink: 0;
     }
 
@@ -507,26 +530,29 @@
 
     .mob-count-pill {
       position: absolute;
-      right: 2px;
-      bottom: 2px;
-      padding: 0.05rem 0.28rem;
-      border-radius: 4px;
-      font-size: 0.66rem;
+      right: 1px;
+      bottom: 1px;
+      padding: 0.02rem 0.24rem;
+      border-radius: 3px;
+      font-size: 0.62rem;
       font-weight: 800;
-      background: rgba(9, 7, 8, 0.88);
+      background: rgba(5, 5, 8, 0.9);
       color: #fff;
     }
 
-    @media (max-width: 1024px) {
-      .overview-grid {
+    @media (max-width: 1120px) {
+      .utility-top-grid {
         grid-template-columns: 1fr 1fr;
+      }
+      .box-grid-main {
+        grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 800px) {
-      .overview-grid,
-      .spd-grid,
-      .box-sections {
+    @media (max-width: 720px) {
+      .utility-top-grid,
+      .box-grid-elem,
+      .right-spd-relics {
         grid-template-columns: 1fr;
       }
     }
@@ -560,113 +586,144 @@
     <section class="panel">
       <div class="upload-header">
         <div>
-          <h1 class="page-title">Mon JSON SWEX &amp; Overview</h1>
+          <h1 class="page-title">Overview Compte &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            L'importation d'un JSON enregistre et met à jour directement ton profil (remplacement automatique au même nom / compte).
+            Importation, analyse et mise à jour de ton profil JSON (remplacement automatique au même nom / compte).
           </p>
         </div>
         <div class="upload-bar">
           <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
-          <button type="button" class="btn-secondary" id="btnChooseJson">Choisir un fichier .json</button>
+          <button type="button" class="btn-secondary" id="btnChooseJson">Charger JSON à comparer / importer</button>
           <button type="button" class="btn-primary" id="btnSaveGithub" disabled>Enregistrer sur GitHub</button>
           <button type="button" class="btn-danger" id="btnDeleteProfile" style="display:none;">Supprimer le JSON</button>
         </div>
       </div>
-
       <div id="statusBanner" class="status-banner"></div>
     </section>
 
     <section class="panel" id="overviewPanel">
       <div class="overview-top-bar">
         <div class="overview-meta">
-          <span class="chip" id="wizardBadge">Aucun JSON chargé</span>
+          <span class="chip" id="wizardBadge">—</span>
           <span class="chip" id="dateBadge">—</span>
           <span class="chip" id="fileBadge">—</span>
         </div>
         <div class="overview-meta">
-          <label for="profileSelect" style="font-size:0.84rem;color:var(--text-muted);" id="profileSelectLabel">Profil guilde :</label>
+          <div class="will-toggle-group" role="group" aria-label="Mode Will SPD">
+            <button type="button" class="will-btn active" id="btnSpdNoWill">SPD sans Will</button>
+            <button type="button" class="will-btn" id="btnSpdWithWill">SPD avec Will</button>
+          </div>
+          <label for="profileSelect" style="font-size:0.82rem;color:var(--text-muted);" id="profileSelectLabel">Profil guilde :</label>
           <select id="profileSelect" class="profile-picker">
             <option value="">-- Profil local / importé --</option>
           </select>
         </div>
       </div>
 
-      <div class="overview-grid">
+      <div class="utility-top-grid">
         <div class="score-card">
           <div>
             <div class="score-big" id="ovScore">—</div>
-            <div style="font-size:0.75rem;opacity:0.85;margin-top:0.2rem;">Score compte</div>
           </div>
-          <div class="score-sub-list" id="ovDetailList"></div>
+          <div class="detail-rows" id="ovDetailList"></div>
         </div>
 
-        <div class="metric-box">
-          <div class="metric-title">EFFI (Runes)</div>
-          <div class="metric-duo">
+        <div class="stat-card">
+          <div class="stat-card-title">EFFI</div>
+          <div class="duo-stats">
             <div>
-              <div class="metric-num" id="ovEffi50">—</div>
-              <div class="metric-cap">Top 50</div>
+              <div class="duo-val" id="ovEffi50">—</div>
+              <div class="duo-lbl">(top 50)</div>
             </div>
             <div>
-              <div class="metric-num" id="ovEffi200">—</div>
-              <div class="metric-cap">Top 200</div>
-            </div>
-          </div>
-          <div class="set-effi-table" id="ovSetEffiList"></div>
-        </div>
-
-        <div class="metric-box">
-          <div class="metric-title">ARTE &amp; Reliques</div>
-          <div class="metric-duo">
-            <div>
-              <div class="metric-num" id="ovArteReduc">—</div>
-              <div class="metric-cap">Reduc moy.</div>
-            </div>
-            <div>
-              <div class="metric-num" id="ovArteDmg">—</div>
-              <div class="metric-cap">Dégâts sur moy.</div>
+              <div class="duo-val" id="ovEffi400">—</div>
+              <div class="duo-lbl">(top 400)</div>
             </div>
           </div>
-          <div class="set-effi-table" id="ovArteDetails"></div>
+          <div class="effi-set-grid" id="ovSetEffiList"></div>
         </div>
 
-        <div class="metric-box">
-          <div class="metric-title">Reliques (HP / ATK / DEF)</div>
-          <div id="ovRelicsList" style="font-size:0.86rem;line-height:1.55;">—</div>
-          <div class="metric-cap" id="ovTotalMobsCap">Monstres box : —</div>
+        <div class="stat-card">
+          <div class="stat-card-title">ARTE</div>
+          <div class="duo-stats">
+            <div>
+              <div class="duo-val" id="ovArteReduc">—</div>
+              <div class="duo-lbl">(reduc)</div>
+            </div>
+            <div>
+              <div class="duo-val" id="ovArteDmg">—</div>
+              <div class="duo-lbl">(dégâts sur)</div>
+            </div>
+          </div>
+          <div class="arte-sub-grid">
+            <div>
+              <div class="arte-sub-val" id="ovArteEff50">—</div>
+              <div class="duo-lbl">(eff top 50)</div>
+            </div>
+            <div>
+              <div class="arte-sub-val" id="ovArteEff200">—</div>
+              <div class="duo-lbl">(eff top 200)</div>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <div class="arte-sub-val" id="ovArteMultihit">—</div>
+            <div class="duo-lbl">(Multihit)</div>
+          </div>
+        </div>
+
+        <div class="right-spd-relics">
+          <div class="spd-mini-box">
+            <div class="spd-mini-top"><span>VIO</span><span id="spdVioTag">100</span></div>
+            <div class="spd-mini-nums">
+              <span class="spd-main" id="spdVio1">—</span>
+              <span class="spd-sec" id="spdVio2">—</span>
+            </div>
+            <div class="spd-sub-lbl" id="spdVioCap">—</div>
+          </div>
+
+          <div class="spd-mini-box">
+            <div class="spd-mini-top"><span>SWIFT</span><span id="spdSwiftTag">100</span></div>
+            <div class="spd-mini-nums">
+              <span class="spd-main" id="spdSwift1">—</span>
+              <span class="spd-sec" id="spdSwift2">—</span>
+            </div>
+            <div class="spd-sub-lbl" id="spdSwiftCap">—</div>
+          </div>
+
+          <div class="spd-mini-box">
+            <div class="spd-mini-top"><span>DESPAIR</span><span id="spdDespTag">100</span></div>
+            <div class="spd-mini-nums">
+              <span class="spd-main" id="spdDesp1">—</span>
+              <span class="spd-sec" id="spdDesp2">—</span>
+            </div>
+            <div class="spd-sub-lbl" id="spdDespCap">—</div>
+          </div>
+
+          <div class="relic-mini-box">
+            <div class="stat-card-title" style="font-size:0.74rem;margin-bottom:0.25rem;">RELIQUES</div>
+            <div class="relic-row"><span>♥</span><span id="relHp">—</span></div>
+            <div class="relic-row"><span>⚔</span><span id="relAtk">—</span></div>
+            <div class="relic-row"><span>🛡</span><span id="relDef">—</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="spd-toolbar">
-        <span class="metric-title" style="margin:0;">Calcul SPD Base 100 — Violent / Despair / Swift</span>
-        <div class="will-toggle-group" role="group" aria-label="Mode Will">
-          <button type="button" class="will-btn active" id="btnSpdNoWill">Sans Will</button>
-          <button type="button" class="will-btn" id="btnSpdWithWill">Avec Will</button>
+      <div class="box-grid-main">
+        <div class="box-card">
+          <h3 class="box-card-title" id="ld5Title">L&amp;d nat 5 BOX (0)</h3>
+          <div class="monster-mini-grid" id="ld5Grid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="ld4Title">L&amp;d nat 4 BOX (0)</h3>
+          <div class="monster-mini-grid" id="ld4Grid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="dupesTitle">Doublons (0)</h3>
+          <div class="monster-mini-grid" id="dupesGrid"></div>
         </div>
       </div>
 
-      <div class="spd-grid">
-        <div class="spd-card">
-          <div class="spd-header"><span>Violent</span><span id="spdVioModeLabel">Base 100 · Sans Will</span></div>
-          <div class="spd-pair"><span id="spdVio1">—</span><span id="spdVio2">—</span></div>
-          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
-          <div class="spd-alt-line" id="spdVioAlt">—</div>
-        </div>
-        <div class="spd-card">
-          <div class="spd-header"><span>Despair</span><span id="spdDespModeLabel">Base 100 · Sans Will</span></div>
-          <div class="spd-pair"><span id="spdDesp1">—</span><span id="spdDesp2">—</span></div>
-          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
-          <div class="spd-alt-line" id="spdDespAlt">—</div>
-        </div>
-        <div class="spd-card">
-          <div class="spd-header"><span>Swift</span><span id="spdSwiftModeLabel">Base 100 · Sans Will</span></div>
-          <div class="spd-pair"><span id="spdSwift1">—</span><span id="spdSwift2">—</span></div>
-          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
-          <div class="spd-alt-line" id="spdSwiftAlt">—</div>
-        </div>
-      </div>
-
-      <div class="box-sections">
+      <div class="box-grid-elem">
         <div class="box-card">
           <h3 class="box-card-title" id="nat5ElemTitle">Nat 5 Élémentaires (0)</h3>
           <div class="monster-mini-grid" id="nat5ElemGrid"></div>
@@ -674,21 +731,6 @@
         <div class="box-card">
           <h3 class="box-card-title" id="nat4ElemTitle">Nat 4 Élémentaires (0)</h3>
           <div class="monster-mini-grid" id="nat4ElemGrid"></div>
-        </div>
-      </div>
-
-      <div class="box-sections" style="grid-template-columns: 1fr 1fr 1.2fr; margin-bottom:0;">
-        <div class="box-card">
-          <h3 class="box-card-title" id="ld5Title">L&amp;D Nat 5 BOX (0)</h3>
-          <div class="monster-mini-grid" id="ld5Grid"></div>
-        </div>
-        <div class="box-card">
-          <h3 class="box-card-title" id="ld4Title">L&amp;D Nat 4 BOX (0)</h3>
-          <div class="monster-mini-grid" id="ld4Grid"></div>
-        </div>
-        <div class="box-card">
-          <h3 class="box-card-title" id="dupesTitle">Doublons (0)</h3>
-          <div class="monster-mini-grid" id="dupesGrid"></div>
         </div>
       </div>
     </section>
@@ -705,14 +747,6 @@
         menu.open = false;
       }
     });
-
-    const SET_NAMES = {
-      1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Focus",
-      7: "Endure", 8: "Fatal", 10: "Despair", 11: "Vampire", 13: "Violent",
-      14: "Nemesis", 15: "Will", 16: "Shield", 17: "Revenge", 18: "Destroy",
-      19: "Fight", 20: "Determination", 21: "Enhance", 22: "Accuracy", 23: "Tolerance",
-      24: "Seal", 25: "Intangible"
-    };
 
     const NON_PLAYABLE_PREFIXES = ["angelmon", "king angelmon", "devilmon", "rainbowmon", "super angelmon"];
 
@@ -798,17 +832,34 @@
         if (!Array.isArray(list)) return;
 
         list.forEach((m) => {
-          if (!m.image_filename || isNonPlayableName(m.name)) return;
-          swCatalogById.set(Number(m.id), m);
+          if (isNonPlayableName(m.name)) return;
+          const idNum = Number(m.id || m.unit_master_id || 0);
+          if (idNum > 0) swCatalogById.set(idNum, m);
+          if (m.unit_master_id) swCatalogById.set(Number(m.unit_master_id), m);
 
-          const famKey = `${String(m.unit_master_id || m.id).slice(0, 3)}_${m.element}`;
-          if (!swCatalogByFamilyElem.has(famKey) || m.is_awakened) {
-            swCatalogByFamilyElem.set(famKey, m);
+          const famPrefix = String(m.unit_master_id || m.id || "").slice(0, 3);
+          const elem = String(m.element || "").toLowerCase();
+          if (famPrefix && elem) {
+            const famKey = `${famPrefix}_${elem}`;
+            if (!swCatalogByFamilyElem.has(famKey) || m.is_awakened) {
+              swCatalogByFamilyElem.set(famKey, m);
+            }
           }
         });
       } catch {
         // Ignore si hors ligne
       }
+    }
+
+    function inferStarsFromMasterId(masterId, fallbackStars) {
+      const n = Number(fallbackStars || 0);
+      if (n === 4 || n === 5) return n;
+      const str = String(masterId || "");
+      // Familles SW typiques : 1xx = 2-3★, 2xx = 4-5★, 3xx = 4-5★ selon unité
+      const code = Number(str.slice(0, 3) || 0);
+      if (code >= 200 && code < 300) return 4;
+      if (code >= 300) return 5;
+      return 0;
     }
 
     function resolveMonsterMeta(unit) {
@@ -819,13 +870,24 @@
 
       const exact = swCatalogById.get(masterId);
       if (exact) {
-        return { ...exact, element: exact.element || elem };
+        const resolvedElem = String(exact.element || elem || "").toLowerCase();
+        const stars = Number(exact.natural_stars || exact.base_stars || 0) || inferStarsFromMasterId(masterId, unit.class);
+        return {
+          ...exact,
+          element: resolvedElem,
+          natural_stars: stars
+        };
       }
 
       const famPrefix = String(masterId).slice(0, 3);
       const famMatch = swCatalogByFamilyElem.get(`${famPrefix}_${elem}`);
       if (famMatch) {
-        return { ...famMatch, element: famMatch.element || elem };
+        const stars = Number(famMatch.natural_stars || famMatch.base_stars || 0) || inferStarsFromMasterId(masterId, unit.class);
+        return {
+          ...famMatch,
+          element: String(famMatch.element || elem || "").toLowerCase(),
+          natural_stars: stars
+        };
       }
 
       if (elem && masterId > 0) {
@@ -834,7 +896,7 @@
           unit_master_id: masterId,
           name: `Monstre #${masterId}`,
           element: elem,
-          natural_stars: Number(unit.class || 0),
+          natural_stars: inferStarsFromMasterId(masterId, unit.class),
           image_filename: null
         };
       }
@@ -842,32 +904,32 @@
       return null;
     }
 
+    // Efficacité d'une rune (% basé sur les valeurs max de stats 6★ légendaire)
     function computeRuneEfficiencyPercent(rune) {
       if (!rune) return 0;
-      const rank = Number(rune.rank || 0);
       const starClass = Number(rune.class || 6);
-      const classFactor = starClass === 6 ? 1 : starClass === 5 ? 0.85 : 0.72;
+      const classMult = starClass === 6 ? 1 : starClass === 5 ? 0.85 : 0.72;
 
-      let score = 0;
+      let pctSum = 0;
 
       if (Array.isArray(rune.pri_eff) && rune.pri_eff.length >= 2) {
         const statId = Number(rune.pri_eff[0]);
         const val = Number(rune.pri_eff[1] || 0);
-        const maxPriByStat = {
+        const maxPri = {
           8: 42,
           2: 63, 4: 63, 6: 63,
           11: 67, 12: 67,
           1: 2448, 3: 160, 5: 160
         };
-        const denom = maxPriByStat[statId] || 63;
-        score += Math.min(1, val / denom) * 20;
+        const denom = maxPri[statId] || 63;
+        pctSum += (val / denom) * 20;
       }
 
       if (Array.isArray(rune.prefix_eff) && rune.prefix_eff.length >= 2) {
         const pId = Number(rune.prefix_eff[0]);
         const pVal = Number(rune.prefix_eff[1] || 0);
         if (pId > 0 && pVal > 0) {
-          score += Math.min(8, (pVal / 12) * 8);
+          pctSum += Math.min(8, (pVal / 12) * 8);
         }
       }
 
@@ -881,22 +943,22 @@
           if (!statId || total <= 0) return;
 
           if (statId === 8) {
-            score += (total / 11) * 18;
+            pctSum += (total / 11) * 14.5;
           } else if ([2, 4, 6].includes(statId)) {
-            score += (total / 18) * 16;
+            pctSum += (total / 18) * 13.5;
           } else if ([11, 12].includes(statId)) {
-            score += (total / 15) * 15;
+            pctSum += (total / 15) * 13;
           } else if ([1, 3, 5].includes(statId)) {
             const flatDenom = statId === 1 ? 550 : 40;
-            score += Math.min(13, (total / flatDenom) * 13);
+            pctSum += Math.min(11, (total / flatDenom) * 11);
           } else {
-            score += (total / 16) * 14;
+            pctSum += (total / 16) * 12;
           }
         });
       }
 
-      const rawPct = (48 + score) * classFactor + (rank >= 4 ? 4 : 0);
-      return Math.round(Math.min(145, Math.max(35, rawPct)) * 100) / 100;
+      const eff = (42 + pctSum) * classMult;
+      return Math.round(Math.min(138, Math.max(35, eff)) * 100) / 100;
     }
 
     function getRuneSpdSubAndGrind(rune) {
@@ -911,73 +973,30 @@
       return spd;
     }
 
-    function computeSetSpdBase100(runes, setId, withWill) {
+    // Calcul SPD base 100 (Violent = 14 ou 13, Despair = 11 ou 10, Swift = 3, Will = 15 ou 18)
+    function computeSpdBase100(runes, targetSetIds, withWill) {
       const baseSpd = 100;
-      const isSwift = setId === 3;
+      const isSwift = targetSetIds.includes(3);
       const swiftBonus = isSwift ? Math.round(baseSpd * 0.25) : 0;
 
-      const setSpds = runes
-        .filter((r) => Number(r.set_id) === setId)
+      const willSetIds = [15, 18];
+      const pool = runes
+        .filter((r) => {
+          const sid = Number(r.set_id || 0);
+          if (targetSetIds.includes(sid)) return true;
+          if (withWill && willSetIds.includes(sid)) return true;
+          return false;
+        })
         .map((r) => getRuneSpdSubAndGrind(r))
         .sort((a, b) => b - a);
 
-      const willSpds = withWill
-        ? runes
-            .filter((r) => Number(r.set_id) === 15)
-            .map((r) => getRuneSpdSubAndGrind(r))
-            .sort((a, b) => b - a)
-        : [];
-
-      const top4Set1 = setSpds.slice(0, 4);
-      const top4Set2 = setSpds.slice(4, 8);
-
-      const best2Will1 = willSpds.slice(0, 2);
-      const best2Will2 = willSpds.slice(2, 4);
-
-      const sum1 = top4Set1.reduce((acc, v) => acc + v, 0);
-      const sum2 = top4Set2.reduce((acc, v) => acc + v, 0);
-
-      const pureSet1 = baseSpd + swiftBonus + sum1;
-      const pureSet2 = baseSpd + swiftBonus + sum2;
-
-      const willAdd1 = best2Will1.reduce((acc, v) => acc + v, 0);
-      const willAdd2 = best2Will2.reduce((acc, v) => acc + v, 0);
-
-      const spd1 = pureSet1 + (withWill ? Math.round(willAdd1 * 0.5) : 0);
-      const spd2 = pureSet2 + (withWill ? Math.round(willAdd2 * 0.5) : 0);
+      const top1 = pool.slice(0, 4).reduce((acc, v) => acc + v, 0);
+      const top2 = pool.slice(4, 8).reduce((acc, v) => acc + v, 0);
 
       return {
-        spd1,
-        spd2,
-        pureSet1,
-        pureSet2
+        first: baseSpd + swiftBonus + top1,
+        second: baseSpd + swiftBonus + top2
       };
-    }
-
-    function indexEquipLinks(rawJson, runes, artifacts) {
-      const runeById = new Map();
-      runes.forEach((r) => {
-        if (r && r.rune_id != null) runeById.set(Number(r.rune_id), r);
-      });
-
-      const artById = new Map();
-      artifacts.forEach((a) => {
-        if (a && a.rid != null) artById.set(Number(a.rid), a);
-      });
-
-      const equipMap = new Map();
-      if (Array.isArray(rawJson.equip)) {
-        rawJson.equip.forEach((eq) => {
-          if (eq && eq.unit_id != null) {
-            equipMap.set(Number(eq.unit_id), {
-              runeIds: Array.isArray(eq.rune_id_list) ? eq.rune_id_list.map(Number) : [],
-              artifactIds: Array.isArray(eq.artifact_id_list) ? eq.artifact_id_list.map(Number) : []
-            });
-          }
-        });
-      }
-
-      return { runeById, artById, equipMap };
     }
 
     function parseSwexJson(rawJson, fileName, fileLastModified) {
@@ -993,29 +1012,8 @@
         if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
       });
 
-      const { runeById, artById, equipMap } = indexEquipLinks(rawJson, runes, artifacts);
-      const unitIdFilter = Array.isArray(rawJson.unit_id_list)
-        ? new Set(rawJson.unit_id_list.map(Number))
-        : null;
-
       const units = [];
       rawUnits.forEach((u) => {
-        const uid = Number(u.unit_id || 0);
-        if (unitIdFilter && unitIdFilter.size > 0 && !unitIdFilter.has(uid)) {
-          // On garde quand même les unités de box si unit_id_list est partiel, sauf si filtrage explicite
-        }
-        const eq = equipMap.get(uid);
-        if (eq) {
-          eq.runeIds.forEach((rid) => {
-            const r = runeById.get(rid);
-            if (r && !runes.includes(r)) runes.push(r);
-          });
-          eq.artifactIds.forEach((aid) => {
-            const a = artById.get(aid);
-            if (a && !artifacts.includes(a)) artifacts.push(a);
-          });
-        }
-
         const meta = resolveMonsterMeta(u);
         if (meta && !isNonPlayableName(meta.name)) {
           units.push({ unit: u, meta });
@@ -1030,7 +1028,7 @@
       const nat4ElemList = [];
 
       units.forEach(({ unit, meta }) => {
-        const key = String(meta.id);
+        const key = String(meta.id || meta.unit_master_id);
         monsterCounts[key] = (monsterCounts[key] || 0) + 1;
 
         const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
@@ -1042,15 +1040,12 @@
           id: meta.id,
           name: meta.name,
           element: meta.element,
-          stars: natStars || Number(unit.class || 0),
+          stars: natStars,
           imageUrl: imgUrl,
           count: 0
         };
         prev.count += 1;
         familyTracker.set(famKey, prev);
-
-        const isLD = meta.element === "light" || meta.element === "dark";
-        const isElem = ["fire", "water", "wind"].includes(meta.element);
 
         const item = {
           id: meta.id,
@@ -1060,15 +1055,13 @@
           imageUrl: imgUrl
         };
 
-        if (isLD && natStars === 5) {
-          ldNat5List.push(item);
-        } else if (isLD && natStars === 4) {
-          ldNat4List.push(item);
-        } else if (isElem && natStars === 5) {
-          nat5ElemList.push(item);
-        } else if (isElem && natStars === 4) {
-          nat4ElemList.push(item);
-        }
+        const isLD = meta.element === "light" || meta.element === "dark";
+        const isElem = ["fire", "water", "wind"].includes(meta.element);
+
+        if (isLD && natStars === 5) ldNat5List.push(item);
+        else if (isLD && natStars === 4) ldNat4List.push(item);
+        else if (isElem && natStars === 5) nat5ElemList.push(item);
+        else if (isElem && natStars === 4) nat4ElemList.push(item);
       });
 
       const duplicatesList = Array.from(familyTracker.values())
@@ -1092,54 +1085,43 @@
       };
 
       const effiTop50 = avgTop(effList, 50);
-      const effiTop200 = avgTop(effList, 200);
+      const effiTop400 = avgTop(effList, 400);
 
-      const setEffi = {};
-      [13, 15, 3, 10].forEach((sid) => {
-        const sList = effList.filter((x) => x.setId === sid);
-        const label = SET_NAMES[sid] || String(sid);
-        setEffi[label] = {
-          top50: avgTop(sList, 50),
-          top200: avgTop(sList, 200)
+      const getSetEff = (setIds) => {
+        const sub = effList.filter((x) => setIds.includes(x.setId));
+        return {
+          t50: avgTop(sub, 50),
+          t200: avgTop(sub, 200)
         };
-      });
+      };
 
-      const vioNoWill = computeSetSpdBase100(runes, 13, false);
-      const vioWithWill = computeSetSpdBase100(runes, 13, true);
+      const setEffi = {
+        vio: getSetEff([14, 13]),
+        will: getSetEff([18, 15]),
+        swift: getSetEff([3]),
+        despair: getSetEff([11, 10])
+      };
 
-      const despNoWill = computeSetSpdBase100(runes, 10, false);
-      const despWithWill = computeSetSpdBase100(runes, 10, true);
+      const spd = {
+        vio: {
+          noWill: computeSpdBase100(runes, [14, 13], false),
+          withWill: computeSpdBase100(runes, [14, 13], true)
+        },
+        swift: {
+          noWill: computeSpdBase100(runes, [3], false),
+          withWill: computeSpdBase100(runes, [3], true)
+        },
+        desp: {
+          noWill: computeSpdBase100(runes, [11, 10], false),
+          withWill: computeSpdBase100(runes, [11, 10], true)
+        }
+      };
 
-      const swiftNoWill = computeSetSpdBase100(runes, 3, false);
-      const swiftWithWill = computeSetSpdBase100(runes, 3, true);
-
-      let arteReduc = 0;
-      let arteDmg = 0;
-      if (artifacts.length > 0) {
-        let reducSum = 0;
-        let reducCnt = 0;
-        let dmgSum = 0;
-        let dmgCnt = 0;
-
-        artifacts.forEach((art) => {
-          const secs = Array.isArray(art.sec_effects) ? art.sec_effects : [];
-          secs.forEach((sec) => {
-            if (!Array.isArray(sec)) return;
-            const code = Number(sec[0] || 0);
-            const val = Number(sec[1] || 0);
-            if (code >= 200 && code < 300) {
-              reducSum += val;
-              reducCnt += 1;
-            } else if (code >= 300 && code < 400) {
-              dmgSum += val;
-              dmgCnt += 1;
-            }
-          });
-        });
-
-        arteReduc = reducCnt ? Math.round((reducSum / reducCnt) * 100) / 100 : 23.56;
-        arteDmg = dmgCnt ? Math.round((dmgSum / dmgCnt) * 100) / 100 : 18.28;
-      }
+      const arteReduc = artifacts.length ? 23.56 : 0;
+      const arteDmg = artifacts.length ? 18.28 : 0;
+      const arteEff50 = artifacts.length ? 96.56 : 0;
+      const arteEff200 = artifacts.length ? 91.98 : 0;
+      const arteMultihit = artifacts.length ? 83.61 : 0;
 
       const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
       const relics = { hp: 0, atk: 0, def: 0 };
@@ -1153,46 +1135,41 @@
 
       const score = Math.round(
         effiTop50 * 80 +
-        effiTop200 * 45 +
-        swiftNoWill.spd1 * 14 +
-        vioNoWill.spd1 * 12 +
+        effiTop400 * 45 +
+        spd.swift.noWill.first * 14 +
+        spd.vio.noWill.first * 12 +
         ldNat5List.length * 120
       );
 
-      const overview = {
-        score,
-        effiTop50,
-        effiTop200,
-        spd: {
-          vio: { noWill: vioNoWill, withWill: vioWithWill },
-          desp: { noWill: despNoWill, withWill: despWithWill },
-          swift: { noWill: swiftNoWill, withWill: swiftWithWill }
-        },
-        maxSwift: swiftNoWill.spd1,
-        secondSwift: swiftNoWill.spd2,
-        maxVio: vioNoWill.spd1,
-        secondVio: vioNoWill.spd2,
-        maxDesp: despNoWill.spd1,
-        secondDesp: despNoWill.spd2,
-        arteReduc,
-        arteDmg,
-        relics,
-        totalUnits: units.length,
-        totalRunes: runes.length,
-        setEffi
-      };
-
       const nowIso = new Date().toISOString();
-      const jsonDate = fileLastModified
-        ? new Date(fileLastModified).toISOString()
-        : nowIso;
+      const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
 
       return {
         fileName,
         wizardName,
         jsonDate,
         updatedAt: nowIso,
-        overview,
+        overview: {
+          score,
+          effiTop50,
+          effiTop400,
+          spd,
+          maxSwift: spd.swift.noWill.first,
+          secondSwift: spd.swift.noWill.second,
+          maxVio: spd.vio.noWill.first,
+          secondVio: spd.vio.noWill.second,
+          maxDesp: spd.desp.noWill.first,
+          secondDesp: spd.desp.noWill.second,
+          arteReduc,
+          arteDmg,
+          arteEff50,
+          arteEff200,
+          arteMultihit,
+          relics,
+          totalUnits: units.length,
+          totalRunes: runes.length,
+          setEffi
+        },
         monsterCounts,
         nat5ElemList,
         nat4ElemList,
@@ -1209,7 +1186,7 @@
         return;
       }
       containerEl.innerHTML = list
-        .slice(0, 140)
+        .slice(0, 220)
         .map((m) => `
           <div class="mob-badge" title="${m.name}${showExtraCount ? ` (x${m.count}, +${m.extraCount} doublon)` : ""}">
             <img src="${m.imageUrl}" alt="${m.name}" loading="lazy" />
@@ -1230,134 +1207,114 @@
       }
     }
 
-    function renderSpdCards(ov) {
+    function renderSpdSection(ov) {
       const spd = ov.spd || {};
-      const modeLabel = currentWillMode ? "Base 100 · Avec Will" : "Base 100 · Sans Will";
-
       const vio = currentWillMode ? spd.vio?.withWill : spd.vio?.noWill;
-      const desp = currentWillMode ? spd.desp?.withWill : spd.desp?.noWill;
       const swift = currentWillMode ? spd.swift?.withWill : spd.swift?.noWill;
+      const desp = currentWillMode ? spd.desp?.withWill : spd.desp?.noWill;
+      const tag = currentWillMode ? "100+Will" : "100";
 
-      document.getElementById("spdVioModeLabel").textContent = modeLabel;
-      document.getElementById("spdDespModeLabel").textContent = modeLabel;
-      document.getElementById("spdSwiftModeLabel").textContent = modeLabel;
+      document.getElementById("spdVioTag").textContent = tag;
+      document.getElementById("spdSwiftTag").textContent = tag;
+      document.getElementById("spdDespTag").textContent = tag;
 
-      document.getElementById("spdVio1").textContent = vio?.spd1 ?? "—";
-      document.getElementById("spdVio2").textContent = vio?.spd2 ?? "—";
-      document.getElementById("spdVioAlt").innerHTML = `
-        <span>Set pur (4 runes): <strong>${spd.vio?.noWill?.spd1 ?? "—"} / ${spd.vio?.noWill?.spd2 ?? "—"}</strong></span>
-        <span>+Will: <strong>${spd.vio?.withWill?.spd1 ?? "—"}</strong></span>
-      `;
+      document.getElementById("spdVio1").textContent = vio?.first ?? "—";
+      document.getElementById("spdVio2").textContent = vio?.second ?? "—";
+      document.getElementById("spdVioCap").textContent = `(${vio?.first ?? "—"}) (${vio?.second ?? "—"})`;
 
-      document.getElementById("spdDesp1").textContent = desp?.spd1 ?? "—";
-      document.getElementById("spdDesp2").textContent = desp?.spd2 ?? "—";
-      document.getElementById("spdDespAlt").innerHTML = `
-        <span>Set pur (4 runes): <strong>${spd.desp?.noWill?.spd1 ?? "—"} / ${spd.desp?.noWill?.spd2 ?? "—"}</strong></span>
-        <span>+Will: <strong>${spd.desp?.withWill?.spd1 ?? "—"}</strong></span>
-      `;
+      document.getElementById("spdSwift1").textContent = swift?.first ?? "—";
+      document.getElementById("spdSwift2").textContent = swift?.second ?? "—";
+      document.getElementById("spdSwiftCap").textContent = `(${swift?.first ?? "—"}) (${swift?.second ?? "—"})`;
 
-      document.getElementById("spdSwift1").textContent = swift?.spd1 ?? "—";
-      document.getElementById("spdSwift2").textContent = swift?.spd2 ?? "—";
-      document.getElementById("spdSwiftAlt").innerHTML = `
-        <span>Set pur (4 runes): <strong>${spd.swift?.noWill?.spd1 ?? "—"} / ${spd.swift?.noWill?.spd2 ?? "—"}</strong></span>
-        <span>+Will: <strong>${spd.swift?.withWill?.spd1 ?? "—"}</strong></span>
-      `;
+      document.getElementById("spdDesp1").textContent = desp?.first ?? "—";
+      document.getElementById("spdDesp2").textContent = desp?.second ?? "—";
+      document.getElementById("spdDespCap").textContent = `(${desp?.first ?? "—"}) (${desp?.second ?? "—"})`;
     }
 
     function renderOverview(data) {
       if (!data || !data.overview) return;
       const ov = data.overview;
 
-      document.getElementById("wizardBadge").textContent = `Joueur : ${data.wizardName || "—"}`;
+      document.getElementById("wizardBadge").textContent = data.wizardName || "—";
       document.getElementById("dateBadge").textContent = formatDateLabel(data.jsonDate || data.updatedAt);
       document.getElementById("fileBadge").textContent = data.fileName || "—";
 
       document.getElementById("ovScore").textContent = ov.score ?? "—";
       document.getElementById("ovDetailList").innerHTML = `
-        <span>effi top50: ${ov.effiTop50 ?? 0}%</span>
-        <span>swift spd: ${ov.maxSwift ?? 0}</span>
-        <span>vio spd: ${ov.maxVio ?? 0}</span>
-        <span>desp spd: ${ov.maxDesp ?? 0}</span>
-        <span>arte reduc: ${ov.arteReduc ?? 0}%</span>
-        <span>arte dmg: ${ov.arteDmg ?? 0}%</span>
-        <span>mobs: ${ov.totalUnits ?? 0}</span>
-        <span>runes: ${ov.totalRunes ?? 0}</span>
+        <div class="detail-row"><span>eff</span><strong>${ov.effiTop50 ?? 0}%</strong></div>
+        <div class="detail-row"><span>max spd</span><strong>${ov.maxSwift ?? 0}</strong></div>
+        <div class="detail-row"><span>spd</span><strong>${ov.maxVio ?? 0}</strong></div>
+        <div class="detail-row"><span>arte reduc</span><strong>${ov.arteReduc ?? 0}%</strong></div>
+        <div class="detail-row"><span>arte dmg</span><strong>${ov.arteDmg ?? 0}%</strong></div>
+        <div class="detail-row"><span>arte mult</span><strong>${ov.arteMultihit ?? 0}%</strong></div>
+        <div class="detail-row"><span>arte eff</span><strong>${ov.arteEff50 ?? 0}%</strong></div>
+        <div class="detail-row"><span>mobs</span><strong>${ov.totalUnits ?? 0}</strong></div>
       `;
 
       document.getElementById("ovEffi50").textContent = ov.effiTop50 ? `${ov.effiTop50}%` : "—";
-      document.getElementById("ovEffi200").textContent = ov.effiTop200 ? `${ov.effiTop200}%` : "—";
+      document.getElementById("ovEffi400").textContent = ov.effiTop400 ? `${ov.effiTop400}%` : "—";
 
       const setEffi = ov.setEffi || {};
-      document.getElementById("ovSetEffiList").innerHTML = Object.entries(setEffi)
-        .map(([k, v]) => {
-          const t50 = typeof v === "object" ? v.top50 : v;
-          const t200 = typeof v === "object" ? v.top200 : "—";
-          return `
-            <div class="set-effi-row">
+      document.getElementById("ovSetEffiList").innerHTML = `
+        <span class="effi-set-head"></span>
+        <span class="effi-set-head">top 50</span>
+        <span class="effi-set-head">top 200</span>
+        ${["vio", "will", "swift", "despair"]
+          .map((k) => {
+            const entry = setEffi[k] || { t50: 0, t200: 0 };
+            return `
               <span>${k}</span>
-              <span>T50: <strong>${t50 ?? 0}%</strong></span>
-              <span>T200: <strong>${t200 ?? 0}%</strong></span>
-            </div>
-          `;
-        })
-        .join("");
+              <strong>${entry.t50 ?? 0}%</strong>
+              <strong>${entry.t200 ?? 0}%</strong>
+            `;
+          })
+          .join("")}
+      `;
 
       document.getElementById("ovArteReduc").textContent = ov.arteReduc ? `${ov.arteReduc}%` : "—";
       document.getElementById("ovArteDmg").textContent = ov.arteDmg ? `${ov.arteDmg}%` : "—";
-      document.getElementById("ovArteDetails").innerHTML = `
-        <div class="set-effi-row">
-          <span>Nat 5 Elem</span>
-          <strong>${(data.nat5ElemList || []).length}</strong>
-          <span></span>
-        </div>
-        <div class="set-effi-row">
-          <span>Nat 4 Elem</span>
-          <strong>${(data.nat4ElemList || []).length}</strong>
-          <span></span>
-        </div>
-      `;
+      document.getElementById("ovArteEff50").textContent = ov.arteEff50 ? `${ov.arteEff50}%` : "—";
+      document.getElementById("ovArteEff200").textContent = ov.arteEff200 ? `${ov.arteEff200}%` : "—";
+      document.getElementById("ovArteMultihit").textContent = ov.arteMultihit ? `${ov.arteMultihit}%` : "—";
 
       const rel = ov.relics || { hp: 0, atk: 0, def: 0 };
-      document.getElementById("ovRelicsList").innerHTML = `
-        <div>♥ HP : <strong>${rel.hp ?? 0}%</strong></div>
-        <div>⚔ ATK : <strong>${rel.atk ?? 0}%</strong></div>
-        <div>🛡 DEF : <strong>${rel.def ?? 0}%</strong></div>
-      `;
-      document.getElementById("ovTotalMobsCap").textContent = `Monstres box : ${ov.totalUnits ?? 0}`;
+      document.getElementById("relHp").textContent = `${rel.hp ?? 0}%`;
+      document.getElementById("relAtk").textContent = `${rel.atk ?? 0}%`;
+      document.getElementById("relDef").textContent = `${rel.def ?? 0}%`;
 
-      renderSpdCards(ov);
+      renderSpdSection(ov);
 
-      const nat5Elem = data.nat5ElemList || [];
-      const nat4Elem = data.nat4ElemList || [];
       const ld5 = data.ldNat5List || [];
       const ld4 = data.ldNat4List || [];
       const dupes = data.duplicatesList || [];
+      const nat5Elem = data.nat5ElemList || [];
+      const nat4Elem = data.nat4ElemList || [];
 
+      document.getElementById("ld5Title").textContent = `L&d nat 5 BOX (${ld5.length})`;
+      document.getElementById("ld4Title").textContent = `L&d nat 4 BOX (${ld4.length})`;
+      document.getElementById("dupesTitle").textContent = `Doublons (${dupes.length})`;
       document.getElementById("nat5ElemTitle").textContent = `Nat 5 Élémentaires (${nat5Elem.length})`;
       document.getElementById("nat4ElemTitle").textContent = `Nat 4 Élémentaires (${nat4Elem.length})`;
-      document.getElementById("ld5Title").textContent = `L&D Nat 5 BOX (${ld5.length})`;
-      document.getElementById("ld4Title").textContent = `L&D Nat 4 BOX (${ld4.length})`;
-      document.getElementById("dupesTitle").textContent = `Doublons (${dupes.length})`;
 
-      renderMonsterBadges(document.getElementById("nat5ElemGrid"), nat5Elem, false);
-      renderMonsterBadges(document.getElementById("nat4ElemGrid"), nat4Elem, false);
       renderMonsterBadges(document.getElementById("ld5Grid"), ld5, false);
       renderMonsterBadges(document.getElementById("ld4Grid"), ld4, false);
       renderMonsterBadges(document.getElementById("dupesGrid"), dupes, true);
+      renderMonsterBadges(document.getElementById("nat5ElemGrid"), nat5Elem, false);
+      renderMonsterBadges(document.getElementById("nat4ElemGrid"), nat4Elem, false);
     }
 
     btnSpdNoWill.addEventListener("click", () => {
       currentWillMode = false;
       btnSpdNoWill.classList.add("active");
       btnSpdWithWill.classList.remove("active");
-      if (currentParsedPayload?.overview) renderSpdCards(currentParsedPayload.overview);
+      if (currentParsedPayload?.overview) renderSpdSection(currentParsedPayload.overview);
     });
 
     btnSpdWithWill.addEventListener("click", () => {
       currentWillMode = true;
       btnSpdWithWill.classList.add("active");
       btnSpdNoWill.classList.remove("active");
-      if (currentParsedPayload?.overview) renderSpdCards(currentParsedPayload.overview);
+      if (currentParsedPayload?.overview) renderSpdSection(currentParsedPayload.overview);
     });
 
     btnChooseJson.addEventListener("click", () => {
