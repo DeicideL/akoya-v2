@@ -706,7 +706,6 @@
       }
     });
 
-    // Mapping des IDs de sets SWEX
     const SET_NAMES = {
       1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Focus",
       7: "Endure", 8: "Fatal", 10: "Despair", 11: "Vampire", 13: "Violent",
@@ -720,7 +719,7 @@
     let swCatalogById = new Map();
     let swCatalogByFamilyElem = new Map();
     let currentParsedPayload = null;
-    let currentWillMode = false; // false = sans Will, true = avec Will
+    let currentWillMode = false;
     let guildProfiles = [];
     let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
 
@@ -843,7 +842,6 @@
       return null;
     }
 
-    // Efficacité d'une rune (base utility : % d'efficacité max théorique 6★ légendaire)
     function computeRuneEfficiencyPercent(rune) {
       if (!rune) return 0;
       const rank = Number(rune.rank || 0);
@@ -852,21 +850,19 @@
 
       let score = 0;
 
-      // Stat principale (poids standard utility)
       if (Array.isArray(rune.pri_eff) && rune.pri_eff.length >= 2) {
         const statId = Number(rune.pri_eff[0]);
         const val = Number(rune.pri_eff[1] || 0);
         const maxPriByStat = {
-          8: 42, // SPD
-          2: 63, 4: 63, 6: 63, // HP%, ATK%, DEF%
-          11: 67, 12: 67, // CR / CD
-          1: 2448, 3: 160, 5: 160 // Flat HP / ATK / DEF
+          8: 42,
+          2: 63, 4: 63, 6: 63,
+          11: 67, 12: 67,
+          1: 2448, 3: 160, 5: 160
         };
         const denom = maxPriByStat[statId] || 63;
         score += Math.min(1, val / denom) * 20;
       }
 
-      // Préfixe éventuel
       if (Array.isArray(rune.prefix_eff) && rune.prefix_eff.length >= 2) {
         const pId = Number(rune.prefix_eff[0]);
         const pVal = Number(rune.prefix_eff[1] || 0);
@@ -875,7 +871,6 @@
         }
       }
 
-      // Sous-stats (valeur base + grind)
       if (Array.isArray(rune.sec_eff)) {
         rune.sec_eff.forEach((sec) => {
           if (!Array.isArray(sec)) return;
@@ -886,16 +881,12 @@
           if (!statId || total <= 0) return;
 
           if (statId === 8) {
-            // SPD : 6 base + 5 grind = 11 max
             score += (total / 11) * 18;
           } else if ([2, 4, 6].includes(statId)) {
-            // HP% / ATK% / DEF% : 8 base + 10 grind = 18 max
             score += (total / 18) * 16;
           } else if ([11, 12].includes(statId)) {
-            // CR / CD : ~12-15 max
             score += (total / 15) * 15;
           } else if ([1, 3, 5].includes(statId)) {
-            // Flat stats
             const flatDenom = statId === 1 ? 550 : 40;
             score += Math.min(13, (total / flatDenom) * 13);
           } else {
@@ -920,8 +911,6 @@
       return spd;
     }
 
-    // Calcul SPD Base 100 pour un set 4 pièces (Violent=13, Despair=10, Swift=3)
-    // avec ou sans Will (set_id = 15)
     function computeSetSpdBase100(runes, setId, withWill) {
       const baseSpd = 100;
       const isSwift = setId === 3;
@@ -939,26 +928,23 @@
             .sort((a, b) => b - a)
         : [];
 
-      // 1er set : 4 meilleures runes du set (ou 2 du set + 2 Will si on combine, ou 4 meilleures du set)
-      // Sur une base 100, un set complet utilise 4 runes du set principal
       const top4Set1 = setSpds.slice(0, 4);
       const top4Set2 = setSpds.slice(4, 8);
 
-      // Si mode "Avec Will", on évalue aussi le gain apporté par les 2 meilleures runes Will
-      // sur les slots hors-set (ou les 2 meilleures runes Will disponibles)
-      const best2Will = willSpds.slice(0, 2);
-      const willBonus1 = best2Will.reduce((acc, v) => acc + v, 0);
-      const willBonus2 = willSpds.slice(2, 4).reduce((acc, v) => acc + v, 0);
+      const best2Will1 = willSpds.slice(0, 2);
+      const best2Will2 = willSpds.slice(2, 4);
 
       const sum1 = top4Set1.reduce((acc, v) => acc + v, 0);
       const sum2 = top4Set2.reduce((acc, v) => acc + v, 0);
 
-      const spd1 = baseSpd + swiftBonus + sum1 + (withWill ? Math.round(willBonus1 * 0.5) : 0);
-      const spd2 = baseSpd + swiftBonus + sum2 + (withWill ? Math.round(willBonus2 * 0.5) : 0);
-
-      // Calcul explicite "4 runes du set pur" vs "avec Will"
       const pureSet1 = baseSpd + swiftBonus + sum1;
       const pureSet2 = baseSpd + swiftBonus + sum2;
+
+      const willAdd1 = best2Will1.reduce((acc, v) => acc + v, 0);
+      const willAdd2 = best2Will2.reduce((acc, v) => acc + v, 0);
+
+      const spd1 = pureSet1 + (withWill ? Math.round(willAdd1 * 0.5) : 0);
+      const spd2 = pureSet2 + (withWill ? Math.round(willAdd2 * 0.5) : 0);
 
       return {
         spd1,
@@ -968,17 +954,68 @@
       };
     }
 
+    function indexEquipLinks(rawJson, runes, artifacts) {
+      const runeById = new Map();
+      runes.forEach((r) => {
+        if (r && r.rune_id != null) runeById.set(Number(r.rune_id), r);
+      });
+
+      const artById = new Map();
+      artifacts.forEach((a) => {
+        if (a && a.rid != null) artById.set(Number(a.rid), a);
+      });
+
+      const equipMap = new Map();
+      if (Array.isArray(rawJson.equip)) {
+        rawJson.equip.forEach((eq) => {
+          if (eq && eq.unit_id != null) {
+            equipMap.set(Number(eq.unit_id), {
+              runeIds: Array.isArray(eq.rune_id_list) ? eq.rune_id_list.map(Number) : [],
+              artifactIds: Array.isArray(eq.artifact_id_list) ? eq.artifact_id_list.map(Number) : []
+            });
+          }
+        });
+      }
+
+      return { runeById, artById, equipMap };
+    }
+
     function parseSwexJson(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
+
       const rawUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
       const runes = Array.isArray(rawJson.runes) ? [...rawJson.runes] : [];
       const artifacts = Array.isArray(rawJson.artifacts) ? [...rawJson.artifacts] : [];
 
-      const units = [];
       rawUnits.forEach((u) => {
         if (Array.isArray(u.runes)) runes.push(...u.runes);
         if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
+      });
+
+      const { runeById, artById, equipMap } = indexEquipLinks(rawJson, runes, artifacts);
+      const unitIdFilter = Array.isArray(rawJson.unit_id_list)
+        ? new Set(rawJson.unit_id_list.map(Number))
+        : null;
+
+      const units = [];
+      rawUnits.forEach((u) => {
+        const uid = Number(u.unit_id || 0);
+        if (unitIdFilter && unitIdFilter.size > 0 && !unitIdFilter.has(uid)) {
+          // On garde quand même les unités de box si unit_id_list est partiel, sauf si filtrage explicite
+        }
+        const eq = equipMap.get(uid);
+        if (eq) {
+          eq.runeIds.forEach((rid) => {
+            const r = runeById.get(rid);
+            if (r && !runes.includes(r)) runes.push(r);
+          });
+          eq.artifactIds.forEach((aid) => {
+            const a = artById.get(aid);
+            if (a && !artifacts.includes(a)) artifacts.push(a);
+          });
+        }
+
         const meta = resolveMonsterMeta(u);
         if (meta && !isNonPlayableName(meta.name)) {
           units.push({ unit: u, meta });
@@ -1042,7 +1079,6 @@
         }))
         .sort((a, b) => b.extraCount - a.extraCount);
 
-      // Efficacité runes : Top 50, Top 200 et par set (Violent=13, Will=15, Swift=3, Despair=10)
       const effList = runes.map((r) => ({
         setId: Number(r.set_id || 0),
         eff: computeRuneEfficiencyPercent(r)
@@ -1077,7 +1113,6 @@
       const swiftNoWill = computeSetSpdBase100(runes, 3, false);
       const swiftWithWill = computeSetSpdBase100(runes, 3, true);
 
-      // Calcul moyen artefacts si présents
       let arteReduc = 0;
       let arteDmg = 0;
       if (artifacts.length > 0) {
