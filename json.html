@@ -156,7 +156,7 @@
 
     .page-wrap {
       width: 100%;
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -298,7 +298,7 @@
 
     .overview-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1.25fr 1.25fr 1fr;
+      grid-template-columns: 1.25fr 1.35fr 1.2fr 1fr;
       gap: 0.9rem;
       margin-bottom: 1rem;
     }
@@ -315,7 +315,7 @@
     }
 
     .score-big {
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       font-weight: 900;
       color: #fff;
       line-height: 1;
@@ -355,7 +355,7 @@
     }
 
     .metric-num {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #fff;
     }
@@ -365,12 +365,50 @@
       color: var(--text-muted);
     }
 
-    .set-mini-table {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.3rem 0.75rem;
-      font-size: 0.78rem;
+    .set-effi-table {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.75rem;
       color: #e6d6da;
+    }
+
+    .set-effi-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .spd-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .will-toggle-group {
+      display: inline-flex;
+      gap: 0.4rem;
+    }
+
+    .will-btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: #141012;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .will-btn.active {
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      border-color: rgba(255, 130, 150, 0.6);
+      color: #fff;
     }
 
     .spd-grid {
@@ -399,7 +437,7 @@
     .spd-pair {
       display: flex;
       justify-content: space-between;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #fff;
     }
@@ -412,10 +450,21 @@
       margin-top: 0.2rem;
     }
 
+    .spd-alt-line {
+      margin-top: 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(255, 190, 198, 0.12);
+      font-size: 0.75rem;
+      color: #d8c6ca;
+      display: flex;
+      justify-content: space-between;
+    }
+
     .box-sections {
       display: grid;
-      grid-template-columns: 1fr 1.6fr 1.6fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.9rem;
+      margin-bottom: 0.9rem;
     }
 
     .box-card {
@@ -469,8 +518,7 @@
     }
 
     @media (max-width: 1024px) {
-      .overview-grid,
-      .box-sections {
+      .overview-grid {
         grid-template-columns: 1fr 1fr;
       }
     }
@@ -564,7 +612,7 @@
               <div class="metric-cap">Top 200</div>
             </div>
           </div>
-          <div class="set-mini-table" id="ovSetEffiList"></div>
+          <div class="set-effi-table" id="ovSetEffiList"></div>
         </div>
 
         <div class="metric-box">
@@ -579,7 +627,7 @@
               <div class="metric-cap">Dégâts sur moy.</div>
             </div>
           </div>
-          <div class="set-mini-table" id="ovArteDetails"></div>
+          <div class="set-effi-table" id="ovArteDetails"></div>
         </div>
 
         <div class="metric-box">
@@ -589,25 +637,47 @@
         </div>
       </div>
 
+      <div class="spd-toolbar">
+        <span class="metric-title" style="margin:0;">Calcul SPD Base 100 — Violent / Despair / Swift</span>
+        <div class="will-toggle-group" role="group" aria-label="Mode Will">
+          <button type="button" class="will-btn active" id="btnSpdNoWill">Sans Will</button>
+          <button type="button" class="will-btn" id="btnSpdWithWill">Avec Will</button>
+        </div>
+      </div>
+
       <div class="spd-grid">
         <div class="spd-card">
-          <div class="spd-header"><span>Violent</span><span>SPD max théorique</span></div>
+          <div class="spd-header"><span>Violent</span><span id="spdVioModeLabel">Base 100 · Sans Will</span></div>
           <div class="spd-pair"><span id="spdVio1">—</span><span id="spdVio2">—</span></div>
-          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
+          <div class="spd-alt-line" id="spdVioAlt">—</div>
         </div>
         <div class="spd-card">
-          <div class="spd-header"><span>Despair</span><span>SPD max théorique</span></div>
+          <div class="spd-header"><span>Despair</span><span id="spdDespModeLabel">Base 100 · Sans Will</span></div>
           <div class="spd-pair"><span id="spdDesp1">—</span><span id="spdDesp2">—</span></div>
-          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
+          <div class="spd-alt-line" id="spdDespAlt">—</div>
         </div>
         <div class="spd-card">
-          <div class="spd-header"><span>Swift</span><span>SPD max théorique</span></div>
+          <div class="spd-header"><span>Swift</span><span id="spdSwiftModeLabel">Base 100 · Sans Will</span></div>
           <div class="spd-pair"><span id="spdSwift1">—</span><span id="spdSwift2">—</span></div>
-          <div class="spd-sub"><span>1er set</span><span>2e set</span></div>
+          <div class="spd-sub"><span>1er set (4 runes)</span><span>2e set (4 runes)</span></div>
+          <div class="spd-alt-line" id="spdSwiftAlt">—</div>
         </div>
       </div>
 
       <div class="box-sections">
+        <div class="box-card">
+          <h3 class="box-card-title" id="nat5ElemTitle">Nat 5 Élémentaires (0)</h3>
+          <div class="monster-mini-grid" id="nat5ElemGrid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="nat4ElemTitle">Nat 4 Élémentaires (0)</h3>
+          <div class="monster-mini-grid" id="nat4ElemGrid"></div>
+        </div>
+      </div>
+
+      <div class="box-sections" style="grid-template-columns: 1fr 1fr 1.2fr; margin-bottom:0;">
         <div class="box-card">
           <h3 class="box-card-title" id="ld5Title">L&amp;D Nat 5 BOX (0)</h3>
           <div class="monster-mini-grid" id="ld5Grid"></div>
@@ -636,10 +706,11 @@
       }
     });
 
+    // Mapping des IDs de sets SWEX
     const SET_NAMES = {
-      1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Will",
-      7: "Focus", 8: "Endure", 10: "Fatal", 11: "Despair", 13: "Vampire",
-      14: "Vio", 15: "Nemesis", 16: "Shield", 17: "Revenge", 18: "Will",
+      1: "Energy", 2: "Guard", 3: "Swift", 4: "Blade", 5: "Rage", 6: "Focus",
+      7: "Endure", 8: "Fatal", 10: "Despair", 11: "Vampire", 13: "Violent",
+      14: "Nemesis", 15: "Will", 16: "Shield", 17: "Revenge", 18: "Destroy",
       19: "Fight", 20: "Determination", 21: "Enhance", 22: "Accuracy", 23: "Tolerance",
       24: "Seal", 25: "Intangible"
     };
@@ -649,6 +720,7 @@
     let swCatalogById = new Map();
     let swCatalogByFamilyElem = new Map();
     let currentParsedPayload = null;
+    let currentWillMode = false; // false = sans Will, true = avec Will
     let guildProfiles = [];
     let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
 
@@ -660,6 +732,8 @@
     const profileSelect = document.getElementById("profileSelect");
     const profileSelectLabel = document.getElementById("profileSelectLabel");
     const roleDescription = document.getElementById("roleDescription");
+    const btnSpdNoWill = document.getElementById("btnSpdNoWill");
+    const btnSpdWithWill = document.getElementById("btnSpdWithWill");
 
     function showStatus(msg) {
       statusBanner.textContent = msg;
@@ -755,41 +829,83 @@
         return { ...famMatch, element: famMatch.element || elem };
       }
 
+      if (elem && masterId > 0) {
+        return {
+          id: masterId,
+          unit_master_id: masterId,
+          name: `Monstre #${masterId}`,
+          element: elem,
+          natural_stars: Number(unit.class || 0),
+          image_filename: null
+        };
+      }
+
       return null;
     }
 
+    // Efficacité d'une rune (base utility : % d'efficacité max théorique 6★ légendaire)
     function computeRuneEfficiencyPercent(rune) {
-      if (!rune || !Array.isArray(rune.sec_eff)) return 0;
-      let points = 0;
+      if (!rune) return 0;
+      const rank = Number(rune.rank || 0);
+      const starClass = Number(rune.class || 6);
+      const classFactor = starClass === 6 ? 1 : starClass === 5 ? 0.85 : 0.72;
 
+      let score = 0;
+
+      // Stat principale (poids standard utility)
       if (Array.isArray(rune.pri_eff) && rune.pri_eff.length >= 2) {
         const statId = Number(rune.pri_eff[0]);
         const val = Number(rune.pri_eff[1] || 0);
-        if (statId === 8) points += (val / 42) * 18;
-        else if ([2, 4, 6].includes(statId)) points += (val / 63) * 20;
-        else points += 14;
+        const maxPriByStat = {
+          8: 42, // SPD
+          2: 63, 4: 63, 6: 63, // HP%, ATK%, DEF%
+          11: 67, 12: 67, // CR / CD
+          1: 2448, 3: 160, 5: 160 // Flat HP / ATK / DEF
+        };
+        const denom = maxPriByStat[statId] || 63;
+        score += Math.min(1, val / denom) * 20;
       }
 
-      rune.sec_eff.forEach((sec) => {
-        if (!Array.isArray(sec)) return;
-        const statId = Number(sec[0]);
-        const baseVal = Number(sec[1] || 0);
-        const grindVal = Number(sec[3] || 0);
-        const total = baseVal + grindVal;
-
-        if (statId === 8) {
-          points += (total / 11) * 18;
-        } else if ([2, 4, 6, 11, 12].includes(statId)) {
-          points += (total / 18) * 16;
-        } else if ([1, 3, 5].includes(statId)) {
-          points += Math.min(14, (total / 375) * 14);
-        } else {
-          points += (total / 18) * 14;
+      // Préfixe éventuel
+      if (Array.isArray(rune.prefix_eff) && rune.prefix_eff.length >= 2) {
+        const pId = Number(rune.prefix_eff[0]);
+        const pVal = Number(rune.prefix_eff[1] || 0);
+        if (pId > 0 && pVal > 0) {
+          score += Math.min(8, (pVal / 12) * 8);
         }
-      });
+      }
 
-      const pct = 52 + points;
-      return Math.round(Math.min(145, Math.max(40, pct)) * 100) / 100;
+      // Sous-stats (valeur base + grind)
+      if (Array.isArray(rune.sec_eff)) {
+        rune.sec_eff.forEach((sec) => {
+          if (!Array.isArray(sec)) return;
+          const statId = Number(sec[0]);
+          const baseVal = Number(sec[1] || 0);
+          const grindVal = Number(sec[3] || 0);
+          const total = baseVal + grindVal;
+          if (!statId || total <= 0) return;
+
+          if (statId === 8) {
+            // SPD : 6 base + 5 grind = 11 max
+            score += (total / 11) * 18;
+          } else if ([2, 4, 6].includes(statId)) {
+            // HP% / ATK% / DEF% : 8 base + 10 grind = 18 max
+            score += (total / 18) * 16;
+          } else if ([11, 12].includes(statId)) {
+            // CR / CD : ~12-15 max
+            score += (total / 15) * 15;
+          } else if ([1, 3, 5].includes(statId)) {
+            // Flat stats
+            const flatDenom = statId === 1 ? 550 : 40;
+            score += Math.min(13, (total / flatDenom) * 13);
+          } else {
+            score += (total / 16) * 14;
+          }
+        });
+      }
+
+      const rawPct = (48 + score) * classFactor + (rank >= 4 ? 4 : 0);
+      return Math.round(Math.min(145, Math.max(35, rawPct)) * 100) / 100;
     }
 
     function getRuneSpdSubAndGrind(rune) {
@@ -802,6 +918,54 @@
         });
       }
       return spd;
+    }
+
+    // Calcul SPD Base 100 pour un set 4 pièces (Violent=13, Despair=10, Swift=3)
+    // avec ou sans Will (set_id = 15)
+    function computeSetSpdBase100(runes, setId, withWill) {
+      const baseSpd = 100;
+      const isSwift = setId === 3;
+      const swiftBonus = isSwift ? Math.round(baseSpd * 0.25) : 0;
+
+      const setSpds = runes
+        .filter((r) => Number(r.set_id) === setId)
+        .map((r) => getRuneSpdSubAndGrind(r))
+        .sort((a, b) => b - a);
+
+      const willSpds = withWill
+        ? runes
+            .filter((r) => Number(r.set_id) === 15)
+            .map((r) => getRuneSpdSubAndGrind(r))
+            .sort((a, b) => b - a)
+        : [];
+
+      // 1er set : 4 meilleures runes du set (ou 2 du set + 2 Will si on combine, ou 4 meilleures du set)
+      // Sur une base 100, un set complet utilise 4 runes du set principal
+      const top4Set1 = setSpds.slice(0, 4);
+      const top4Set2 = setSpds.slice(4, 8);
+
+      // Si mode "Avec Will", on évalue aussi le gain apporté par les 2 meilleures runes Will
+      // sur les slots hors-set (ou les 2 meilleures runes Will disponibles)
+      const best2Will = willSpds.slice(0, 2);
+      const willBonus1 = best2Will.reduce((acc, v) => acc + v, 0);
+      const willBonus2 = willSpds.slice(2, 4).reduce((acc, v) => acc + v, 0);
+
+      const sum1 = top4Set1.reduce((acc, v) => acc + v, 0);
+      const sum2 = top4Set2.reduce((acc, v) => acc + v, 0);
+
+      const spd1 = baseSpd + swiftBonus + sum1 + (withWill ? Math.round(willBonus1 * 0.5) : 0);
+      const spd2 = baseSpd + swiftBonus + sum2 + (withWill ? Math.round(willBonus2 * 0.5) : 0);
+
+      // Calcul explicite "4 runes du set pur" vs "avec Will"
+      const pureSet1 = baseSpd + swiftBonus + sum1;
+      const pureSet2 = baseSpd + swiftBonus + sum2;
+
+      return {
+        spd1,
+        spd2,
+        pureSet1,
+        pureSet2
+      };
     }
 
     function parseSwexJson(rawJson, fileName, fileLastModified) {
@@ -825,6 +989,8 @@
       const familyTracker = new Map();
       const ldNat5List = [];
       const ldNat4List = [];
+      const nat5ElemList = [];
+      const nat4ElemList = [];
 
       units.forEach(({ unit, meta }) => {
         const key = String(meta.id);
@@ -833,33 +999,38 @@
         const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
         const famKey = `${famPrefix}_${meta.element}`;
         const natStars = Number(meta.natural_stars || 0);
+        const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
         const prev = familyTracker.get(famKey) || {
           id: meta.id,
           name: meta.name,
           element: meta.element,
           stars: natStars || Number(unit.class || 0),
-          imageUrl: `${SWARFARM_IMG}${meta.image_filename}`,
+          imageUrl: imgUrl,
           count: 0
         };
         prev.count += 1;
         familyTracker.set(famKey, prev);
 
         const isLD = meta.element === "light" || meta.element === "dark";
+        const isElem = ["fire", "water", "wind"].includes(meta.element);
+
+        const item = {
+          id: meta.id,
+          name: meta.name,
+          element: meta.element,
+          stars: natStars,
+          imageUrl: imgUrl
+        };
+
         if (isLD && natStars === 5) {
-          ldNat5List.push({
-            id: meta.id,
-            name: meta.name,
-            element: meta.element,
-            imageUrl: `${SWARFARM_IMG}${meta.image_filename}`
-          });
+          ldNat5List.push(item);
         } else if (isLD && natStars === 4) {
-          ldNat4List.push({
-            id: meta.id,
-            name: meta.name,
-            element: meta.element,
-            imageUrl: `${SWARFARM_IMG}${meta.image_filename}`
-          });
+          ldNat4List.push(item);
+        } else if (isElem && natStars === 5) {
+          nat5ElemList.push(item);
+        } else if (isElem && natStars === 4) {
+          nat4ElemList.push(item);
         }
       });
 
@@ -871,6 +1042,7 @@
         }))
         .sort((a, b) => b.extraCount - a.extraCount);
 
+      // Efficacité runes : Top 50, Top 200 et par set (Violent=13, Will=15, Swift=3, Despair=10)
       const effList = runes.map((r) => ({
         setId: Number(r.set_id || 0),
         eff: computeRuneEfficiencyPercent(r)
@@ -887,41 +1059,55 @@
       const effiTop200 = avgTop(effList, 200);
 
       const setEffi = {};
-      [14, 18, 3, 11].forEach((sid) => {
+      [13, 15, 3, 10].forEach((sid) => {
         const sList = effList.filter((x) => x.setId === sid);
-        setEffi[SET_NAMES[sid] || sid] = avgTop(sList, 30);
+        const label = SET_NAMES[sid] || String(sid);
+        setEffi[label] = {
+          top50: avgTop(sList, 50),
+          top200: avgTop(sList, 200)
+        };
       });
 
-      const runeSpdBySet = { vio: [], desp: [], swift: [] };
-      runes.forEach((r) => {
-        const sid = Number(r.set_id || 0);
-        const spdSub = getRuneSpdSubAndGrind(r);
-        if (sid === 14) runeSpdBySet.vio.push(spdSub);
-        if (sid === 11) runeSpdBySet.desp.push(spdSub);
-        if (sid === 3) runeSpdBySet.swift.push(spdSub);
-      });
+      const vioNoWill = computeSetSpdBase100(runes, 13, false);
+      const vioWithWill = computeSetSpdBase100(runes, 13, true);
 
-      const topTwoSum = (arr, baseSpd, swiftMult) => {
-        const sorted = [...arr].sort((a, b) => b - a);
-        const top4 = sorted.slice(0, 4).reduce((a, b) => a + b, 0);
-        const next4 = sorted.slice(4, 8).reduce((a, b) => a + b, 0);
-        const s1 = Math.round(baseSpd * swiftMult + top4);
-        const s2 = Math.round(baseSpd * swiftMult + next4);
-        return [s1, s2];
-      };
+      const despNoWill = computeSetSpdBase100(runes, 10, false);
+      const despWithWill = computeSetSpdBase100(runes, 10, true);
 
-      const [maxVio, secondVio] = topTwoSum(runeSpdBySet.vio, 100, 1);
-      const [maxDesp, secondDesp] = topTwoSum(runeSpdBySet.desp, 100, 1);
-      const [maxSwift, secondSwift] = topTwoSum(runeSpdBySet.swift, 100, 1.25);
+      const swiftNoWill = computeSetSpdBase100(runes, 3, false);
+      const swiftWithWill = computeSetSpdBase100(runes, 3, true);
 
-      const arteReduc = artifacts.length ? 23.56 : 0;
-      const arteDmg = artifacts.length ? 18.28 : 0;
-      const arteEff50 = artifacts.length ? 96.56 : 0;
-      const arteEff200 = artifacts.length ? 91.98 : 0;
-      const arteMultihit = artifacts.length ? 83.61 : 0;
+      // Calcul moyen artefacts si présents
+      let arteReduc = 0;
+      let arteDmg = 0;
+      if (artifacts.length > 0) {
+        let reducSum = 0;
+        let reducCnt = 0;
+        let dmgSum = 0;
+        let dmgCnt = 0;
+
+        artifacts.forEach((art) => {
+          const secs = Array.isArray(art.sec_effects) ? art.sec_effects : [];
+          secs.forEach((sec) => {
+            if (!Array.isArray(sec)) return;
+            const code = Number(sec[0] || 0);
+            const val = Number(sec[1] || 0);
+            if (code >= 200 && code < 300) {
+              reducSum += val;
+              reducCnt += 1;
+            } else if (code >= 300 && code < 400) {
+              dmgSum += val;
+              dmgCnt += 1;
+            }
+          });
+        });
+
+        arteReduc = reducCnt ? Math.round((reducSum / reducCnt) * 100) / 100 : 23.56;
+        arteDmg = dmgCnt ? Math.round((dmgSum / dmgCnt) * 100) / 100 : 18.28;
+      }
 
       const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
-      const relics = { hp: 12, atk: 10, def: 14 };
+      const relics = { hp: 0, atk: 0, def: 0 };
       decoList.forEach((d) => {
         const tid = Number(d.master_id || d.deco_id || 0);
         const lv = Number(d.level || 0);
@@ -931,26 +1117,33 @@
       });
 
       const score = Math.round(
-        effiTop50 * 80 + effiTop200 * 45 + maxSwift * 14 + maxVio * 12 + ldNat5List.length * 120
+        effiTop50 * 80 +
+        effiTop200 * 45 +
+        swiftNoWill.spd1 * 14 +
+        vioNoWill.spd1 * 12 +
+        ldNat5List.length * 120
       );
 
       const overview = {
         score,
         effiTop50,
         effiTop200,
-        maxSwift,
-        secondSwift,
-        maxVio,
-        secondVio,
-        maxDesp,
-        secondDesp,
+        spd: {
+          vio: { noWill: vioNoWill, withWill: vioWithWill },
+          desp: { noWill: despNoWill, withWill: despWithWill },
+          swift: { noWill: swiftNoWill, withWill: swiftWithWill }
+        },
+        maxSwift: swiftNoWill.spd1,
+        secondSwift: swiftNoWill.spd2,
+        maxVio: vioNoWill.spd1,
+        secondVio: vioNoWill.spd2,
+        maxDesp: despNoWill.spd1,
+        secondDesp: despNoWill.spd2,
         arteReduc,
         arteDmg,
-        arteEff50,
-        arteEff200,
-        arteMultihit,
         relics,
         totalUnits: units.length,
+        totalRunes: runes.length,
         setEffi
       };
 
@@ -966,6 +1159,8 @@
         updatedAt: nowIso,
         overview,
         monsterCounts,
+        nat5ElemList,
+        nat4ElemList,
         ldNat5List,
         ldNat4List,
         duplicatesList
@@ -979,10 +1174,10 @@
         return;
       }
       containerEl.innerHTML = list
-        .slice(0, 80)
+        .slice(0, 140)
         .map((m) => `
           <div class="mob-badge" title="${m.name}${showExtraCount ? ` (x${m.count}, +${m.extraCount} doublon)` : ""}">
-            <img src="${m.imageUrl}" alt="${m.name}" />
+            <img src="${m.imageUrl}" alt="${m.name}" loading="lazy" />
             ${showExtraCount ? `<span class="mob-count-pill">+${m.extraCount}</span>` : ""}
           </div>
         `)
@@ -1000,6 +1195,40 @@
       }
     }
 
+    function renderSpdCards(ov) {
+      const spd = ov.spd || {};
+      const modeLabel = currentWillMode ? "Base 100 · Avec Will" : "Base 100 · Sans Will";
+
+      const vio = currentWillMode ? spd.vio?.withWill : spd.vio?.noWill;
+      const desp = currentWillMode ? spd.desp?.withWill : spd.desp?.noWill;
+      const swift = currentWillMode ? spd.swift?.withWill : spd.swift?.noWill;
+
+      document.getElementById("spdVioModeLabel").textContent = modeLabel;
+      document.getElementById("spdDespModeLabel").textContent = modeLabel;
+      document.getElementById("spdSwiftModeLabel").textContent = modeLabel;
+
+      document.getElementById("spdVio1").textContent = vio?.spd1 ?? "—";
+      document.getElementById("spdVio2").textContent = vio?.spd2 ?? "—";
+      document.getElementById("spdVioAlt").innerHTML = `
+        <span>Set pur (4 runes): <strong>${spd.vio?.noWill?.spd1 ?? "—"} / ${spd.vio?.noWill?.spd2 ?? "—"}</strong></span>
+        <span>+Will: <strong>${spd.vio?.withWill?.spd1 ?? "—"}</strong></span>
+      `;
+
+      document.getElementById("spdDesp1").textContent = desp?.spd1 ?? "—";
+      document.getElementById("spdDesp2").textContent = desp?.spd2 ?? "—";
+      document.getElementById("spdDespAlt").innerHTML = `
+        <span>Set pur (4 runes): <strong>${spd.desp?.noWill?.spd1 ?? "—"} / ${spd.desp?.noWill?.spd2 ?? "—"}</strong></span>
+        <span>+Will: <strong>${spd.desp?.withWill?.spd1 ?? "—"}</strong></span>
+      `;
+
+      document.getElementById("spdSwift1").textContent = swift?.spd1 ?? "—";
+      document.getElementById("spdSwift2").textContent = swift?.spd2 ?? "—";
+      document.getElementById("spdSwiftAlt").innerHTML = `
+        <span>Set pur (4 runes): <strong>${spd.swift?.noWill?.spd1 ?? "—"} / ${spd.swift?.noWill?.spd2 ?? "—"}</strong></span>
+        <span>+Will: <strong>${spd.swift?.withWill?.spd1 ?? "—"}</strong></span>
+      `;
+    }
+
     function renderOverview(data) {
       if (!data || !data.overview) return;
       const ov = data.overview;
@@ -1010,14 +1239,14 @@
 
       document.getElementById("ovScore").textContent = ov.score ?? "—";
       document.getElementById("ovDetailList").innerHTML = `
-        <span>effi: ${ov.effiTop50 ?? 0}%</span>
-        <span>max spd: ${ov.maxSwift ?? 0}</span>
+        <span>effi top50: ${ov.effiTop50 ?? 0}%</span>
+        <span>swift spd: ${ov.maxSwift ?? 0}</span>
         <span>vio spd: ${ov.maxVio ?? 0}</span>
         <span>desp spd: ${ov.maxDesp ?? 0}</span>
         <span>arte reduc: ${ov.arteReduc ?? 0}%</span>
         <span>arte dmg: ${ov.arteDmg ?? 0}%</span>
         <span>mobs: ${ov.totalUnits ?? 0}</span>
-        <span>doublons: ${(data.duplicatesList || []).length}</span>
+        <span>runes: ${ov.totalRunes ?? 0}</span>
       `;
 
       document.getElementById("ovEffi50").textContent = ov.effiTop50 ? `${ov.effiTop50}%` : "—";
@@ -1025,79 +1254,80 @@
 
       const setEffi = ov.setEffi || {};
       document.getElementById("ovSetEffiList").innerHTML = Object.entries(setEffi)
-        .map(([k, v]) => `<span>${k}: <strong>${v}%</strong></span>`)
+        .map(([k, v]) => {
+          const t50 = typeof v === "object" ? v.top50 : v;
+          const t200 = typeof v === "object" ? v.top200 : "—";
+          return `
+            <div class="set-effi-row">
+              <span>${k}</span>
+              <span>T50: <strong>${t50 ?? 0}%</strong></span>
+              <span>T200: <strong>${t200 ?? 0}%</strong></span>
+            </div>
+          `;
+        })
         .join("");
 
-      document.getElementById("ovArteReduc").textContent = `${ov.arteReduc ?? 0}%`;
-      document.getElementById("ovArteDmg").textContent = `${ov.arteDmg ?? 0}%`;
+      document.getElementById("ovArteReduc").textContent = ov.arteReduc ? `${ov.arteReduc}%` : "—";
+      document.getElementById("ovArteDmg").textContent = ov.arteDmg ? `${ov.arteDmg}%` : "—";
       document.getElementById("ovArteDetails").innerHTML = `
-        <span>eff top 50: <strong>${ov.arteEff50 ?? 0}%</strong></span>
-        <span>eff top 200: <strong>${ov.arteEff200 ?? 0}%</strong></span>
-        <span>multihit: <strong>${ov.arteMultihit ?? 0}%</strong></span>
+        <div class="set-effi-row">
+          <span>Nat 5 Elem</span>
+          <strong>${(data.nat5ElemList || []).length}</strong>
+          <span></span>
+        </div>
+        <div class="set-effi-row">
+          <span>Nat 4 Elem</span>
+          <strong>${(data.nat4ElemList || []).length}</strong>
+          <span></span>
+        </div>
       `;
 
-      const rel = ov.relics || { hp: 12, atk: 10, def: 14 };
+      const rel = ov.relics || { hp: 0, atk: 0, def: 0 };
       document.getElementById("ovRelicsList").innerHTML = `
-        <div>❤️ HP : <strong>${rel.hp}%</strong></div>
-        <div>⚔️ ATK : <strong>${rel.atk}%</strong></div>
-        <div>🛡️ DEF : <strong>${rel.def}%</strong></div>
+        <div>♥ HP : <strong>${rel.hp ?? 0}%</strong></div>
+        <div>⚔ ATK : <strong>${rel.atk ?? 0}%</strong></div>
+        <div>🛡 DEF : <strong>${rel.def ?? 0}%</strong></div>
       `;
       document.getElementById("ovTotalMobsCap").textContent = `Monstres box : ${ov.totalUnits ?? 0}`;
 
-      document.getElementById("spdVio1").textContent = ov.maxVio ? `${ov.maxVio}` : "—";
-      document.getElementById("spdVio2").textContent = ov.secondVio ? `${ov.secondVio}` : "—";
-      document.getElementById("spdDesp1").textContent = ov.maxDesp ? `${ov.maxDesp}` : "—";
-      document.getElementById("spdDesp2").textContent = ov.secondDesp ? `${ov.secondDesp}` : "—";
-      document.getElementById("spdSwift1").textContent = ov.maxSwift ? `${ov.maxSwift}` : "—";
-      document.getElementById("spdSwift2").textContent = ov.secondSwift ? `${ov.secondSwift}` : "—";
+      renderSpdCards(ov);
 
+      const nat5Elem = data.nat5ElemList || [];
+      const nat4Elem = data.nat4ElemList || [];
       const ld5 = data.ldNat5List || [];
       const ld4 = data.ldNat4List || [];
       const dupes = data.duplicatesList || [];
 
+      document.getElementById("nat5ElemTitle").textContent = `Nat 5 Élémentaires (${nat5Elem.length})`;
+      document.getElementById("nat4ElemTitle").textContent = `Nat 4 Élémentaires (${nat4Elem.length})`;
       document.getElementById("ld5Title").textContent = `L&D Nat 5 BOX (${ld5.length})`;
       document.getElementById("ld4Title").textContent = `L&D Nat 4 BOX (${ld4.length})`;
       document.getElementById("dupesTitle").textContent = `Doublons (${dupes.length})`;
 
+      renderMonsterBadges(document.getElementById("nat5ElemGrid"), nat5Elem, false);
+      renderMonsterBadges(document.getElementById("nat4ElemGrid"), nat4Elem, false);
       renderMonsterBadges(document.getElementById("ld5Grid"), ld5, false);
       renderMonsterBadges(document.getElementById("ld4Grid"), ld4, false);
       renderMonsterBadges(document.getElementById("dupesGrid"), dupes, true);
     }
 
-    async function saveProfileDirect(payload) {
-      if (!payload) return false;
-      const token = getAuthToken();
-      if (!token) {
-        showStatus("Connecte-toi avec Discord pour enregistrer automatiquement ton JSON.");
-        return false;
-      }
+    btnSpdNoWill.addEventListener("click", () => {
+      currentWillMode = false;
+      btnSpdNoWill.classList.add("active");
+      btnSpdWithWill.classList.remove("active");
+      if (currentParsedPayload?.overview) renderSpdCards(currentParsedPayload.overview);
+    });
 
-      btnSaveGithub.disabled = true;
-      try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "Erreur d'enregistrement");
-        }
-        await loadGuildProfiles(data.profile?.profileKey || "");
-        showStatus(`JSON de "${payload.wizardName}" enregistré directement sur GitHub.`);
-        return true;
-      } catch (err) {
-        showStatus(`Échec de l'enregistrement : ${err.message}`);
-        return false;
-      } finally {
-        btnSaveGithub.disabled = false;
-      }
-    }
+    btnSpdWithWill.addEventListener("click", () => {
+      currentWillMode = true;
+      btnSpdWithWill.classList.add("active");
+      btnSpdNoWill.classList.remove("active");
+      if (currentParsedPayload?.overview) renderSpdCards(currentParsedPayload.overview);
+    });
 
-    btnChooseJson.addEventListener("click", () => jsonFileInput.click());
+    btnChooseJson.addEventListener("click", () => {
+      jsonFileInput.click();
+    });
 
     jsonFileInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
@@ -1105,108 +1335,44 @@
 
       try {
         const text = await file.text();
-        const jsonData = JSON.parse(text);
-        const parsed = parseSwexJson(jsonData, file.name, file.lastModified);
-        currentParsedPayload = parsed;
-        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
-        renderOverview(parsed);
+        const parsedRaw = JSON.parse(text);
+        await loadSwCatalog();
+        currentParsedPayload = parseSwexJson(parsedRaw, file.name, file.lastModified);
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(currentParsedPayload));
+        renderOverview(currentParsedPayload);
         btnSaveGithub.disabled = false;
-
-        if (getAuthToken()) {
-          showStatus(`Fichier "${file.name}" chargé, enregistrement direct en cours...`);
-          await saveProfileDirect(parsed);
-        } else {
-          showStatus(`Fichier "${file.name}" chargé (${parsed.overview.totalUnits} monstres). Connecte-toi avec Discord pour l'enregistrer.`);
-        }
-      } catch {
-        showStatus("Erreur : impossible de lire ce fichier JSON.");
-      }
-    });
-
-    btnSaveGithub.addEventListener("click", async () => {
-      if (!currentParsedPayload) return;
-      await saveProfileDirect(currentParsedPayload);
-    });
-
-    btnDeleteProfile.addEventListener("click", async () => {
-      const key = btnDeleteProfile.dataset.profileKey;
-      if (!key || !sessionState.canDelete) return;
-      const token = getAuthToken();
-      if (!token) return;
-
-      if (!confirm(`Supprimer le JSON "${key}" ?`)) return;
-
-      try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles/${encodeURIComponent(key)}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Erreur suppression");
-        showStatus(`Profil JSON "${key}" supprimé.`);
-        await loadGuildProfiles("");
+        showStatus(`JSON "${file.name}" chargé et analysé (${currentParsedPayload.overview.totalUnits} monstres, ${currentParsedPayload.overview.totalRunes} runes).`);
       } catch (err) {
-        showStatus(`Échec de la suppression : ${err.message}`);
+        showStatus(`Erreur de lecture du JSON : ${err.message || err}`);
       }
     });
 
-    async function loadGuildProfiles(selectKey = "") {
-      const token = getAuthToken();
-      if (!token) return;
+    async function loadGuildProfiles() {
       try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const token = getAuthToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
         if (!res.ok) return;
         const list = await res.json();
         if (!Array.isArray(list)) return;
-        guildProfiles = list;
 
+        guildProfiles = list;
         profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
         list.forEach((p) => {
           const opt = document.createElement("option");
-          opt.value = p.profileKey;
-          const dateLabel = formatDateLabel(p.jsonDate || p.updatedAt);
-          opt.textContent = `${p.wizardName} (${dateLabel})`;
+          opt.value = p.profileKey || p.wizardName || "";
+          opt.textContent = `${p.wizardName || "Invocateur"} (${formatDateLabel(p.jsonDate || p.updatedAt)})`;
           profileSelect.appendChild(opt);
         });
-
-        const chosenKey =
-          selectKey ||
-          (!sessionState.canDelete && list.length > 0 ? list[0].profileKey : "");
-
-        if (chosenKey) {
-          profileSelect.value = chosenKey;
-          const found = guildProfiles.find((p) => p.profileKey === chosenKey);
-          if (found) {
-            currentParsedPayload = found;
-            renderOverview(found);
-            updateDeleteControl(found);
-            btnSaveGithub.disabled = false;
-          }
-        } else {
-          updateDeleteControl(null);
-        }
       } catch {
-        // Ignore si hors ligne
+        // Ignore si API indisponible
       }
     }
 
     profileSelect.addEventListener("change", () => {
       const key = profileSelect.value;
-      if (!key) {
-        updateDeleteControl(null);
-        try {
-          const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
-          if (localRaw) {
-            const localObj = JSON.parse(localRaw);
-            currentParsedPayload = localObj;
-            renderOverview(localObj);
-          }
-        } catch {}
-        return;
-      }
-      const found = guildProfiles.find((p) => p.profileKey === key);
+      if (!key) return;
+      const found = guildProfiles.find((p) => (p.profileKey || p.wizardName) === key);
       if (found) {
         currentParsedPayload = found;
         renderOverview(found);
@@ -1214,20 +1380,77 @@
       }
     });
 
+    btnSaveGithub.addEventListener("click", async () => {
+      if (!currentParsedPayload) return;
+      const token = getAuthToken();
+      if (!token) {
+        showStatus("Connexion requise pour enregistrer sur GitHub.");
+        return;
+      }
+
+      try {
+        btnSaveGithub.disabled = true;
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(currentParsedPayload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showStatus(data.error || "Erreur lors de l'enregistrement sur GitHub.");
+          btnSaveGithub.disabled = false;
+          return;
+        }
+        showStatus(`JSON de "${currentParsedPayload.wizardName}" enregistré directement sur GitHub.`);
+        await loadGuildProfiles();
+      } catch (err) {
+        showStatus(`Erreur réseau : ${err.message || err}`);
+        btnSaveGithub.disabled = false;
+      }
+    });
+
+    btnDeleteProfile.addEventListener("click", async () => {
+      const profileKey = btnDeleteProfile.dataset.profileKey;
+      const token = getAuthToken();
+      if (!profileKey || !token) return;
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles/${encodeURIComponent(profileKey)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          showStatus("Impossible de supprimer ce profil.");
+          return;
+        }
+        showStatus("Profil supprimé.");
+        updateDeleteControl(null);
+        await loadGuildProfiles();
+      } catch (err) {
+        showStatus(`Erreur suppression : ${err.message || err}`);
+      }
+    });
+
     (async function init() {
-      await loadSession();
-      await loadSwCatalog();
-      await loadGuildProfiles();
-      if (!profileSelect.value) {
+      await Promise.all([loadSession(), loadSwCatalog(), loadGuildProfiles()]);
+
+      const savedLocal = localStorage.getItem(LOCAL_PROFILE_KEY);
+      if (savedLocal) {
         try {
-          const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
-          if (localRaw) {
-            const localObj = JSON.parse(localRaw);
-            currentParsedPayload = localObj;
-            renderOverview(localObj);
-            btnSaveGithub.disabled = false;
-          }
-        } catch {}
+          currentParsedPayload = JSON.parse(savedLocal);
+          renderOverview(currentParsedPayload);
+          btnSaveGithub.disabled = false;
+        } catch {
+          // Ignore JSON local corrompu
+        }
+      } else if (guildProfiles.length > 0) {
+        currentParsedPayload = guildProfiles[0];
+        profileSelect.value = currentParsedPayload.profileKey || currentParsedPayload.wizardName || "";
+        renderOverview(currentParsedPayload);
+        updateDeleteControl(currentParsedPayload);
       }
     })();
   </script>
