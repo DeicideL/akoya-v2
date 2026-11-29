@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akoya — Services in game</title>
+  <title>Akoya — Teams PvE</title>
   <style>
     :root {
       --bg-dark: #090708;
@@ -15,7 +15,7 @@
       --border-metal: rgba(255, 190, 198, 0.16);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -219,8 +219,8 @@
 
   <main class="content">
     <section class="card">
-      <h1>xxxx</h1>
-      <p>xxxx</p>
+      <h1>Teams PvE</h1>
+      <p>Retrouve ici les compositions, runages et conseils de la guilde pour les contenus PvE (Cairos, Raids, ToA, Labyrinthe...).</p>
     </section>
   </main>
 
