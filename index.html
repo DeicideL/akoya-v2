@@ -394,6 +394,64 @@
       text-decoration: underline;
     }
 
+    .latest-vitrine-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.9), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.32);
+    }
+
+    .latest-vitrine-main {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .latest-vitrine-main img {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #181214;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+    }
+
+    .latest-vitrine-name {
+      margin: 0 0 0.2rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .latest-vitrine-meta {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .latest-vitrine-right {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .latest-vitrine-right a {
+      color: #ff9aa8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .latest-vitrine-right a:hover {
+      text-decoration: underline;
+    }
+
     .empty-msg {
       margin: 0;
       color: var(--text-muted);
@@ -515,7 +573,7 @@
       <a class="stat-tile" href="projets.html">
         <span class="stat-label">Vitrine monstres</span>
         <span class="stat-value" id="countVitrine">—</span>
-        <span class="stat-sub">Voir la vitrine</span>
+        <span class="stat-sub">Fiches monstres</span>
       </a>
       <a class="stat-tile" href="event.html">
         <span class="stat-label">Events guilde</span>
@@ -546,6 +604,16 @@
       </div>
       <div class="two-col-grid" id="recentOffensesGrid">
         <p class="empty-msg">Chargement des dernières fiches...</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Dernière fiche vitrine ajoutée</h2>
+        <a class="panel-link" href="projets.html">Voir la vitrine →</a>
+      </div>
+      <div id="latestVitrineBox">
+        <p class="empty-msg">Chargement de la vitrine...</p>
       </div>
     </section>
 
@@ -703,9 +771,56 @@
       }
     }
 
+    async function loadVitrineHome() {
+      const countEl = document.getElementById("countVitrine");
+      const boxEl = document.getElementById("latestVitrineBox");
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/monster-cards`);
+        if (!res.ok) throw new Error("API monster-cards indisponible");
+        const cards = await res.json();
+        const list = Array.isArray(cards) ? cards.filter((c) => !c.deleted) : [];
+
+        if (countEl) {
+          countEl.textContent = String(list.length);
+        }
+
+        if (!boxEl) return;
+        if (!list.length) {
+          boxEl.innerHTML = `<p class="empty-msg">Aucune fiche dans la vitrine pour le moment.</p>`;
+          return;
+        }
+
+        const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+        const infoLine = [
+          latest.element || "",
+          latest.stars ? `${latest.stars}★ natif` : ""
+        ].filter(Boolean).join(" · ");
+
+        boxEl.innerHTML = `
+          <article class="latest-vitrine-card">
+            <div class="latest-vitrine-main">
+              ${latest.imageUrl ? `<img src="${latest.imageUrl}" alt="${latest.monsterName || ""}" />` : ""}
+              <div>
+                <h3 class="latest-vitrine-name">${latest.monsterName || "Monstre"}</h3>
+                <p class="latest-vitrine-meta">${infoLine || "Fiche monstre"}</p>
+              </div>
+            </div>
+            <div class="latest-vitrine-right">
+              <span>Par ${latest.author || "Anonyme"}</span>
+              <a href="projets.html">Ouvrir la fiche →</a>
+            </div>
+          </article>
+        `;
+      } catch {
+        if (boxEl) {
+          boxEl.innerHTML = `<p class="empty-msg">Impossible de charger la dernière fiche vitrine.</p>`;
+        }
+      }
+    }
+
     async function loadOptionalCounts() {
       const endpoints = [
-        { url: `${AUTH_API}/api/vitrine`, elId: "countVitrine" },
         { url: `${AUTH_API}/api/events`, elId: "countEvents" },
         { url: `${AUTH_API}/api/absences`, elId: "countAbsences" }
       ];
@@ -732,6 +847,7 @@
 
     updateSessionBadge();
     loadOffensesHome();
+    loadVitrineHome();
     loadOptionalCounts();
   </script>
 </body>
