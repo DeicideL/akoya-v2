@@ -285,20 +285,20 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 0.75rem;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.65rem;
       margin-bottom: 1rem;
     }
 
     .kpi-card {
       border-radius: 10px;
-      padding: 0.8rem 0.9rem;
+      padding: 0.75rem 0.8rem;
       background: linear-gradient(160deg, rgba(28, 16, 22, 0.92), rgba(12, 9, 12, 0.96));
       border: 1px solid rgba(255, 190, 198, 0.16);
     }
 
     .kpi-label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -306,7 +306,7 @@
 
     .kpi-val {
       margin-top: 0.25rem;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 900;
       color: #fff;
     }
@@ -381,9 +381,9 @@
       color: #fff;
     }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1280px) {
       .summary-strip {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
@@ -433,7 +433,7 @@
         <div>
           <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Doublons montés (6★40, total incluant le monstre de base) et monstres possédés non montés (1★ à 5★ nat).
+            Tous les 5★ nat (élém. &amp; L&amp;D), doublons montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -463,6 +463,14 @@
 
       <div class="summary-strip">
         <div class="kpi-card">
+          <div class="kpi-label">Tous 5★ Nat Élém.</div>
+          <div class="kpi-val" id="kpiAllNat5Elem">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tous 5★ Nat L&amp;D</div>
+          <div class="kpi-val" id="kpiAllNat5LD">0</div>
+        </div>
+        <div class="kpi-card">
           <div class="kpi-label">4★ Nat Élém. montés (doubles)</div>
           <div class="kpi-val" id="kpiBuiltNat4Elem">0</div>
         </div>
@@ -485,6 +493,17 @@
         <div class="kpi-card">
           <div class="kpi-label">Possédés non montés (1★-5★ nat)</div>
           <div class="kpi-val" id="kpiUnbuiltAll">0</div>
+        </div>
+      </div>
+
+      <div class="built-dupes-grid">
+        <div class="box-card">
+          <h3 class="box-card-title" id="allNat5ElemTitle">Tous les 5★ Nat Élémentaires (0)</h3>
+          <div class="monster-mini-grid" id="allNat5ElemGrid"></div>
+        </div>
+        <div class="box-card">
+          <h3 class="box-card-title" id="allNat5LDTitle">Tous les 5★ Nat L&amp;D (0)</h3>
+          <div class="monster-mini-grid" id="allNat5LDGrid"></div>
         </div>
       </div>
 
@@ -522,7 +541,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v7";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v8";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -768,6 +787,14 @@
       const isLD = (el) => ["light", "dark"].includes(el);
       const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name);
 
+      const allNat5Elem = allEntries
+        .filter((m) => m.naturalStars === 5 && isElem(m.element))
+        .sort(sortByTotalDesc);
+
+      const allNat5LD = allEntries
+        .filter((m) => m.naturalStars === 5 && isLD(m.element))
+        .sort(sortByTotalDesc);
+
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
         .sort(sortByTotalDesc);
@@ -802,6 +829,8 @@
         updatedAt: nowIso,
         boxMap: Object.fromEntries(boxMap),
         allMonsters: allEntries,
+        allNat5Elem,
+        allNat5LD,
         builtNat4ElemDoubles,
         builtNat4LDDoubles,
         builtNat5ElemDoubles,
@@ -853,6 +882,8 @@
       document.getElementById("dateBadge").textContent = `JSON : ${formatDateLabel(profile.jsonDate || profile.updatedAt)}`;
       document.getElementById("fileBadge").textContent = `Fichier : ${profile.fileName || "—"}`;
 
+      const allN5Elem = Array.isArray(profile.allNat5Elem) ? profile.allNat5Elem : [];
+      const allN5LD = Array.isArray(profile.allNat5LD) ? profile.allNat5LD : [];
       const n4Elem = Array.isArray(profile.builtNat4ElemDoubles) ? profile.builtNat4ElemDoubles : [];
       const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
       const n5Elem = Array.isArray(profile.builtNat5ElemDoubles) ? profile.builtNat5ElemDoubles : [];
@@ -862,6 +893,8 @@
         ? profile.unbuiltAllMonsters.filter((m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0)
         : [];
 
+      document.getElementById("kpiAllNat5Elem").textContent = String(allN5Elem.length);
+      document.getElementById("kpiAllNat5LD").textContent = String(allN5LD.length);
       document.getElementById("kpiBuiltNat4Elem").textContent = String(n4Elem.length);
       document.getElementById("kpiBuiltNat4LD").textContent = String(n4LD.length);
       document.getElementById("kpiBuiltNat5Elem").textContent = String(n5Elem.length);
@@ -869,6 +902,16 @@
       document.getElementById("kpiBuiltNat23All").textContent = String(n23All.length);
       document.getElementById("kpiUnbuiltAll").textContent = String(unbuiltAll.length);
 
+      renderMonsterGrid("allNat5ElemGrid", "allNat5ElemTitle", "Tous les 5★ Nat Élémentaires", allN5Elem, {
+        showNumber: true,
+        countField: "totalCount",
+        prefix: "x"
+      });
+      renderMonsterGrid("allNat5LDGrid", "allNat5LDTitle", "Tous les 5★ Nat L&D", allN5LD, {
+        showNumber: true,
+        countField: "totalCount",
+        prefix: "x"
+      });
       renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
         showNumber: true,
         countField: "totalCount",
@@ -935,7 +978,7 @@
         localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé — Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★ tous attr.) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat5ElemDoubles.length} (5★ élém), ${parsed.builtNat5LDDoubles.length} (5★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
