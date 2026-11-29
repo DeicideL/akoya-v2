@@ -506,15 +506,9 @@
       margin-top: auto;
       padding-top: 0.5rem;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-    }
-
-    .vote-column {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
     }
 
     .vote-group {
@@ -581,17 +575,6 @@
       font-size: 0.92rem;
       font-weight: 700;
       color: #f5f1f2;
-    }
-
-    .voters-line {
-      font-size: 0.78rem;
-      color: #d6bec3;
-      line-height: 1.35;
-    }
-
-    .voters-line strong {
-      color: #ff9aa8;
-      font-weight: 700;
     }
 
     .pink-author {
@@ -984,36 +967,6 @@
         .filter(Boolean);
     }
 
-    function extractVoterNames(item, kind) {
-      const explicitNames = kind === "like" ? item.likedByNames : item.dislikedByNames;
-      const sourceArr = kind === "like" ? item.likedBy : item.dislikedBy;
-      const names = [];
-
-      if (Array.isArray(explicitNames)) {
-        explicitNames.forEach((n) => {
-          if (typeof n === "string" && n.trim()) names.push(n.trim());
-        });
-      }
-
-      if (Array.isArray(sourceArr)) {
-        sourceArr.forEach((entry) => {
-          if (entry && typeof entry === "object") {
-            const label = entry.globalName || entry.username || entry.pseudo || entry.name;
-            if (typeof label === "string" && label.trim()) {
-              names.push(label.trim());
-              return;
-            }
-          }
-          const idStr = typeof entry === "string" || typeof entry === "number" ? String(entry) : "";
-          if (idStr && currentUserId && idStr === currentUserId && currentDiscordUser) {
-            names.push(currentDiscordUser);
-          }
-        });
-      }
-
-      return [...new Set(names)];
-    }
-
     function renderOffenseCards() {
       const q = offenseSearchInput.value.trim().toLowerCase();
       const list = savedOffenses.filter((item) => {
@@ -1074,18 +1027,15 @@
             <p class="pink-section-text"></p>
           </div>
           <div class="pink-footer">
-            <div class="vote-column">
-              <div class="vote-group">
-                <div class="like-box">
-                  <button type="button" class="btn-like" aria-label="Liker cette offense">♡</button>
-                  <span class="like-count">0</span>
-                </div>
-                <div class="like-box">
-                  <button type="button" class="btn-dislike" aria-label="Disliker cette offense">💔</button>
-                  <span class="like-count dislike-count">0</span>
-                </div>
+            <div class="vote-group">
+              <div class="like-box">
+                <button type="button" class="btn-like" aria-label="Liker cette offense">♡</button>
+                <span class="like-count">0</span>
               </div>
-              <div class="voters-line"></div>
+              <div class="like-box">
+                <button type="button" class="btn-dislike" aria-label="Disliker cette offense">💔</button>
+                <span class="like-count dislike-count">0</span>
+              </div>
             </div>
             <div class="pink-author"></div>
           </div>
@@ -1116,25 +1066,7 @@
         dislikeBtn.classList.toggle("disliked", isDisliked);
         dislikeCountEl.textContent = String(dislikesCount);
 
-        const votersEl = card.querySelector(".voters-line");
-        const likedNames = extractVoterNames(item, "like");
-        const dislikedNames = extractVoterNames(item, "dislike");
-        const parts = [];
-        if (likesCount > 0) {
-          parts.push(
-            likedNames.length > 0
-              ? `Liké par : <strong>${likedNames.join(", ")}</strong>`
-              : `<strong>${likesCount}</strong> like(s)`
-          );
-        }
-        if (dislikesCount > 0) {
-          parts.push(
-            dislikedNames.length > 0
-              ? `Disliké par : <strong>${dislikedNames.join(", ")}</strong>`
-              : `<strong>${dislikesCount}</strong> dislike(s)`
-          );
-        }
-        votersEl.innerHTML = parts.join(" · ");
+        const actorName = currentDiscordUser || "Membre Discord";
 
         likeBtn.addEventListener("click", async () => {
           const token = getAuthToken();
@@ -1146,7 +1078,11 @@
           try {
             const res = await fetch(`${AUTH_API}/api/siege-offenses/${encodeURIComponent(item.id)}/like`, {
               method: "POST",
-              headers: { Authorization: `Bearer ${token}` }
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
             });
             if (res.ok) {
               await fetchOffenses();
@@ -1157,7 +1093,6 @@
           }
 
           const actorKey = currentUserId || "local_user";
-          const actorName = currentDiscordUser || "Membre Discord";
           const updated = savedOffenses.map((o) => {
             if (o.id !== item.id) return o;
             const lb = extractVoterIds(o.likedBy);
@@ -1196,7 +1131,11 @@
           try {
             const res = await fetch(`${AUTH_API}/api/siege-offenses/${encodeURIComponent(item.id)}/dislike`, {
               method: "POST",
-              headers: { Authorization: `Bearer ${token}` }
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
             });
             if (res.ok) {
               await fetchOffenses();
@@ -1207,7 +1146,6 @@
           }
 
           const actorKey = currentUserId || "local_user";
-          const actorName = currentDiscordUser || "Membre Discord";
           const updated = savedOffenses.map((o) => {
             if (o.id !== item.id) return o;
             const lb = extractVoterIds(o.likedBy);
