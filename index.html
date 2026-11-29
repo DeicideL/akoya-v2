@@ -700,7 +700,7 @@
         const data = await res.json();
         if (data.authenticated && data.user) {
           const pseudo = data.user.globalName || data.user.username || "Membre";
-          el.textContent = `Connecté : ${pseudo}`;
+          el.textContent = `Connecté en tant que : ${pseudo}`;
         }
       } catch {
         // Garde le statut par défaut si hors ligne
