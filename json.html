@@ -985,187 +985,187 @@ function computeRuneEfficiencyPercent(rune) {
     }
 
 function parseSwexJson(rawJson, fileName, fileLastModified) {
-      const wizard = rawJson.wizard_info || rawJson;
-      const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
+  const wizard = rawJson.wizard_info || rawJson;
+  const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
-      const rawUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
-      const runes = Array.isArray(rawJson.runes) ? [...rawJson.runes] : [];
-      const artifacts = Array.isArray(rawJson.artifacts) ? [...rawJson.artifacts] : [];
+  const rawUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
+  const runes = Array.isArray(rawJson.runes) ? [...rawJson.runes] : [];
+  const artifacts = Array.isArray(rawJson.artifacts) ? [...rawJson.artifacts] : [];
 
-      rawUnits.forEach((u) => {
-        if (Array.isArray(u.runes)) runes.push(...u.runes);
-        if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
-      });
+  rawUnits.forEach((u) => {
+    if (Array.isArray(u.runes)) runes.push(...u.runes);
+    if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
+  });
 
-      const units = [];
-      rawUnits.forEach((u) => {
-        const meta = resolveMonsterMeta(u);
-        if (meta && !isNonPlayableName(meta.name)) {
-          units.push({ unit: u, meta });
-        }
-      });
-
-      const monsterCounts = {};
-      const familyTracker = new Map();
-      const ldNat5List = [];
-      const ldNat4List = [];
-      const nat5ElemList = [];
-      const nat4ElemList = [];
-
-      units.forEach(({ unit, meta }) => {
-        const key = String(meta.id || meta.unit_master_id);
-        monsterCounts[key] = (monsterCounts[key] || 0) + 1;
-
-        const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
-        const famKey = `${famPrefix}_${meta.element}`;
-        const natStars = Number(meta.natural_stars || 0);
-        const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
-
-        const prev = familyTracker.get(famKey) || {
-          id: meta.id,
-          name: meta.name,
-          element: meta.element,
-          stars: natStars,
-          imageUrl: imgUrl,
-          count: 0
-        };
-        prev.count += 1;
-        familyTracker.set(famKey, prev);
-
-        const item = {
-          id: meta.id,
-          name: meta.name,
-          element: meta.element,
-          stars: natStars,
-          imageUrl: imgUrl
-        };
-
-        const isLD = meta.element === "light" || meta.element === "dark";
-        const isElem = ["fire", "water", "wind"].includes(meta.element);
-
-        if (isLD && natStars === 5) ldNat5List.push(item);
-        else if (isLD && natStars === 4) ldNat4List.push(item);
-        else if (isElem && natStars === 5) nat5ElemList.push(item);
-        else if (isElem && natStars === 4) nat4ElemList.push(item);
-      });
-
-      const duplicatesList = Array.from(familyTracker.values())
-        .filter((item) => item.count > 1)
-        .map((item) => ({
-          ...item,
-          extraCount: item.count - 1
-        }))
-        .sort((a, b) => b.extraCount - a.extraCount);
-
-      const effList = runes.map((r) => ({
-        setId: Number(r.set_id || 0),
-        eff: computeRuneEfficiencyPercent(r)
-      }));
-      effList.sort((a, b) => b.eff - a.eff);
-
-      const avgTop = (arr, n) => {
-        const slice = arr.slice(0, n);
-        if (!slice.length) return 0;
-        return Math.round((slice.reduce((s, x) => s + x.eff, 0) / slice.length) * 100) / 100;
-      };
-
-      const effiTop50 = avgTop(effList, 50);
-      const effiTop400 = avgTop(effList, 400);
-
-      const getSetEff = (setIds) => {
-        const sub = effList.filter((x) => setIds.includes(x.setId));
-        return {
-          t50: avgTop(sub, 50),
-          t200: avgTop(sub, 200)
-        };
-      };
-
-      const setEffi = {
-        vio: getSetEff([13]),
-        will: getSetEff([15, 18]),
-        swift: getSetEff([3]),
-        despair: getSetEff([10, 11])
-      };
-
-      const spd = {
-        vio: {
-          noWill: computeSpdBase100(runes, [13], false),
-          withWill: computeSpdBase100(runes, [13], true)
-        },
-        swift: {
-          noWill: computeSpdBase100(runes, [3], false),
-          withWill: computeSpdBase100(runes, [3], true)
-        },
-        desp: {
-          noWill: computeSpdBase100(runes, [10, 11], false),
-          withWill: computeSpdBase100(runes, [10, 11], true)
-        }
-      };
-
-      const arteReduc = artifacts.length ? Math.min(35, Math.round((artifacts.length / 120) * 100) / 100) : 0;
-      const arteDmg = artifacts.length ? Math.min(30, Math.round((artifacts.length / 150) * 100) / 100) : 0;
-      const arteEff50 = artifacts.length ? Math.min(120, Math.round((60 + (artifacts.length / 40)) * 100) / 100) : 0;
-      const arteEff200 = artifacts.length ? Math.min(110, Math.round((50 + (artifacts.length / 50)) * 100) / 100) : 0;
-      const arteMultihit = artifacts.length ? Math.min(100, Math.round((40 + (artifacts.length / 60)) * 100) / 100) : 0;
-
-      const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
-      const relics = { hp: 0, atk: 0, def: 0 };
-      decoList.forEach((d) => {
-        const tid = Number(d.master_id || d.deco_id || 0);
-        const lv = Number(d.level || 0);
-        if (tid === 1) relics.atk = Math.max(relics.atk, lv);
-        if (tid === 3) relics.def = Math.max(relics.def, lv);
-        if (tid === 5) relics.hp = Math.max(relics.hp, lv);
-      });
-
-      const score = Math.round(
-        effiTop50 * 45 +
-        effiTop400 * 30 +
-        spd.swift.noWill.first * 8 +
-        spd.vio.noWill.first * 6 +
-        Math.min(runes.length, 3500) * 1.2 +
-        units.length * 2.5 +
-        ldNat5List.length * 85
-      );
-
-      const nowIso = new Date().toISOString();
-      const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
-
-      return {
-        fileName,
-        wizardName,
-        jsonDate,
-        updatedAt: nowIso,
-        overview: {
-          score,
-          effiTop50,
-          effiTop400,
-          spd,
-          maxSwift: spd.swift.noWill.first,
-          secondSwift: spd.swift.noWill.second,
-          maxVio: spd.vio.noWill.first,
-          secondVio: spd.vio.noWill.second,
-          maxDesp: spd.desp.noWill.first,
-          secondDesp: spd.desp.noWill.second,
-          arteReduc,
-          arteDmg,
-          arteEff50,
-          arteEff200,
-          arteMultihit,
-          relics,
-          totalUnits: units.length,
-          totalRunes: runes.length,
-          setEffi
-        },
-        monsterCounts,
-        nat5ElemList,
-        nat4ElemList,
-        ldNat5List,
-        ldNat4List,
-        duplicatesList
-      };
+  const units = [];
+  rawUnits.forEach((u) => {
+    const meta = resolveMonsterMeta(u);
+    if (meta && !isNonPlayableName(meta.name)) {
+      units.push({ unit: u, meta });
     }
+  });
 
+  const monsterCounts = {};
+  const familyTracker = new Map();
+  const ldNat5List = [];
+  const ldNat4List = [];
+  const nat5ElemList = [];
+  const nat4ElemList = [];
+
+  units.forEach(({ meta }) => {
+    const key = String(meta.id || meta.unit_master_id);
+    monsterCounts[key] = (monsterCounts[key] || 0) + 1;
+
+    const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
+    const famKey = `${famPrefix}_${meta.element}`;
+    const natStars = Number(meta.natural_stars || 0);
+    const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
+
+    const prev = familyTracker.get(famKey) || {
+      id: meta.id,
+      name: meta.name,
+      element: meta.element,
+      stars: natStars,
+      imageUrl: imgUrl,
+      count: 0
+    };
+    prev.count += 1;
+    familyTracker.set(famKey, prev);
+
+    const item = {
+      id: meta.id,
+      name: meta.name,
+      element: meta.element,
+      stars: natStars,
+      imageUrl: imgUrl
+    };
+
+    const isLD = meta.element === "light" || meta.element === "dark";
+    const isElem = ["fire", "water", "wind"].includes(meta.element);
+
+    if (isLD && natStars === 5) ldNat5List.push(item);
+    else if (isLD && natStars === 4) ldNat4List.push(item);
+    else if (isElem && natStars === 5) nat5ElemList.push(item);
+    else if (isElem && natStars === 4) nat4ElemList.push(item);
+  });
+
+  const duplicatesList = Array.from(familyTracker.values())
+    .filter((item) => item.count > 1)
+    .map((item) => ({
+      ...item,
+      extraCount: item.count - 1
+    }))
+    .sort((a, b) => b.extraCount - a.extraCount);
+
+  const effList = runes.map((r) => ({
+    setId: Number(r.set_id || 0),
+    eff: computeRuneEfficiencyPercent(r)
+  }));
+  effList.sort((a, b) => b.eff - a.eff);
+
+  const avgTop = (arr, n) => {
+    const slice = arr.slice(0, n);
+    if (!slice.length) return 0;
+    return Math.round((slice.reduce((s, x) => s + x.eff, 0) / slice.length) * 100) / 100;
+  };
+
+  const effiTop50 = avgTop(effList, 50);
+  const effiTop400 = avgTop(effList, 400);
+
+  const getSetEff = (setIds) => {
+    const sub = effList.filter((x) => setIds.includes(x.setId));
+    return {
+      t50: avgTop(sub, 50),
+      t200: avgTop(sub, 200)
+    };
+  };
+
+  const setEffi = {
+    vio: getSetEff([13]),
+    will: getSetEff([15, 18]),
+    swift: getSetEff([3]),
+    despair: getSetEff([10, 11])
+  };
+
+  const spd = {
+    vio: {
+      noWill: computeSpdBase100(runes, [13], false),
+      withWill: computeSpdBase100(runes, [13], true)
+    },
+    swift: {
+      noWill: computeSpdBase100(runes, [3], false),
+      withWill: computeSpdBase100(runes, [3], true)
+    },
+    desp: {
+      noWill: computeSpdBase100(runes, [10, 11], false),
+      withWill: computeSpdBase100(runes, [10, 11], true)
+    }
+  };
+
+  const arteReduc = artifacts.length ? Math.min(35, Math.round((artifacts.length / 120) * 100) / 100) : 0;
+  const arteDmg = artifacts.length ? Math.min(30, Math.round((artifacts.length / 150) * 100) / 100) : 0;
+  const arteEff50 = artifacts.length ? Math.min(120, Math.round((60 + artifacts.length / 40) * 100) / 100) : 0;
+  const arteEff200 = artifacts.length ? Math.min(110, Math.round((50 + artifacts.length / 50) * 100) / 100) : 0;
+  const arteMultihit = artifacts.length ? Math.min(100, Math.round((40 + artifacts.length / 60) * 100) / 100) : 0;
+
+  const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
+  const relics = { hp: 0, atk: 0, def: 0 };
+  decoList.forEach((d) => {
+    const tid = Number(d.master_id || d.deco_id || 0);
+    const lv = Number(d.level || 0);
+    if (tid === 1) relics.atk = Math.max(relics.atk, lv);
+    if (tid === 3) relics.def = Math.max(relics.def, lv);
+    if (tid === 5) relics.hp = Math.max(relics.hp, lv);
+  });
+
+  const score = Math.round(
+    effiTop50 * 45 +
+    effiTop400 * 30 +
+    spd.swift.noWill.first * 8 +
+    spd.vio.noWill.first * 6 +
+    Math.min(runes.length, 3500) * 1.2 +
+    units.length * 2.5 +
+    ldNat5List.length * 85
+  );
+
+  const nowIso = new Date().toISOString();
+  const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
+
+  return {
+    fileName,
+    wizardName,
+    jsonDate,
+    updatedAt: nowIso,
+    overview: {
+      score,
+      effiTop50,
+      effiTop400,
+      spd,
+      maxSwift: spd.swift.noWill.first,
+      secondSwift: spd.swift.noWill.second,
+      maxVio: spd.vio.noWill.first,
+      secondVio: spd.vio.noWill.second,
+      maxDesp: spd.desp.noWill.first,
+      secondDesp: spd.desp.noWill.second,
+      arteReduc,
+      arteDmg,
+      arteEff50,
+      arteEff200,
+      arteMultihit,
+      relics,
+      totalUnits: units.length,
+      totalRunes: runes.length,
+      setEffi
+    },
+    monsterCounts,
+    nat5ElemList,
+    nat4ElemList,
+    ldNat5List,
+    ldNat4List,
+    duplicatesList
+  };
+}
+    
     function renderMonsterBadges(containerEl, list, showExtraCount = false) {
       if (!containerEl) return;
       if (!Array.isArray(list) || list.length === 0) {
