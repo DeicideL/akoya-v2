@@ -522,7 +522,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v10";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v11";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -596,7 +596,12 @@
     }
 
     function getAuthToken() {
-      return localStorage.getItem("akoya_token") || "";
+      return (
+        localStorage.getItem("akoya_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("akoya_token") ||
+        ""
+      );
     }
 
     function formatDateLabel(dateInput) {
@@ -617,12 +622,18 @@
 
     async function loadSession() {
       const token = getAuthToken();
-      if (!token) return;
+      if (!token) {
+        showStatus("Aucun token de session détecté sur cette page : reconnecte-toi si le bouton Enregistrer sur GitHub reste grisé.");
+        return;
+      }
       try {
         const res = await fetch(`${AUTH_API}/api/session`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          showStatus(`Session non validée (HTTP ${res.status}).`);
+          return;
+        }
         const data = await res.json();
         if (data.authenticated) {
           sessionState = {
@@ -639,6 +650,9 @@
             roleDescription.textContent =
               "Rôle akoya : importation et mise à jour de ta box / doublons / monstres non montés.";
             profileSelectLabel.textContent = "Mon JSON :";
+          }
+          if (!sessionState.canWrite) {
+            showStatus("Connecté, mais ton compte n'a pas le droit d'écriture (canWrite = false).");
           }
         }
       } catch {
@@ -982,18 +996,30 @@
     }
 
     async function loadGuildProfiles() {
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
       try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles`);
-        if (!res.ok) return;
-        const list = await res.json();
-        if (!Array.isArray(list)) return;
-        guildProfiles = list;
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
+        if (!res.ok) {
+          showStatus(`Impossible de charger la liste des JSON (HTTP ${res.status}).`);
+          return;
+        }
+        const rawData = await res.json();
+        const list = Array.isArray(rawData)
+          ? rawData
+          : Array.isArray(rawData?.profiles)
+            ? rawData.profiles
+            : Array.isArray(rawData?.data)
+              ? rawData.data
+              : [];
 
+        guildProfiles = list;
         profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
         list.forEach((p) => {
+          const name = p.wizardName || p.overview?.wizardName || p.fileName || "";
           const opt = document.createElement("option");
-          opt.value = p.wizardName || p.overview?.wizardName || p.fileName || "";
-          opt.textContent = `${p.wizardName || p.overview?.wizardName || "Invocateur"} (${formatDateLabel(p.updatedAt)})`;
+          opt.value = name;
+          opt.textContent = `${name || "Invocateur"} (${formatDateLabel(p.updatedAt || p.overview?.updatedAt)})`;
           profileSelect.appendChild(opt);
         });
       } catch {
