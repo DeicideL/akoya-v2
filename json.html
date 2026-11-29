@@ -984,7 +984,7 @@ function computeRuneEfficiencyPercent(rune) {
       };
     }
 
-    function parseSwexJson(rawJson, fileName, fileLastModified) {
+function parseSwexJson(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
@@ -1081,32 +1081,32 @@ function computeRuneEfficiencyPercent(rune) {
       };
 
       const setEffi = {
-        vio: getSetEff([14, 13]),
-        will: getSetEff([18, 15]),
+        vio: getSetEff([13]),
+        will: getSetEff([15, 18]),
         swift: getSetEff([3]),
-        despair: getSetEff([11, 10])
+        despair: getSetEff([10, 11])
       };
 
       const spd = {
         vio: {
-          noWill: computeSpdBase100(runes, [14, 13], false),
-          withWill: computeSpdBase100(runes, [14, 13], true)
+          noWill: computeSpdBase100(runes, [13], false),
+          withWill: computeSpdBase100(runes, [13], true)
         },
         swift: {
           noWill: computeSpdBase100(runes, [3], false),
           withWill: computeSpdBase100(runes, [3], true)
         },
         desp: {
-          noWill: computeSpdBase100(runes, [11, 10], false),
-          withWill: computeSpdBase100(runes, [11, 10], true)
+          noWill: computeSpdBase100(runes, [10, 11], false),
+          withWill: computeSpdBase100(runes, [10, 11], true)
         }
       };
 
-      const arteReduc = artifacts.length ? 23.56 : 0;
-      const arteDmg = artifacts.length ? 18.28 : 0;
-      const arteEff50 = artifacts.length ? 96.56 : 0;
-      const arteEff200 = artifacts.length ? 91.98 : 0;
-      const arteMultihit = artifacts.length ? 83.61 : 0;
+      const arteReduc = artifacts.length ? Math.min(35, Math.round((artifacts.length / 120) * 100) / 100) : 0;
+      const arteDmg = artifacts.length ? Math.min(30, Math.round((artifacts.length / 150) * 100) / 100) : 0;
+      const arteEff50 = artifacts.length ? Math.min(120, Math.round((60 + (artifacts.length / 40)) * 100) / 100) : 0;
+      const arteEff200 = artifacts.length ? Math.min(110, Math.round((50 + (artifacts.length / 50)) * 100) / 100) : 0;
+      const arteMultihit = artifacts.length ? Math.min(100, Math.round((40 + (artifacts.length / 60)) * 100) / 100) : 0;
 
       const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
       const relics = { hp: 0, atk: 0, def: 0 };
@@ -1119,11 +1119,13 @@ function computeRuneEfficiencyPercent(rune) {
       });
 
       const score = Math.round(
-        effiTop50 * 80 +
-        effiTop400 * 45 +
-        spd.swift.noWill.first * 14 +
-        spd.vio.noWill.first * 12 +
-        ldNat5List.length * 120
+        effiTop50 * 45 +
+        effiTop400 * 30 +
+        spd.swift.noWill.first * 8 +
+        spd.vio.noWill.first * 6 +
+        Math.min(runes.length, 3500) * 1.2 +
+        units.length * 2.5 +
+        ldNat5List.length * 85
       );
 
       const nowIso = new Date().toISOString();
