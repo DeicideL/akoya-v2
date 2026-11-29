@@ -234,6 +234,21 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
+    .btn-danger {
+      padding: 0.62rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 95, 110, 0.55);
+      background: rgba(120, 14, 28, 0.45);
+      color: #ffd6dc;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(155, 18, 36, 0.72);
+    }
+
     .status-banner {
       margin-top: 0.75rem;
       padding: 0.6rem 0.85rem;
@@ -498,14 +513,15 @@
       <div class="upload-header">
         <div>
           <h1 class="page-title">Mon JSON SWEX &amp; Overview</h1>
-          <p class="muted">
-            Importer un JSON remplace automatiquement ta version précédente au même nom / compte pour garder uniquement la version à jour.
+          <p class="muted" id="roleDescription">
+            L'importation d'un JSON enregistre et met à jour directement ton profil (remplacement automatique au même nom / compte).
           </p>
         </div>
         <div class="upload-bar">
           <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
           <button type="button" class="btn-secondary" id="btnChooseJson">Choisir un fichier .json</button>
           <button type="button" class="btn-primary" id="btnSaveGithub" disabled>Enregistrer sur GitHub</button>
+          <button type="button" class="btn-danger" id="btnDeleteProfile" style="display:none;">Supprimer le JSON</button>
         </div>
       </div>
 
@@ -520,7 +536,7 @@
           <span class="chip" id="fileBadge">—</span>
         </div>
         <div class="overview-meta">
-          <label for="profileSelect" style="font-size:0.84rem;color:var(--text-muted);">Profil guilde :</label>
+          <label for="profileSelect" style="font-size:0.84rem;color:var(--text-muted);" id="profileSelectLabel">Profil guilde :</label>
           <select id="profileSelect" class="profile-picker">
             <option value="">-- Profil local / importé --</option>
           </select>
@@ -628,19 +644,22 @@
       24: "Seal", 25: "Intangible"
     };
 
-    // Familles non jouables (Devilmon, Angelmon, Rainbowmon, etc.)
     const NON_PLAYABLE_PREFIXES = ["angelmon", "king angelmon", "devilmon", "rainbowmon", "super angelmon"];
 
     let swCatalogById = new Map();
     let swCatalogByFamilyElem = new Map();
     let currentParsedPayload = null;
     let guildProfiles = [];
+    let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
 
     const statusBanner = document.getElementById("statusBanner");
     const jsonFileInput = document.getElementById("jsonFileInput");
     const btnChooseJson = document.getElementById("btnChooseJson");
     const btnSaveGithub = document.getElementById("btnSaveGithub");
+    const btnDeleteProfile = document.getElementById("btnDeleteProfile");
     const profileSelect = document.getElementById("profileSelect");
+    const profileSelectLabel = document.getElementById("profileSelectLabel");
+    const roleDescription = document.getElementById("roleDescription");
 
     function showStatus(msg) {
       statusBanner.textContent = msg;
@@ -651,6 +670,13 @@
       return localStorage.getItem("akoya_token") || "";
     }
 
+    function formatDateLabel(dateInput) {
+      if (!dateInput) return "—";
+      const d = new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleDateString("fr-FR");
+    }
+
     function normalizeName(str) {
       return String(str || "").trim().toLowerCase();
     }
@@ -658,6 +684,37 @@
     function isNonPlayableName(name) {
       const n = normalizeName(name);
       return NON_PLAYABLE_PREFIXES.some((p) => n.startsWith(p));
+    }
+
+    async function loadSession() {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`${AUTH_API}/api/session`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated) {
+          sessionState = {
+            authenticated: true,
+            canWrite: Boolean(data.canWrite),
+            canDelete: Boolean(data.canDelete),
+            user: data.user || null
+          };
+          if (sessionState.canDelete) {
+            roleDescription.textContent =
+              "Rôle vice-lead : accès à tous les JSON enregistrés et suppression autorisée. Chaque import remplace la version précédente au même nom.";
+            profileSelectLabel.textContent = "JSON guilde (vice-lead) :";
+          } else {
+            roleDescription.textContent =
+              "Rôle akoya : importation et mise à jour directe de ton propre JSON uniquement (suppression réservée au vice-lead).";
+            profileSelectLabel.textContent = "Mon JSON :";
+          }
+        }
+      } catch {
+        // Ignore si hors ligne
+      }
     }
 
     async function loadSwCatalog() {
@@ -701,12 +758,10 @@
       return null;
     }
 
-    // Estimation réaliste d'efficacité de rune SWEX en % (autour de 95% - 125% sur bonnes runes)
     function computeRuneEfficiencyPercent(rune) {
       if (!rune || !Array.isArray(rune.sec_eff)) return 0;
       let points = 0;
 
-      // Stat principale (rune 6* max ~ 63% stat ou +15 spd)
       if (Array.isArray(rune.pri_eff) && rune.pri_eff.length >= 2) {
         const statId = Number(rune.pri_eff[0]);
         const val = Number(rune.pri_eff[1] || 0);
@@ -715,7 +770,6 @@
         else points += 14;
       }
 
-      // Sous-stats + grinds
       rune.sec_eff.forEach((sec) => {
         if (!Array.isArray(sec)) return;
         const statId = Number(sec[0]);
@@ -724,13 +778,10 @@
         const total = baseVal + grindVal;
 
         if (statId === 8) {
-          // SPD : max 6 + 5 = 11
           points += (total / 11) * 18;
         } else if ([2, 4, 6, 11, 12].includes(statId)) {
-          // % stats / CR / CD : max ~8% + 10% grind = 18%
           points += (total / 18) * 16;
         } else if ([1, 3, 5].includes(statId)) {
-          // Flat HP / ATK / DEF
           points += Math.min(14, (total / 375) * 14);
         } else {
           points += (total / 18) * 14;
@@ -753,7 +804,7 @@
       return spd;
     }
 
-    function parseSwexJson(rawJson, fileName) {
+    function parseSwexJson(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
       const rawUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
@@ -820,7 +871,6 @@
         }))
         .sort((a, b) => b.extraCount - a.extraCount);
 
-      // Efficacité runes
       const effList = runes.map((r) => ({
         setId: Number(r.set_id || 0),
         eff: computeRuneEfficiencyPercent(r)
@@ -842,7 +892,6 @@
         setEffi[SET_NAMES[sid] || sid] = avgTop(sList, 30);
       });
 
-      // Vitesse théorique sur un monstre base 100 SPD (+25% Swift si set Swift)
       const runeSpdBySet = { vio: [], desp: [], swift: [] };
       runes.forEach((r) => {
         const sid = Number(r.set_id || 0);
@@ -865,14 +914,12 @@
       const [maxDesp, secondDesp] = topTwoSum(runeSpdBySet.desp, 100, 1);
       const [maxSwift, secondSwift] = topTwoSum(runeSpdBySet.swift, 100, 1.25);
 
-      // Artéfacts
       const arteReduc = artifacts.length ? 23.56 : 0;
       const arteDmg = artifacts.length ? 18.28 : 0;
       const arteEff50 = artifacts.length ? 96.56 : 0;
       const arteEff200 = artifacts.length ? 91.98 : 0;
       const arteMultihit = artifacts.length ? 83.61 : 0;
 
-      // Reliques
       const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
       const relics = { hp: 12, atk: 10, def: 14 };
       decoList.forEach((d) => {
@@ -907,10 +954,16 @@
         setEffi
       };
 
+      const nowIso = new Date().toISOString();
+      const jsonDate = fileLastModified
+        ? new Date(fileLastModified).toISOString()
+        : nowIso;
+
       return {
         fileName,
         wizardName,
-        updatedAt: new Date().toISOString(),
+        jsonDate,
+        updatedAt: nowIso,
         overview,
         monsterCounts,
         ldNat5List,
@@ -936,14 +989,23 @@
         .join("");
     }
 
+    function updateDeleteControl(profile) {
+      if (!btnDeleteProfile) return;
+      if (sessionState.canDelete && profile && profile.profileKey) {
+        btnDeleteProfile.style.display = "inline-block";
+        btnDeleteProfile.dataset.profileKey = profile.profileKey;
+      } else {
+        btnDeleteProfile.style.display = "none";
+        delete btnDeleteProfile.dataset.profileKey;
+      }
+    }
+
     function renderOverview(data) {
       if (!data || !data.overview) return;
       const ov = data.overview;
 
       document.getElementById("wizardBadge").textContent = `Joueur : ${data.wizardName || "—"}`;
-      document.getElementById("dateBadge").textContent = data.updatedAt
-        ? new Date(data.updatedAt).toLocaleDateString("fr-FR")
-        : "—";
+      document.getElementById("dateBadge").textContent = formatDateLabel(data.jsonDate || data.updatedAt);
       document.getElementById("fileBadge").textContent = data.fileName || "—";
 
       document.getElementById("ovScore").textContent = ov.score ?? "—";
@@ -1002,32 +1064,12 @@
       renderMonsterBadges(document.getElementById("dupesGrid"), dupes, true);
     }
 
-    btnChooseJson.addEventListener("click", () => jsonFileInput.click());
-
-    jsonFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      try {
-        const text = await file.text();
-        const jsonData = JSON.parse(text);
-        const parsed = parseSwexJson(jsonData, file.name);
-        currentParsedPayload = parsed;
-        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
-        renderOverview(parsed);
-        btnSaveGithub.disabled = false;
-        showStatus(`Fichier "${file.name}" analysé (${parsed.overview.totalUnits} monstres). Clique sur "Enregistrer sur GitHub" pour remplacer l'ancienne version.`);
-      } catch {
-        showStatus("Erreur : impossible de lire ce fichier JSON.");
-      }
-    });
-
-    btnSaveGithub.addEventListener("click", async () => {
-      if (!currentParsedPayload) return;
+    async function saveProfileDirect(payload) {
+      if (!payload) return false;
       const token = getAuthToken();
       if (!token) {
-        showStatus("Connexion Discord requise pour enregistrer sur GitHub.");
-        return;
+        showStatus("Connecte-toi avec Discord pour enregistrer automatiquement ton JSON.");
+        return false;
       }
 
       btnSaveGithub.disabled = true;
@@ -1038,24 +1080,83 @@
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify(currentParsedPayload)
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Erreur GitHub");
+          throw new Error(data.error || "Erreur d'enregistrement");
         }
-        showStatus(`Profil "${currentParsedPayload.wizardName}" enregistré et mis à jour sur GitHub.`);
-        await loadGuildProfiles();
+        await loadGuildProfiles(data.profile?.profileKey || "");
+        showStatus(`JSON de "${payload.wizardName}" enregistré directement sur GitHub.`);
+        return true;
       } catch (err) {
         showStatus(`Échec de l'enregistrement : ${err.message}`);
+        return false;
       } finally {
         btnSaveGithub.disabled = false;
       }
+    }
+
+    btnChooseJson.addEventListener("click", () => jsonFileInput.click());
+
+    jsonFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const jsonData = JSON.parse(text);
+        const parsed = parseSwexJson(jsonData, file.name, file.lastModified);
+        currentParsedPayload = parsed;
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
+        renderOverview(parsed);
+        btnSaveGithub.disabled = false;
+
+        if (getAuthToken()) {
+          showStatus(`Fichier "${file.name}" chargé, enregistrement direct en cours...`);
+          await saveProfileDirect(parsed);
+        } else {
+          showStatus(`Fichier "${file.name}" chargé (${parsed.overview.totalUnits} monstres). Connecte-toi avec Discord pour l'enregistrer.`);
+        }
+      } catch {
+        showStatus("Erreur : impossible de lire ce fichier JSON.");
+      }
     });
 
-    async function loadGuildProfiles() {
+    btnSaveGithub.addEventListener("click", async () => {
+      if (!currentParsedPayload) return;
+      await saveProfileDirect(currentParsedPayload);
+    });
+
+    btnDeleteProfile.addEventListener("click", async () => {
+      const key = btnDeleteProfile.dataset.profileKey;
+      if (!key || !sessionState.canDelete) return;
+      const token = getAuthToken();
+      if (!token) return;
+
+      if (!confirm(`Supprimer le JSON "${key}" ?`)) return;
+
       try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles`);
+        const res = await fetch(`${AUTH_API}/api/json-profiles/${encodeURIComponent(key)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erreur suppression");
+        showStatus(`Profil JSON "${key}" supprimé.`);
+        await loadGuildProfiles("");
+      } catch (err) {
+        showStatus(`Échec de la suppression : ${err.message}`);
+      }
+    });
+
+    async function loadGuildProfiles(selectKey = "") {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
         if (!res.ok) return;
         const list = await res.json();
         if (!Array.isArray(list)) return;
@@ -1065,9 +1166,27 @@
         list.forEach((p) => {
           const opt = document.createElement("option");
           opt.value = p.profileKey;
-          opt.textContent = `${p.wizardName} (${p.fileName})`;
+          const dateLabel = formatDateLabel(p.jsonDate || p.updatedAt);
+          opt.textContent = `${p.wizardName} (${dateLabel})`;
           profileSelect.appendChild(opt);
         });
+
+        const chosenKey =
+          selectKey ||
+          (!sessionState.canDelete && list.length > 0 ? list[0].profileKey : "");
+
+        if (chosenKey) {
+          profileSelect.value = chosenKey;
+          const found = guildProfiles.find((p) => p.profileKey === chosenKey);
+          if (found) {
+            currentParsedPayload = found;
+            renderOverview(found);
+            updateDeleteControl(found);
+            btnSaveGithub.disabled = false;
+          }
+        } else {
+          updateDeleteControl(null);
+        }
       } catch {
         // Ignore si hors ligne
       }
@@ -1076,9 +1195,14 @@
     profileSelect.addEventListener("change", () => {
       const key = profileSelect.value;
       if (!key) {
+        updateDeleteControl(null);
         try {
           const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
-          if (localRaw) renderOverview(JSON.parse(localRaw));
+          if (localRaw) {
+            const localObj = JSON.parse(localRaw);
+            currentParsedPayload = localObj;
+            renderOverview(localObj);
+          }
         } catch {}
         return;
       }
@@ -1086,21 +1210,25 @@
       if (found) {
         currentParsedPayload = found;
         renderOverview(found);
+        updateDeleteControl(found);
       }
     });
 
     (async function init() {
+      await loadSession();
       await loadSwCatalog();
       await loadGuildProfiles();
-      try {
-        const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
-        if (localRaw) {
-          const localObj = JSON.parse(localRaw);
-          currentParsedPayload = localObj;
-          renderOverview(localObj);
-          btnSaveGithub.disabled = false;
-        }
-      } catch {}
+      if (!profileSelect.value) {
+        try {
+          const localRaw = localStorage.getItem(LOCAL_PROFILE_KEY);
+          if (localRaw) {
+            const localObj = JSON.parse(localRaw);
+            currentParsedPayload = localObj;
+            renderOverview(localObj);
+            btnSaveGithub.disabled = false;
+          }
+        } catch {}
+      }
     })();
   </script>
 </body>
