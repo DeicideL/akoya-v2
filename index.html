@@ -713,11 +713,11 @@
     }
 
     function getTimestamp(item) {
-      if (item.createdAt) {
+      if (item && item.createdAt) {
         const t = Date.parse(item.createdAt);
         if (!Number.isNaN(t)) return t;
       }
-      const numId = Number(item.id);
+      const numId = Number(item && item.id);
       return Number.isFinite(numId) ? numId : 0;
     }
 
@@ -881,30 +881,40 @@
       }
     }
 
-    function extractCollection(payload) {
-      if (Array.isArray(payload)) return payload.filter((item) => item && !item.deleted);
-      if (payload && Array.isArray(payload.absences)) return payload.absences.filter((item) => item && !item.deleted);
-      if (payload && Array.isArray(payload.events)) return payload.events.filter((item) => item && !item.deleted);
-      if (payload && Array.isArray(payload.items)) return payload.items.filter((item) => item && !item.deleted);
+    function extractArrayFromPayload(payload) {
+      if (Array.isArray(payload)) {
+        return payload.filter((item) => item && !item.deleted);
+      }
+      if (payload && typeof payload === "object") {
+        for (const key of ["absences", "absence", "guildAbsences", "events", "items", "data", "results"]) {
+          if (Array.isArray(payload[key])) {
+            return payload[key].filter((item) => item && !item.deleted);
+          }
+        }
+      }
       return null;
     }
 
-    async function fetchFromCandidates(paths) {
+    async function fetchCollection(paths) {
       const token = getAuthToken();
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const headerSets = token
+        ? [{ Authorization: `Bearer ${token}` }, {}]
+        : [{}];
 
       for (const path of paths) {
-        try {
-          const res = await fetch(`${AUTH_API}${path}`, { headers });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const list = extractCollection(data);
-          if (list !== null) return list;
-          if (data && typeof data.count === "number") {
-            return Array.from({ length: data.count });
+        for (const headers of headerSets) {
+          try {
+            const res = await fetch(`${AUTH_API}${path}`, { headers });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const list = extractArrayFromPayload(data);
+            if (list !== null) return list;
+            if (data && typeof data.count === "number") {
+              return Array.from({ length: data.count });
+            }
+          } catch {
+            // Essaie la combinaison suivante
           }
-        } catch {
-          // Essaie le chemin suivant
         }
       }
       return null;
@@ -913,7 +923,7 @@
     async function loadEventsCount() {
       const el = document.getElementById("countEvents");
       if (!el) return;
-      const list = await fetchFromCandidates(["/api/events", "/api/guild-events"]);
+      const list = await fetchCollection(["/api/events", "/api/guild-events"]);
       if (list) el.textContent = String(list.length);
     }
 
@@ -922,10 +932,11 @@
       const subEl = document.getElementById("subAbsences");
       const stripInfoEl = document.getElementById("absenceStripInfo");
 
-      const list = await fetchFromCandidates([
+      const list = await fetchCollection([
         "/api/absences",
         "/api/absence",
-        "/api/guild-absences"
+        "/api/guild-absences",
+        "/api/absence-entries"
       ]);
 
       if (!list) return;
@@ -936,8 +947,10 @@
       }
       if (stripInfoEl && list.length > 0) {
         const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
-        const who = latest.author || latest.member || latest.username || latest.pseudo || "Un membre";
-        stripInfoEl.textContent = `${list.length} absence(s) signalée(s) (dernière : ${who}). Besoin d'en ajouter une ?`;
+        const who =
+          (latest && (latest.author || latest.member || latest.username || latest.pseudo || latest.name)) ||
+          "Un membre";
+        stripInfoEl.textContent = `${list.length} absence(s) enregistrée(s) (dernière : ${who}). Besoin d'en signaler une ?`;
       }
     }
 
