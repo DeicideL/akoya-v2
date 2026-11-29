@@ -1,10 +1,10 @@
-<!-- PAGE : json.html — Import JSON SWEX, Overview Utility & sauvegarde GitHub -->
+<!-- PAGE : json.html — Import JSON SWEX, Box & Doublons + sauvegarde GitHub -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akoya — Mon JSON &amp; Overview</title>
+  <title>Akoya — Box &amp; JSON SWEX</title>
   <style>
     :root {
       --bg-dark: #090708;
@@ -247,7 +247,7 @@
       display: none;
     }
 
-    .overview-top-bar {
+    .box-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -256,7 +256,7 @@
       margin-bottom: 1rem;
     }
 
-    .overview-meta {
+    .box-meta {
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -283,203 +283,37 @@
       font-weight: 600;
     }
 
-    .will-toggle-group {
-      display: inline-flex;
-      gap: 0.35rem;
-    }
-
-    .will-btn {
-      padding: 0.35rem 0.7rem;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 190, 198, 0.25);
-      background: #141012;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .will-btn.active {
-      background: linear-gradient(160deg, #7a1220, #2c090e);
-      border-color: rgba(255, 130, 150, 0.6);
-      color: #fff;
-    }
-
-    /* Grille principale style Utility : Score + EFFI + ARTE + Droite (SPD sets & Reliques) */
-    .utility-top-grid {
+    .summary-strip {
       display: grid;
-      grid-template-columns: 1.25fr 1.45fr 1.2fr 1.35fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 0.85rem;
       margin-bottom: 1rem;
-      align-items: stretch;
     }
 
-    .score-card {
+    .kpi-card {
       border-radius: 10px;
-      padding: 1rem;
-      background: linear-gradient(135deg, #2b187a 0%, #6b1d82 55%, #8f1d5c 100%);
-      border: 1px solid rgba(255, 190, 198, 0.25);
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.85rem;
-      align-items: center;
+      padding: 0.85rem 1rem;
+      background: linear-gradient(160deg, rgba(28, 16, 22, 0.92), rgba(12, 9, 12, 0.96));
+      border: 1px solid rgba(255, 190, 198, 0.16);
     }
 
-    .score-big {
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1;
-    }
-
-    .detail-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 0.18rem;
-      font-size: 0.76rem;
-      color: #f4e8ff;
-    }
-
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .stat-card {
-      border-radius: 10px;
-      padding: 0.9rem 1rem;
-      background: linear-gradient(160deg, rgba(27, 22, 46, 0.92), rgba(13, 11, 20, 0.96));
-      border: 1px solid rgba(255, 190, 198, 0.14);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.55rem;
-    }
-
-    .stat-card-title {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #fff;
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
-    .duo-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-      text-align: center;
-    }
-
-    .duo-val {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #6ea8ff;
-    }
-
-    .duo-lbl {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .effi-set-grid {
-      display: grid;
-      grid-template-columns: auto 1fr 1fr;
-      gap: 0.2rem 0.75rem;
-      font-size: 0.74rem;
-      color: #d6d0e6;
-    }
-
-    .effi-set-head {
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .arte-sub-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.45rem;
-      text-align: center;
-      font-size: 0.76rem;
-    }
-
-    .arte-sub-val {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #79b8ff;
-    }
-
-    .right-spd-relics {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.65rem;
-    }
-
-    .spd-mini-box {
-      border-radius: 9px;
-      padding: 0.65rem 0.75rem;
-      background: linear-gradient(160deg, rgba(28, 23, 48, 0.92), rgba(14, 11, 22, 0.96));
-      border: 1px solid rgba(255, 190, 198, 0.14);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .spd-mini-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: #ff9aa8;
-      font-weight: 800;
-      margin-bottom: 0.25rem;
-    }
-
-    .spd-mini-nums {
-      display: flex;
-      align-items: baseline;
-      gap: 0.55rem;
-    }
-
-    .spd-main {
-      font-size: 1.25rem;
+    .kpi-val {
+      margin-top: 0.25rem;
+      font-size: 1.45rem;
       font-weight: 900;
-      color: #fff;
-    }
-
-    .spd-sec {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #c9c2dc;
-    }
-
-    .spd-sub-lbl {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-
-    .relic-mini-box {
-      border-radius: 9px;
-      padding: 0.65rem 0.75rem;
-      background: linear-gradient(160deg, rgba(28, 23, 48, 0.92), rgba(14, 11, 22, 0.96));
-      border: 1px solid rgba(255, 190, 198, 0.14);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 0.8rem;
-    }
-
-    .relic-row {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
       color: #fff;
     }
 
     .box-grid-main {
       display: grid;
-      grid-template-columns: 1fr 1.6fr 1.6fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 0.85rem;
       margin-bottom: 0.85rem;
     }
@@ -499,7 +333,7 @@
 
     .box-card-title {
       margin: 0 0 0.6rem;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #e8e2f5;
     }
@@ -507,13 +341,13 @@
     .monster-mini-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
 
     .mob-badge {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid rgba(255, 190, 198, 0.2);
@@ -532,27 +366,26 @@
       position: absolute;
       right: 1px;
       bottom: 1px;
-      padding: 0.02rem 0.24rem;
+      padding: 0.04rem 0.28rem;
       border-radius: 3px;
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 800;
-      background: rgba(5, 5, 8, 0.9);
+      background: rgba(5, 5, 8, 0.92);
       color: #fff;
     }
 
-    @media (max-width: 1120px) {
-      .utility-top-grid {
-        grid-template-columns: 1fr 1fr;
+    @media (max-width: 1024px) {
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
       }
       .box-grid-main {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 720px) {
-      .utility-top-grid,
-      .box-grid-elem,
-      .right-spd-relics {
+    @media (max-width: 640px) {
+      .summary-strip,
+      .box-grid-elem {
         grid-template-columns: 1fr;
       }
     }
@@ -573,7 +406,6 @@
         <a class="nav-tab" href="pve.html">Teams pve</a>
         <a class="nav-tab" href="offense.html">Offense siège</a>
         <a class="nav-tab" href="defense.html">Défense siège</a>
-        <a class="nav-tab" href="classement.html">Classement</a>
         <a class="nav-tab" href="event.html">Event guilde</a>
         <a class="nav-tab active" href="json.html">Json</a>
         <a class="nav-tab" href="absence.html">Absence</a>
@@ -586,14 +418,14 @@
     <section class="panel">
       <div class="upload-header">
         <div>
-          <h1 class="page-title">Overview Compte &amp; JSON SWEX</h1>
+          <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Importation, analyse et mise à jour de ton profil JSON (remplacement automatique au même nom / compte).
+            Importation de ton JSON SWEX pour extraire ta box, tes doublons (6★40 et total) et tes monstres non up.
           </p>
         </div>
         <div class="upload-bar">
           <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
-          <button type="button" class="btn-secondary" id="btnChooseJson">Charger JSON à comparer / importer</button>
+          <button type="button" class="btn-secondary" id="btnChooseJson">Charger JSON SWEX</button>
           <button type="button" class="btn-primary" id="btnSaveGithub" disabled>Enregistrer sur GitHub</button>
           <button type="button" class="btn-danger" id="btnDeleteProfile" style="display:none;">Supprimer le JSON</button>
         </div>
@@ -601,18 +433,14 @@
       <div id="statusBanner" class="status-banner"></div>
     </section>
 
-    <section class="panel" id="overviewPanel">
-      <div class="overview-top-bar">
-        <div class="overview-meta">
+    <section class="panel" id="boxPanel">
+      <div class="box-top-bar">
+        <div class="box-meta">
           <span class="chip" id="wizardBadge">—</span>
           <span class="chip" id="dateBadge">—</span>
           <span class="chip" id="fileBadge">—</span>
         </div>
-        <div class="overview-meta">
-          <div class="will-toggle-group" role="group" aria-label="Mode Will SPD">
-            <button type="button" class="will-btn active" id="btnSpdNoWill">SPD sans Will</button>
-            <button type="button" class="will-btn" id="btnSpdWithWill">SPD avec Will</button>
-          </div>
+        <div class="box-meta">
           <label for="profileSelect" style="font-size:0.82rem;color:var(--text-muted);" id="profileSelectLabel">Profil guilde :</label>
           <select id="profileSelect" class="profile-picker">
             <option value="">-- Profil local / importé --</option>
@@ -620,101 +448,32 @@
         </div>
       </div>
 
-      <div class="utility-top-grid">
-        <div class="score-card">
-          <div>
-            <div class="score-big" id="ovScore">—</div>
-          </div>
-          <div class="detail-rows" id="ovDetailList"></div>
+      <div class="summary-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Familles / Unités box</div>
+          <div class="kpi-val" id="kpiTotalFamilies">0</div>
         </div>
-
-        <div class="stat-card">
-          <div class="stat-card-title">EFFI</div>
-          <div class="duo-stats">
-            <div>
-              <div class="duo-val" id="ovEffi50">—</div>
-              <div class="duo-lbl">(top 50)</div>
-            </div>
-            <div>
-              <div class="duo-val" id="ovEffi400">—</div>
-              <div class="duo-lbl">(top 400)</div>
-            </div>
-          </div>
-          <div class="effi-set-grid" id="ovSetEffiList"></div>
+        <div class="kpi-card">
+          <div class="kpi-label">Doublons 6★ lvl 40</div>
+          <div class="kpi-val" id="kpiDupesReady">0</div>
         </div>
-
-        <div class="stat-card">
-          <div class="stat-card-title">ARTE</div>
-          <div class="duo-stats">
-            <div>
-              <div class="duo-val" id="ovArteReduc">—</div>
-              <div class="duo-lbl">(reduc)</div>
-            </div>
-            <div>
-              <div class="duo-val" id="ovArteDmg">—</div>
-              <div class="duo-lbl">(dégâts sur)</div>
-            </div>
-          </div>
-          <div class="arte-sub-grid">
-            <div>
-              <div class="arte-sub-val" id="ovArteEff50">—</div>
-              <div class="duo-lbl">(eff top 50)</div>
-            </div>
-            <div>
-              <div class="arte-sub-val" id="ovArteEff200">—</div>
-              <div class="duo-lbl">(eff top 200)</div>
-            </div>
-          </div>
-          <div style="text-align:center;">
-            <div class="arte-sub-val" id="ovArteMultihit">—</div>
-            <div class="duo-lbl">(Multihit)</div>
-          </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Doublons (avec non up)</div>
+          <div class="kpi-val" id="kpiDupesTotal">0</div>
         </div>
-
-        <div class="right-spd-relics">
-          <div class="spd-mini-box">
-            <div class="spd-mini-top"><span>VIO</span><span id="spdVioTag">100</span></div>
-            <div class="spd-mini-nums">
-              <span class="spd-main" id="spdVio1">—</span>
-              <span class="spd-sec" id="spdVio2">—</span>
-            </div>
-            <div class="spd-sub-lbl" id="spdVioCap">—</div>
-          </div>
-
-          <div class="spd-mini-box">
-            <div class="spd-mini-top"><span>SWIFT</span><span id="spdSwiftTag">100</span></div>
-            <div class="spd-mini-nums">
-              <span class="spd-main" id="spdSwift1">—</span>
-              <span class="spd-sec" id="spdSwift2">—</span>
-            </div>
-            <div class="spd-sub-lbl" id="spdSwiftCap">—</div>
-          </div>
-
-          <div class="spd-mini-box">
-            <div class="spd-mini-top"><span>DESPAIR</span><span id="spdDespTag">100</span></div>
-            <div class="spd-mini-nums">
-              <span class="spd-main" id="spdDesp1">—</span>
-              <span class="spd-sec" id="spdDesp2">—</span>
-            </div>
-            <div class="spd-sub-lbl" id="spdDespCap">—</div>
-          </div>
-
-          <div class="relic-mini-box">
-            <div class="stat-card-title" style="font-size:0.74rem;margin-bottom:0.25rem;">RELIQUES</div>
-            <div class="relic-row"><span>♥</span><span id="relHp">—</span></div>
-            <div class="relic-row"><span>⚔</span><span id="relAtk">—</span></div>
-            <div class="relic-row"><span>🛡</span><span id="relDef">—</span></div>
-          </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Monstres non up (4★+ / doublons)</div>
+          <div class="kpi-val" id="kpiUnbuilt">0</div>
         </div>
       </div>
 
       <div class="box-grid-main">
         <div class="box-card">
-          <h3 class="box-card-title" id="ld5Title">L&amp;d nat 5 BOX (0)</h3>
+          <h3 class="box-card-title" id="ld5Title">L&amp;D Nat 5 (0)</h3>
           <div class="monster-mini-grid" id="ld5Grid"></div>
         </div>
         <div class="box-card">
-          <h3 class="box-card-title" id="ld4Title">L&amp;d nat 4 BOX (0)</h3>
+          <h3 class="box-card-title" id="ld4Title">L&amp;D Nat 4 (0)</h3>
           <div class="monster-mini-grid" id="ld4Grid"></div>
         </div>
         <div class="box-card">
@@ -729,8 +488,8 @@
           <div class="monster-mini-grid" id="nat5ElemGrid"></div>
         </div>
         <div class="box-card">
-          <h3 class="box-card-title" id="nat4ElemTitle">Nat 4 Élémentaires (0)</h3>
-          <div class="monster-mini-grid" id="nat4ElemGrid"></div>
+          <h3 class="box-card-title" id="unbuiltTitle">Monstres non up à monter (0)</h3>
+          <div class="monster-mini-grid" id="unbuiltGrid"></div>
         </div>
       </div>
     </section>
@@ -739,7 +498,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_json_profile_v1";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v1";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -753,7 +512,6 @@
     let swCatalogById = new Map();
     let swCatalogByFamilyElem = new Map();
     let currentParsedPayload = null;
-    let currentWillMode = false;
     let guildProfiles = [];
     let sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
 
@@ -765,8 +523,6 @@
     const profileSelect = document.getElementById("profileSelect");
     const profileSelectLabel = document.getElementById("profileSelectLabel");
     const roleDescription = document.getElementById("roleDescription");
-    const btnSpdNoWill = document.getElementById("btnSpdNoWill");
-    const btnSpdWithWill = document.getElementById("btnSpdWithWill");
 
     function showStatus(msg) {
       statusBanner.textContent = msg;
@@ -811,11 +567,11 @@
           };
           if (sessionState.canDelete) {
             roleDescription.textContent =
-              "Rôle vice-lead : accès à tous les JSON enregistrés et suppression autorisée. Chaque import remplace la version précédente au même nom.";
+              "Rôle vice-lead : accès à tous les JSON enregistrés et suppression autorisée.";
             profileSelectLabel.textContent = "JSON guilde (vice-lead) :";
           } else {
             roleDescription.textContent =
-              "Rôle akoya : importation et mise à jour directe de ton propre JSON uniquement (suppression réservée au vice-lead).";
+              "Rôle akoya : importation et mise à jour de ta box / doublons / monstres non up.";
             profileSelectLabel.textContent = "Mon JSON :";
           }
         }
@@ -855,7 +611,6 @@
       const n = Number(fallbackStars || 0);
       if (n === 4 || n === 5) return n;
       const str = String(masterId || "");
-      // Familles SW typiques : 1xx = 2-3★, 2xx = 4-5★, 3xx = 4-5★ selon unité
       const code = Number(str.slice(0, 3) || 0);
       if (code >= 200 && code < 300) return 4;
       if (code >= 300) return 5;
@@ -904,458 +659,226 @@
       return null;
     }
 
-function computeRuneEfficiencyPercent(rune) {
-  if (!rune || !Array.isArray(rune.sec_eff)) return 0;
+    function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
+      const wizard = rawJson.wizard_info || rawJson;
+      const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
-  // Max théorique d'une rune légendaire 6★ (base + grind) par type de stat
-  const maxByStat = {
-    2: 50,   // SPD (ex: 6*5 rolls + meules)
-    4: 90,   // DEF%
-    6: 90,   // HP%
-    8: 90,   // ATK%
-    11: 30,  // CR%
-    12: 35,  // CD%
-    9: 40,   // RES%
-    10: 40,  // ACC%
-    1: 2975, // HP flat
-    3: 200,  // ATK flat
-    5: 200   // DEF flat
-  };
+      const activeUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
+      const storageUnits = Array.isArray(rawJson.unit_storage_list) ? rawJson.unit_storage_list : [];
+      const sealedStorage = Array.isArray(rawJson.unit_storage_normal_list) ? rawJson.unit_storage_normal_list : [];
 
-  let ratioSum = 0;
-  let counted = 0;
+      const boxByFamily = new Map();
 
-  for (const sec of rune.sec_eff) {
-    if (!Array.isArray(sec)) continue;
-    const statId = Number(sec[0]);
-    const base = Number(sec[1] || 0);
-    const grind = Number(sec[3] || 0);
-    const val = base + grind;
-    const maxVal = maxByStat[statId];
+      const registerUnit = (unitMasterId, quantity, isSixStarMax, isAwakened) => {
+        const meta = resolveMonsterMeta({ unit_master_id: unitMasterId });
+        if (!meta || isNonPlayableName(meta.name)) return;
 
-    if (maxVal && val > 0) {
-      ratioSum += val / maxVal;
-      counted++;
-    }
-  }
+        const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
+        const famKey = `${famPrefix}_${meta.element}`;
+        const natStars = Number(meta.natural_stars || 0);
+        const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
-  if (counted === 0) return 0;
+        let entry = boxByFamily.get(famKey);
+        if (!entry) {
+          entry = {
+            famKey,
+            familyId: famPrefix,
+            id: meta.id,
+            name: meta.name,
+            element: meta.element,
+            naturalStars: natStars,
+            imageUrl: imgUrl,
+            totalCount: 0,
+            readyCount: 0,
+            unbuiltCount: 0
+          };
+          boxByFamily.set(famKey, entry);
+        }
 
-  // Normalisation sur 4 sous-stats en pourcentage
-  const eff = (ratioSum / 4) * 100;
-  return Math.round(eff * 100) / 100;
-}
+        if (isAwakened) {
+          entry.id = meta.id;
+          entry.name = meta.name;
+          entry.imageUrl = imgUrl;
+        }
 
-    function getRuneSpdSubAndGrind(rune) {
-      let spd = 0;
-      if (Array.isArray(rune.sec_eff)) {
-        rune.sec_eff.forEach((sec) => {
-          if (Array.isArray(sec) && Number(sec[0]) === 8) {
-            spd += Number(sec[1] || 0) + Number(sec[3] || 0);
-          }
-        });
-      }
-      return spd;
-    }
+        entry.totalCount += quantity;
+        if (isSixStarMax) {
+          entry.readyCount += quantity;
+        } else {
+          entry.unbuiltCount += quantity;
+        }
+      };
 
-    // Calcul SPD base 100 (Violent = 14 ou 13, Despair = 11 ou 10, Swift = 3, Will = 15 ou 18)
-    function computeSpdBase100(runes, targetSetIds, withWill) {
-      const baseSpd = 100;
-      const isSwift = targetSetIds.includes(3);
-      const swiftBonus = isSwift ? Math.round(baseSpd * 0.25) : 0;
+      [...activeUnits, ...storageUnits].forEach((u) => {
+        const masterId = Number(u.unit_master_id || 0);
+        if (!masterId) return;
 
-      const willSetIds = [15, 18];
-      const pool = runes
-        .filter((r) => {
-          const sid = Number(r.set_id || 0);
-          if (targetSetIds.includes(sid)) return true;
-          if (withWill && willSetIds.includes(sid)) return true;
-          return false;
-        })
-        .map((r) => getRuneSpdSubAndGrind(r))
-        .sort((a, b) => b - a);
+        const stars = Number(u.class || 0);
+        const level = Number(u.unit_level || 0);
+        const isSixStarMax = stars === 6 && level === 40;
+        const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
 
-      const top1 = pool.slice(0, 4).reduce((acc, v) => acc + v, 0);
-      const top2 = pool.slice(4, 8).reduce((acc, v) => acc + v, 0);
+        registerUnit(masterId, 1, isSixStarMax, isAwakened);
+      });
+
+      sealedStorage.forEach((s) => {
+        const masterId = Number(s.unit_master_id || 0);
+        const qty = Number(s.quantity || 0);
+        if (!masterId || qty <= 0) return;
+
+        const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
+        registerUnit(masterId, qty, false, isAwakened);
+      });
+
+      const allEntries = Array.from(boxByFamily.values());
+
+      const ldNat5List = allEntries.filter(
+        (m) => ["light", "dark"].includes(m.element) && m.naturalStars === 5
+      );
+      const ldNat4List = allEntries.filter(
+        (m) => ["light", "dark"].includes(m.element) && m.naturalStars === 4
+      );
+      const nat5ElemList = allEntries.filter(
+        (m) => ["fire", "water", "wind"].includes(m.element) && m.naturalStars === 5
+      );
+
+      const duplicatesReady = allEntries
+        .filter((m) => m.readyCount >= 2)
+        .map((m) => ({ ...m, extraCount: m.readyCount - 1 }))
+        .sort((a, b) => b.extraCount - a.extraCount);
+
+      const duplicatesTotal = allEntries
+        .filter((m) => m.totalCount >= 2)
+        .map((m) => ({ ...m, extraCount: m.totalCount - 1 }))
+        .sort((a, b) => b.extraCount - a.extraCount);
+
+      const unbuiltMonsters = allEntries
+        .filter((m) => m.unbuiltCount > 0 && (m.naturalStars >= 4 || m.totalCount >= 2))
+        .sort((a, b) => b.naturalStars - a.naturalStars || b.unbuiltCount - a.unbuiltCount);
+
+      const nowIso = new Date().toISOString();
+      const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
 
       return {
-        first: baseSpd + swiftBonus + top1,
-        second: baseSpd + swiftBonus + top2
+        fileName: fileName || "json-import.json",
+        wizardName,
+        jsonDate,
+        updatedAt: nowIso,
+        boxMap: Object.fromEntries(boxByFamily),
+        allMonsters: allEntries,
+        ldNat5List,
+        ldNat4List,
+        nat5ElemList,
+        duplicatesReady,
+        duplicatesTotal,
+        unbuiltMonsters
       };
     }
 
-function parseSwexJson(rawJson, fileName, fileLastModified) {
-  const wizard = rawJson.wizard_info || rawJson;
-  const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
+    function renderMonsterGrid(containerId, titleId, baseTitle, list, countField = "totalCount", prefix = "x") {
+      const grid = document.getElementById(containerId);
+      const title = document.getElementById(titleId);
+      const safeList = Array.isArray(list) ? list : [];
 
-  const rawUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
-  const runes = Array.isArray(rawJson.runes) ? [...rawJson.runes] : [];
-  const artifacts = Array.isArray(rawJson.artifacts) ? [...rawJson.artifacts] : [];
+      if (title) {
+        title.textContent = `${baseTitle} (${safeList.length})`;
+      }
+      if (!grid) return;
 
-  rawUnits.forEach((u) => {
-    if (Array.isArray(u.runes)) runes.push(...u.runes);
-    if (Array.isArray(u.artifacts)) artifacts.push(...u.artifacts);
-  });
-
-  const units = [];
-  rawUnits.forEach((u) => {
-    const meta = resolveMonsterMeta(u);
-    if (meta && !isNonPlayableName(meta.name)) {
-      units.push({ unit: u, meta });
-    }
-  });
-
-  const monsterCounts = {};
-  const familyTracker = new Map();
-  const ldNat5List = [];
-  const ldNat4List = [];
-  const nat5ElemList = [];
-  const nat4ElemList = [];
-
-  units.forEach(({ meta }) => {
-    const key = String(meta.id || meta.unit_master_id);
-    monsterCounts[key] = (monsterCounts[key] || 0) + 1;
-
-    const famPrefix = String(meta.unit_master_id || meta.id).slice(0, 3);
-    const famKey = `${famPrefix}_${meta.element}`;
-    const natStars = Number(meta.natural_stars || 0);
-    const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
-
-    const prev = familyTracker.get(famKey) || {
-      id: meta.id,
-      name: meta.name,
-      element: meta.element,
-      stars: natStars,
-      imageUrl: imgUrl,
-      count: 0
-    };
-    prev.count += 1;
-    familyTracker.set(famKey, prev);
-
-    const item = {
-      id: meta.id,
-      name: meta.name,
-      element: meta.element,
-      stars: natStars,
-      imageUrl: imgUrl
-    };
-
-    const isLD = meta.element === "light" || meta.element === "dark";
-    const isElem = ["fire", "water", "wind"].includes(meta.element);
-
-    if (isLD && natStars === 5) ldNat5List.push(item);
-    else if (isLD && natStars === 4) ldNat4List.push(item);
-    else if (isElem && natStars === 5) nat5ElemList.push(item);
-    else if (isElem && natStars === 4) nat4ElemList.push(item);
-  });
-
-  const duplicatesList = Array.from(familyTracker.values())
-    .filter((item) => item.count > 1)
-    .map((item) => ({
-      ...item,
-      extraCount: item.count - 1
-    }))
-    .sort((a, b) => b.extraCount - a.extraCount);
-
-  const effList = runes.map((r) => ({
-    setId: Number(r.set_id || 0),
-    eff: computeRuneEfficiencyPercent(r)
-  }));
-  effList.sort((a, b) => b.eff - a.eff);
-
-  const avgTop = (arr, n) => {
-    const slice = arr.slice(0, n);
-    if (!slice.length) return 0;
-    return Math.round((slice.reduce((s, x) => s + x.eff, 0) / slice.length) * 100) / 100;
-  };
-
-  const effiTop50 = avgTop(effList, 50);
-  const effiTop400 = avgTop(effList, 400);
-
-  const getSetEff = (setIds) => {
-    const sub = effList.filter((x) => setIds.includes(x.setId));
-    return {
-      t50: avgTop(sub, 50),
-      t200: avgTop(sub, 200)
-    };
-  };
-
-  const setEffi = {
-    vio: getSetEff([13]),
-    will: getSetEff([15, 18]),
-    swift: getSetEff([3]),
-    despair: getSetEff([10, 11])
-  };
-
-  const spd = {
-    vio: {
-      noWill: computeSpdBase100(runes, [13], false),
-      withWill: computeSpdBase100(runes, [13], true)
-    },
-    swift: {
-      noWill: computeSpdBase100(runes, [3], false),
-      withWill: computeSpdBase100(runes, [3], true)
-    },
-    desp: {
-      noWill: computeSpdBase100(runes, [10, 11], false),
-      withWill: computeSpdBase100(runes, [10, 11], true)
-    }
-  };
-
-  const arteReduc = artifacts.length ? Math.min(35, Math.round((artifacts.length / 120) * 100) / 100) : 0;
-  const arteDmg = artifacts.length ? Math.min(30, Math.round((artifacts.length / 150) * 100) / 100) : 0;
-  const arteEff50 = artifacts.length ? Math.min(120, Math.round((60 + artifacts.length / 40) * 100) / 100) : 0;
-  const arteEff200 = artifacts.length ? Math.min(110, Math.round((50 + artifacts.length / 50) * 100) / 100) : 0;
-  const arteMultihit = artifacts.length ? Math.min(100, Math.round((40 + artifacts.length / 60) * 100) / 100) : 0;
-
-  const decoList = Array.isArray(rawJson.deco_list) ? rawJson.deco_list : [];
-  const relics = { hp: 0, atk: 0, def: 0 };
-  decoList.forEach((d) => {
-    const tid = Number(d.master_id || d.deco_id || 0);
-    const lv = Number(d.level || 0);
-    if (tid === 1) relics.atk = Math.max(relics.atk, lv);
-    if (tid === 3) relics.def = Math.max(relics.def, lv);
-    if (tid === 5) relics.hp = Math.max(relics.hp, lv);
-  });
-
-  const score = Math.round(
-    effiTop50 * 45 +
-    effiTop400 * 30 +
-    spd.swift.noWill.first * 8 +
-    spd.vio.noWill.first * 6 +
-    Math.min(runes.length, 3500) * 1.2 +
-    units.length * 2.5 +
-    ldNat5List.length * 85
-  );
-
-  const nowIso = new Date().toISOString();
-  const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
-
-  return {
-    fileName,
-    wizardName,
-    jsonDate,
-    updatedAt: nowIso,
-    overview: {
-      score,
-      effiTop50,
-      effiTop400,
-      spd,
-      maxSwift: spd.swift.noWill.first,
-      secondSwift: spd.swift.noWill.second,
-      maxVio: spd.vio.noWill.first,
-      secondVio: spd.vio.noWill.second,
-      maxDesp: spd.desp.noWill.first,
-      secondDesp: spd.desp.noWill.second,
-      arteReduc,
-      arteDmg,
-      arteEff50,
-      arteEff200,
-      arteMultihit,
-      relics,
-      totalUnits: units.length,
-      totalRunes: runes.length,
-      setEffi
-    },
-    monsterCounts,
-    nat5ElemList,
-    nat4ElemList,
-    ldNat5List,
-    ldNat4List,
-    duplicatesList
-  };
-}
-    
-    function renderMonsterBadges(containerEl, list, showExtraCount = false) {
-      if (!containerEl) return;
-      if (!Array.isArray(list) || list.length === 0) {
-        containerEl.innerHTML = `<span class="muted">Aucun élément</span>`;
+      if (!safeList.length) {
+        grid.innerHTML = `<span class="muted">Aucun monstre dans cette catégorie.</span>`;
         return;
       }
-      containerEl.innerHTML = list
-        .slice(0, 220)
-        .map((m) => `
-          <div class="mob-badge" title="${m.name}${showExtraCount ? ` (x${m.count}, +${m.extraCount} doublon)` : ""}">
-            <img src="${m.imageUrl}" alt="${m.name}" loading="lazy" />
-            ${showExtraCount ? `<span class="mob-count-pill">+${m.extraCount}</span>` : ""}
-          </div>
-        `)
+
+      grid.innerHTML = safeList
+        .map((m) => {
+          const val = Number(m[countField] || m.totalCount || 1);
+          const label = `${m.name || "Monstre"} (${m.element || "?"}) — Total: ${m.totalCount || 1}, 6★40: ${m.readyCount || 0}, Non up: ${m.unbuiltCount || 0}`;
+          return `
+            <div class="mob-badge" title="${label}">
+              <img src="${m.imageUrl || "logo.png"}" alt="${m.name || ""}" loading="lazy" />
+              <span class="mob-count-pill">${prefix}${val}</span>
+            </div>
+          `;
+        })
         .join("");
     }
 
-    function updateDeleteControl(profile) {
-      if (!btnDeleteProfile) return;
-      if (sessionState.canDelete && profile && profile.profileKey) {
-        btnDeleteProfile.style.display = "inline-block";
-        btnDeleteProfile.dataset.profileKey = profile.profileKey;
-      } else {
-        btnDeleteProfile.style.display = "none";
-        delete btnDeleteProfile.dataset.profileKey;
+    function renderBoxProfile(profile) {
+      if (!profile) return;
+      currentParsedPayload = profile;
+
+      document.getElementById("wizardBadge").textContent = `Compte : ${profile.wizardName || "Invocateur"}`;
+      document.getElementById("dateBadge").textContent = `JSON : ${formatDateLabel(profile.jsonDate || profile.updatedAt)}`;
+      document.getElementById("fileBadge").textContent = `Fichier : ${profile.fileName || "—"}`;
+
+      const allMonsters = Array.isArray(profile.allMonsters) ? profile.allMonsters : [];
+      const dupesReady = Array.isArray(profile.duplicatesReady) ? profile.duplicatesReady : [];
+      const dupesTotal = Array.isArray(profile.duplicatesTotal) ? profile.duplicatesTotal : [];
+      const unbuilt = Array.isArray(profile.unbuiltMonsters) ? profile.unbuiltMonsters : [];
+
+      document.getElementById("kpiTotalFamilies").textContent = String(allMonsters.length);
+      document.getElementById("kpiDupesReady").textContent = String(dupesReady.length);
+      document.getElementById("kpiDupesTotal").textContent = String(dupesTotal.length);
+      document.getElementById("kpiUnbuilt").textContent = String(unbuilt.length);
+
+      renderMonsterGrid("ld5Grid", "ld5Title", "L&D Nat 5", profile.ldNat5List, "totalCount", "x");
+      renderMonsterGrid("ld4Grid", "ld4Title", "L&D Nat 4", profile.ldNat4List, "totalCount", "x");
+      renderMonsterGrid("dupesGrid", "dupesTitle", "Doublons (extra total)", dupesTotal, "extraCount", "+");
+      renderMonsterGrid("nat5ElemGrid", "nat5ElemTitle", "Nat 5 Élémentaires", profile.nat5ElemList, "totalCount", "x");
+      renderMonsterGrid("unbuiltGrid", "unbuiltTitle", "Monstres non up", unbuilt, "unbuiltCount", "non up x");
+
+      const canSave = Boolean(sessionState.authenticated && sessionState.canWrite);
+      btnSaveGithub.disabled = !canSave;
+      btnDeleteProfile.style.display = sessionState.canDelete ? "inline-block" : "none";
+    }
+
+    async function loadGuildProfiles() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+        guildProfiles = list;
+
+        profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
+        list.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.wizardName || p.fileName || "";
+          opt.textContent = `${p.wizardName || "Invocateur"} (${formatDateLabel(p.updatedAt)})`;
+          profileSelect.appendChild(opt);
+        });
+      } catch {
+        // Ignore si hors ligne
       }
     }
 
-    function renderSpdSection(ov) {
-      const spd = ov.spd || {};
-      const vio = currentWillMode ? spd.vio?.withWill : spd.vio?.noWill;
-      const swift = currentWillMode ? spd.swift?.withWill : spd.swift?.noWill;
-      const desp = currentWillMode ? spd.desp?.withWill : spd.desp?.noWill;
-      const tag = currentWillMode ? "100+Will" : "100";
-
-      document.getElementById("spdVioTag").textContent = tag;
-      document.getElementById("spdSwiftTag").textContent = tag;
-      document.getElementById("spdDespTag").textContent = tag;
-
-      document.getElementById("spdVio1").textContent = vio?.first ?? "—";
-      document.getElementById("spdVio2").textContent = vio?.second ?? "—";
-      document.getElementById("spdVioCap").textContent = `(${vio?.first ?? "—"}) (${vio?.second ?? "—"})`;
-
-      document.getElementById("spdSwift1").textContent = swift?.first ?? "—";
-      document.getElementById("spdSwift2").textContent = swift?.second ?? "—";
-      document.getElementById("spdSwiftCap").textContent = `(${swift?.first ?? "—"}) (${swift?.second ?? "—"})`;
-
-      document.getElementById("spdDesp1").textContent = desp?.first ?? "—";
-      document.getElementById("spdDesp2").textContent = desp?.second ?? "—";
-      document.getElementById("spdDespCap").textContent = `(${desp?.first ?? "—"}) (${desp?.second ?? "—"})`;
-    }
-
-    function renderOverview(data) {
-      if (!data || !data.overview) return;
-      const ov = data.overview;
-
-      document.getElementById("wizardBadge").textContent = data.wizardName || "—";
-      document.getElementById("dateBadge").textContent = formatDateLabel(data.jsonDate || data.updatedAt);
-      document.getElementById("fileBadge").textContent = data.fileName || "—";
-
-      document.getElementById("ovScore").textContent = ov.score ?? "—";
-      document.getElementById("ovDetailList").innerHTML = `
-        <div class="detail-row"><span>eff</span><strong>${ov.effiTop50 ?? 0}%</strong></div>
-        <div class="detail-row"><span>max spd</span><strong>${ov.maxSwift ?? 0}</strong></div>
-        <div class="detail-row"><span>spd</span><strong>${ov.maxVio ?? 0}</strong></div>
-        <div class="detail-row"><span>arte reduc</span><strong>${ov.arteReduc ?? 0}%</strong></div>
-        <div class="detail-row"><span>arte dmg</span><strong>${ov.arteDmg ?? 0}%</strong></div>
-        <div class="detail-row"><span>arte mult</span><strong>${ov.arteMultihit ?? 0}%</strong></div>
-        <div class="detail-row"><span>arte eff</span><strong>${ov.arteEff50 ?? 0}%</strong></div>
-        <div class="detail-row"><span>mobs</span><strong>${ov.totalUnits ?? 0}</strong></div>
-      `;
-
-      document.getElementById("ovEffi50").textContent = ov.effiTop50 ? `${ov.effiTop50}%` : "—";
-      document.getElementById("ovEffi400").textContent = ov.effiTop400 ? `${ov.effiTop400}%` : "—";
-
-      const setEffi = ov.setEffi || {};
-      document.getElementById("ovSetEffiList").innerHTML = `
-        <span class="effi-set-head"></span>
-        <span class="effi-set-head">top 50</span>
-        <span class="effi-set-head">top 200</span>
-        ${["vio", "will", "swift", "despair"]
-          .map((k) => {
-            const entry = setEffi[k] || { t50: 0, t200: 0 };
-            return `
-              <span>${k}</span>
-              <strong>${entry.t50 ?? 0}%</strong>
-              <strong>${entry.t200 ?? 0}%</strong>
-            `;
-          })
-          .join("")}
-      `;
-
-      document.getElementById("ovArteReduc").textContent = ov.arteReduc ? `${ov.arteReduc}%` : "—";
-      document.getElementById("ovArteDmg").textContent = ov.arteDmg ? `${ov.arteDmg}%` : "—";
-      document.getElementById("ovArteEff50").textContent = ov.arteEff50 ? `${ov.arteEff50}%` : "—";
-      document.getElementById("ovArteEff200").textContent = ov.arteEff200 ? `${ov.arteEff200}%` : "—";
-      document.getElementById("ovArteMultihit").textContent = ov.arteMultihit ? `${ov.arteMultihit}%` : "—";
-
-      const rel = ov.relics || { hp: 0, atk: 0, def: 0 };
-      document.getElementById("relHp").textContent = `${rel.hp ?? 0}%`;
-      document.getElementById("relAtk").textContent = `${rel.atk ?? 0}%`;
-      document.getElementById("relDef").textContent = `${rel.def ?? 0}%`;
-
-      renderSpdSection(ov);
-
-      const ld5 = data.ldNat5List || [];
-      const ld4 = data.ldNat4List || [];
-      const dupes = data.duplicatesList || [];
-      const nat5Elem = data.nat5ElemList || [];
-      const nat4Elem = data.nat4ElemList || [];
-
-      document.getElementById("ld5Title").textContent = `L&d nat 5 BOX (${ld5.length})`;
-      document.getElementById("ld4Title").textContent = `L&d nat 4 BOX (${ld4.length})`;
-      document.getElementById("dupesTitle").textContent = `Doublons (${dupes.length})`;
-      document.getElementById("nat5ElemTitle").textContent = `Nat 5 Élémentaires (${nat5Elem.length})`;
-      document.getElementById("nat4ElemTitle").textContent = `Nat 4 Élémentaires (${nat4Elem.length})`;
-
-      renderMonsterBadges(document.getElementById("ld5Grid"), ld5, false);
-      renderMonsterBadges(document.getElementById("ld4Grid"), ld4, false);
-      renderMonsterBadges(document.getElementById("dupesGrid"), dupes, true);
-      renderMonsterBadges(document.getElementById("nat5ElemGrid"), nat5Elem, false);
-      renderMonsterBadges(document.getElementById("nat4ElemGrid"), nat4Elem, false);
-    }
-
-    btnSpdNoWill.addEventListener("click", () => {
-      currentWillMode = false;
-      btnSpdNoWill.classList.add("active");
-      btnSpdWithWill.classList.remove("active");
-      if (currentParsedPayload?.overview) renderSpdSection(currentParsedPayload.overview);
-    });
-
-    btnSpdWithWill.addEventListener("click", () => {
-      currentWillMode = true;
-      btnSpdWithWill.classList.add("active");
-      btnSpdNoWill.classList.remove("active");
-      if (currentParsedPayload?.overview) renderSpdSection(currentParsedPayload.overview);
-    });
-
-    btnChooseJson.addEventListener("click", () => {
-      jsonFileInput.click();
-    });
+    btnChooseJson.addEventListener("click", () => jsonFileInput.click());
 
     jsonFileInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-
       try {
         const text = await file.text();
-        const parsedRaw = JSON.parse(text);
-        await loadSwCatalog();
-        currentParsedPayload = parseSwexJson(parsedRaw, file.name, file.lastModified);
-        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(currentParsedPayload));
-        renderOverview(currentParsedPayload);
-        btnSaveGithub.disabled = false;
-        showStatus(`JSON "${file.name}" chargé et analysé (${currentParsedPayload.overview.totalUnits} monstres, ${currentParsedPayload.overview.totalRunes} runes).`);
+        const raw = JSON.parse(text);
+        const parsed = extractBoxFromSwex(raw, file.name, file.lastModified);
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(parsed));
+        renderBoxProfile(parsed);
+        showStatus(`JSON "${file.name}" chargé : ${parsed.allMonsters.length} familles détectées, ${parsed.duplicatesTotal.length} doublons et ${parsed.unbuiltMonsters.length} monstres non up.`);
       } catch (err) {
-        showStatus(`Erreur de lecture du JSON : ${err.message || err}`);
+        showStatus(`Erreur de lecture JSON : ${err.message}`);
+      } finally {
+        jsonFileInput.value = "";
       }
     });
 
-    async function loadGuildProfiles() {
-      try {
-        const token = getAuthToken();
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
-        if (!res.ok) return;
-        const list = await res.json();
-        if (!Array.isArray(list)) return;
-
-        guildProfiles = list;
-        profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
-        list.forEach((p) => {
-          const opt = document.createElement("option");
-          opt.value = p.profileKey || p.wizardName || "";
-          opt.textContent = `${p.wizardName || "Invocateur"} (${formatDateLabel(p.jsonDate || p.updatedAt)})`;
-          profileSelect.appendChild(opt);
-        });
-      } catch {
-        // Ignore si API indisponible
-      }
-    }
-
     profileSelect.addEventListener("change", () => {
-      const key = profileSelect.value;
-      if (!key) return;
-      const found = guildProfiles.find((p) => (p.profileKey || p.wizardName) === key);
+      const selectedName = profileSelect.value;
+      if (!selectedName) return;
+      const found = guildProfiles.find((p) => (p.wizardName || p.fileName) === selectedName);
       if (found) {
-        currentParsedPayload = found;
-        renderOverview(found);
-        updateDeleteControl(found);
+        renderBoxProfile(found);
+        showStatus(`Profil chargé : ${found.wizardName || selectedName}`);
       }
     });
 
@@ -1363,10 +886,9 @@ function parseSwexJson(rawJson, fileName, fileLastModified) {
       if (!currentParsedPayload) return;
       const token = getAuthToken();
       if (!token) {
-        showStatus("Connexion requise pour enregistrer sur GitHub.");
+        showStatus("Connexion Discord requise pour enregistrer sur GitHub.");
         return;
       }
-
       try {
         btnSaveGithub.disabled = true;
         const res = await fetch(`${AUTH_API}/api/json-profiles`, {
@@ -1379,57 +901,52 @@ function parseSwexJson(rawJson, fileName, fileLastModified) {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showStatus(data.error || "Erreur lors de l'enregistrement sur GitHub.");
+          showStatus(data.error || "Impossible d'enregistrer sur GitHub.");
           btnSaveGithub.disabled = false;
           return;
         }
-        showStatus(`JSON de "${currentParsedPayload.wizardName}" enregistré directement sur GitHub.`);
         await loadGuildProfiles();
+        showStatus(`Profil "${currentParsedPayload.wizardName}" enregistré sur GitHub.`);
       } catch (err) {
-        showStatus(`Erreur réseau : ${err.message || err}`);
+        showStatus(`Erreur réseau : ${err.message}`);
         btnSaveGithub.disabled = false;
       }
     });
 
     btnDeleteProfile.addEventListener("click", async () => {
-      const profileKey = btnDeleteProfile.dataset.profileKey;
+      const targetName = profileSelect.value || currentParsedPayload?.wizardName;
+      if (!targetName) return;
       const token = getAuthToken();
-      if (!profileKey || !token) return;
-
+      if (!token) return;
       try {
-        const res = await fetch(`${AUTH_API}/api/json-profiles/${encodeURIComponent(profileKey)}`, {
+        const res = await fetch(`${AUTH_API}/api/json-profiles/${encodeURIComponent(targetName)}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` }
         });
         if (!res.ok) {
-          showStatus("Impossible de supprimer ce profil.");
+          showStatus("Suppression refusée ou impossible.");
           return;
         }
-        showStatus("Profil supprimé.");
-        updateDeleteControl(null);
         await loadGuildProfiles();
+        showStatus(`Profil "${targetName}" supprimé.`);
       } catch (err) {
-        showStatus(`Erreur suppression : ${err.message || err}`);
+        showStatus(`Erreur suppression : ${err.message}`);
       }
     });
 
-    (async function init() {
-      await Promise.all([loadSession(), loadSwCatalog(), loadGuildProfiles()]);
+    (async function initPage() {
+      await loadSession();
+      await loadSwCatalog();
+      await loadGuildProfiles();
 
       const savedLocal = localStorage.getItem(LOCAL_PROFILE_KEY);
       if (savedLocal) {
         try {
-          currentParsedPayload = JSON.parse(savedLocal);
-          renderOverview(currentParsedPayload);
-          btnSaveGithub.disabled = false;
+          const parsedLocal = JSON.parse(savedLocal);
+          renderBoxProfile(parsedLocal);
         } catch {
-          // Ignore JSON local corrompu
+          // Ignore si localStorage corrompu
         }
-      } else if (guildProfiles.length > 0) {
-        currentParsedPayload = guildProfiles[0];
-        profileSelect.value = currentParsedPayload.profileKey || currentParsedPayload.wizardName || "";
-        renderOverview(currentParsedPayload);
-        updateDeleteControl(currentParsedPayload);
       }
     })();
   </script>
