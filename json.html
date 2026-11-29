@@ -522,7 +522,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v9";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v10";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -574,6 +574,7 @@
             wizardName: parsed.wizardName,
             jsonDate: parsed.jsonDate,
             updatedAt: parsed.updatedAt,
+            overview: parsed.overview,
             allNat5Elem: parsed.allNat5Elem,
             allNat5LD: parsed.allNat5LD,
             builtNat4ElemDoubles: parsed.builtNat4ElemDoubles,
@@ -829,13 +830,36 @@
 
       const nowIso = new Date().toISOString();
       const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
+      const boxMapObj = Object.fromEntries(boxMap);
+
+      const overview = {
+        fileName: fileName || "json-import.json",
+        wizardName,
+        jsonDate,
+        updatedAt: nowIso,
+        counts: {
+          allNat5Elem: allNat5Elem.length,
+          allNat5LD: allNat5LD.length,
+          builtNat4ElemDoubles: builtNat4ElemDoubles.length,
+          builtNat4LDDoubles: builtNat4LDDoubles.length,
+          builtNat23AllDoubles: builtNat23AllDoubles.length,
+          unbuiltAllMonsters: unbuiltAllMonsters.length
+        },
+        allNat5Elem,
+        allNat5LD,
+        builtNat4ElemDoubles,
+        builtNat4LDDoubles,
+        builtNat23AllDoubles,
+        unbuiltAllMonsters
+      };
 
       return {
         fileName: fileName || "json-import.json",
         wizardName,
         jsonDate,
         updatedAt: nowIso,
-        boxMap: Object.fromEntries(boxMap),
+        overview,
+        boxMap: boxMapObj,
         allMonsters: allEntries,
         allNat5Elem,
         allNat5LD,
@@ -843,6 +867,24 @@
         builtNat4LDDoubles,
         builtNat23AllDoubles,
         unbuiltAllMonsters
+      };
+    }
+
+    function normalizeProfileForRender(rawProfile) {
+      if (!rawProfile) return null;
+      const ov = rawProfile.overview && typeof rawProfile.overview === "object" ? rawProfile.overview : {};
+      return {
+        ...rawProfile,
+        wizardName: rawProfile.wizardName || ov.wizardName || "Invocateur",
+        fileName: rawProfile.fileName || ov.fileName || "—",
+        jsonDate: rawProfile.jsonDate || ov.jsonDate || rawProfile.updatedAt || ov.updatedAt,
+        updatedAt: rawProfile.updatedAt || ov.updatedAt,
+        allNat5Elem: Array.isArray(rawProfile.allNat5Elem) ? rawProfile.allNat5Elem : (ov.allNat5Elem || []),
+        allNat5LD: Array.isArray(rawProfile.allNat5LD) ? rawProfile.allNat5LD : (ov.allNat5LD || []),
+        builtNat4ElemDoubles: Array.isArray(rawProfile.builtNat4ElemDoubles) ? rawProfile.builtNat4ElemDoubles : (ov.builtNat4ElemDoubles || []),
+        builtNat4LDDoubles: Array.isArray(rawProfile.builtNat4LDDoubles) ? rawProfile.builtNat4LDDoubles : (ov.builtNat4LDDoubles || []),
+        builtNat23AllDoubles: Array.isArray(rawProfile.builtNat23AllDoubles) ? rawProfile.builtNat23AllDoubles : (ov.builtNat23AllDoubles || []),
+        unbuiltAllMonsters: Array.isArray(rawProfile.unbuiltAllMonsters) ? rawProfile.unbuiltAllMonsters : (ov.unbuiltAllMonsters || [])
       };
     }
 
@@ -880,7 +922,8 @@
         .join("");
     }
 
-    function renderBoxProfile(profile) {
+    function renderBoxProfile(rawProfile) {
+      const profile = normalizeProfileForRender(rawProfile);
       if (!profile) return;
       currentParsedPayload = profile;
 
@@ -888,14 +931,14 @@
       document.getElementById("dateBadge").textContent = `JSON : ${formatDateLabel(profile.jsonDate || profile.updatedAt)}`;
       document.getElementById("fileBadge").textContent = `Fichier : ${profile.fileName || "—"}`;
 
-      const allN5Elem = Array.isArray(profile.allNat5Elem) ? profile.allNat5Elem : [];
-      const allN5LD = Array.isArray(profile.allNat5LD) ? profile.allNat5LD : [];
-      const n4Elem = Array.isArray(profile.builtNat4ElemDoubles) ? profile.builtNat4ElemDoubles : [];
-      const n4LD = Array.isArray(profile.builtNat4LDDoubles) ? profile.builtNat4LDDoubles : [];
-      const n23All = Array.isArray(profile.builtNat23AllDoubles) ? profile.builtNat23AllDoubles : [];
-      const unbuiltAll = Array.isArray(profile.unbuiltAllMonsters)
-        ? profile.unbuiltAllMonsters.filter((m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0)
-        : [];
+      const allN5Elem = profile.allNat5Elem;
+      const allN5LD = profile.allNat5LD;
+      const n4Elem = profile.builtNat4ElemDoubles;
+      const n4LD = profile.builtNat4LDDoubles;
+      const n23All = profile.builtNat23AllDoubles;
+      const unbuiltAll = profile.unbuiltAllMonsters.filter(
+        (m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0
+      );
 
       document.getElementById("kpiAllNat5Elem").textContent = String(allN5Elem.length);
       document.getElementById("kpiAllNat5LD").textContent = String(allN5LD.length);
@@ -949,8 +992,8 @@
         profileSelect.innerHTML = `<option value="">-- Profil local / importé --</option>`;
         list.forEach((p) => {
           const opt = document.createElement("option");
-          opt.value = p.wizardName || p.fileName || "";
-          opt.textContent = `${p.wizardName || "Invocateur"} (${formatDateLabel(p.updatedAt)})`;
+          opt.value = p.wizardName || p.overview?.wizardName || p.fileName || "";
+          opt.textContent = `${p.wizardName || p.overview?.wizardName || "Invocateur"} (${formatDateLabel(p.updatedAt)})`;
           profileSelect.appendChild(opt);
         });
       } catch {
@@ -982,10 +1025,12 @@
     profileSelect.addEventListener("change", () => {
       const selectedName = profileSelect.value;
       if (!selectedName) return;
-      const found = guildProfiles.find((p) => (p.wizardName || p.fileName) === selectedName);
+      const found = guildProfiles.find(
+        (p) => (p.wizardName || p.overview?.wizardName || p.fileName) === selectedName
+      );
       if (found) {
         renderBoxProfile(found);
-        showStatus(`Profil chargé : ${found.wizardName || selectedName}`);
+        showStatus(`Profil chargé : ${found.wizardName || found.overview?.wizardName || selectedName}`);
       }
     });
 
@@ -996,6 +1041,23 @@
         showStatus("Connexion Discord requise pour enregistrer sur GitHub.");
         return;
       }
+
+      const payloadToSend = {
+        ...currentParsedPayload,
+        overview: currentParsedPayload.overview || {
+          fileName: currentParsedPayload.fileName,
+          wizardName: currentParsedPayload.wizardName,
+          jsonDate: currentParsedPayload.jsonDate,
+          updatedAt: currentParsedPayload.updatedAt,
+          allNat5Elem: currentParsedPayload.allNat5Elem || [],
+          allNat5LD: currentParsedPayload.allNat5LD || [],
+          builtNat4ElemDoubles: currentParsedPayload.builtNat4ElemDoubles || [],
+          builtNat4LDDoubles: currentParsedPayload.builtNat4LDDoubles || [],
+          builtNat23AllDoubles: currentParsedPayload.builtNat23AllDoubles || [],
+          unbuiltAllMonsters: currentParsedPayload.unbuiltAllMonsters || []
+        }
+      };
+
       try {
         btnSaveGithub.disabled = true;
         const res = await fetch(`${AUTH_API}/api/json-profiles`, {
@@ -1004,7 +1066,7 @@
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify(currentParsedPayload)
+          body: JSON.stringify(payloadToSend)
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -1013,7 +1075,8 @@
           return;
         }
         await loadGuildProfiles();
-        showStatus(`Profil "${currentParsedPayload.wizardName}" enregistré sur GitHub.`);
+        btnSaveGithub.disabled = false;
+        showStatus(`Profil "${payloadToSend.wizardName}" enregistré sur GitHub.`);
       } catch (err) {
         showStatus(`Erreur réseau : ${err.message}`);
         btnSaveGithub.disabled = false;
