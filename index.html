@@ -38,12 +38,12 @@
         radial-gradient(circle at 80% 80%, var(--crimson-deep) 0%, var(--bg-dark) 70%);
       display: flex;
       flex-direction: column;
-      padding: 0.75rem 1.5rem 2rem 0.75rem;
+      padding: 0.75rem 1.5rem 2.5rem 0.75rem;
     }
 
     .topbar {
       width: 100%;
-      margin: 0 0 2rem 0;
+      margin: 0 0 1.75rem 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -153,34 +153,304 @@
       background: linear-gradient(160deg, rgba(107, 15, 26, 0.72), rgba(34, 10, 14, 0.92));
     }
 
-    .content {
-      flex: 1;
-      display: grid;
-      place-items: center;
+    .home-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
-    .card {
-      width: 100%;
-      max-width: 720px;
-      padding: 2.5rem;
+    .hero-card {
+      padding: 2rem 2.2rem;
       border-radius: 14px;
-      background: linear-gradient(160deg, rgba(28, 12, 15, 0.88), rgba(10, 8, 9, 0.94));
+      background: linear-gradient(160deg, rgba(28, 12, 15, 0.9), rgba(10, 8, 9, 0.95));
       border: 1px solid var(--border-metal);
       box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.75),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
     h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      margin: 0;
+      font-size: clamp(1.75rem, 3.8vw, 2.45rem);
       letter-spacing: 0.03em;
     }
 
-    p {
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ffd6dc;
+      background: rgba(107, 15, 26, 0.45);
+      border: 1px solid rgba(255, 130, 146, 0.35);
+    }
+
+    .hero-cockroach {
+      margin: 0 0 0.55rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .hero-hub {
+      margin: 0;
+      color: var(--text-main);
+      font-size: 1rem;
+      line-height: 1.65;
+      max-width: 78ch;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .stat-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 1.1rem 1.2rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      background: linear-gradient(160deg, rgba(32, 12, 16, 0.88), rgba(11, 8, 10, 0.95));
+      border: 1px solid var(--border-metal);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 130, 146, 0.45);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ff9aa8;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .panel {
+      padding: 1.4rem 1.5rem;
+      border-radius: 12px;
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .panel-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ff9aa8;
+      text-decoration: none;
+    }
+
+    .panel-link:hover {
+      text-decoration: underline;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-offense-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.9), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.32);
+    }
+
+    .mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffd6dc;
+      background: rgba(122, 18, 32, 0.75);
+      border: 1px solid rgba(255, 130, 146, 0.45);
+    }
+
+    .likes-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ff9aa8;
+    }
+
+    .mini-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .mini-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.25rem;
+      padding: 0.45rem 0.35rem;
+      border-radius: 8px;
+      background: rgba(10, 7, 8, 0.65);
+      border: 1px solid rgba(255, 190, 198, 0.14);
+    }
+
+    .mini-unit img {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #181214;
+    }
+
+    .mini-unit-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .mini-unit-role {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .mini-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .mini-footer a {
+      color: #ff9aa8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .mini-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .empty-msg {
       margin: 0;
       color: var(--text-muted);
-      line-height: 1.65;
+      font-size: 0.9rem;
+    }
+
+    .absence-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.15rem 1.4rem;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(35, 13, 17, 0.9), rgba(12, 9, 10, 0.95));
+      border: 1px solid var(--border-metal);
+    }
+
+    .absence-strip h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .absence-strip p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      border: 1px solid rgba(255, 130, 150, 0.5);
+      transition: filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-action:hover {
+      filter: brightness(1.12);
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 600px) {
@@ -192,6 +462,14 @@
       .brand-logo {
         width: 36px;
         height: 36px;
+      }
+
+      .hero-card {
+        padding: 1.4rem 1.25rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -216,14 +494,74 @@
     </details>
   </header>
 
-  <main class="content">
-    <section class="card">
-      <h1>Bonjour, tout le monde !</h1>
-      <p>Ce site est hébergé par un vieux cafard</p>
+  <main class="home-wrap">
+    <section class="hero-card">
+      <div class="hero-top">
+        <h1>Bonjour, tout le monde !</h1>
+        <span class="session-pill" id="sessionStatus">Session : invité</span>
+      </div>
+      <p class="hero-cockroach">Ce site est hébergé par un vieux cafard qui refuse toujours de payer son loyer.</p>
+      <p class="hero-hub">
+        Bienvenue sur le hub d'<strong>Akoya</strong> : retrouve ici les compos d'offense siège, les fiches monstres de la guilde, les événements et le suivi des absences au même endroit.
+      </p>
+    </section>
+
+    <section class="stats-grid" aria-label="Compteurs rapides">
+      <a class="stat-tile" href="offense.html">
+        <span class="stat-label">Offenses siège</span>
+        <span class="stat-value" id="countOffenses">—</span>
+        <span class="stat-sub">Fiches partagées</span>
+      </a>
+      <a class="stat-tile" href="projets.html">
+        <span class="stat-label">Vitrine monstres</span>
+        <span class="stat-value" id="countVitrine">—</span>
+        <span class="stat-sub">Voir la vitrine</span>
+      </a>
+      <a class="stat-tile" href="event.html">
+        <span class="stat-label">Events guilde</span>
+        <span class="stat-value" id="countEvents">—</span>
+        <span class="stat-sub">Voir les événements</span>
+      </a>
+      <a class="stat-tile" href="absence.html">
+        <span class="stat-label">Absences</span>
+        <span class="stat-value" id="countAbsences">—</span>
+        <span class="stat-sub">Consulter ou signaler</span>
+      </a>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Les 2 offenses siège les plus likées</h2>
+        <a class="panel-link" href="offense.html">Toutes les offenses →</a>
+      </div>
+      <div class="two-col-grid" id="topLikedGrid">
+        <p class="empty-msg">Chargement des offenses...</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Les 2 dernières fiches ajoutées</h2>
+        <a class="panel-link" href="offense.html">Ajouter une fiche →</a>
+      </div>
+      <div class="two-col-grid" id="recentOffensesGrid">
+        <p class="empty-msg">Chargement des dernières fiches...</p>
+      </div>
+    </section>
+
+    <section class="absence-strip" aria-label="Signaler une absence">
+      <div>
+        <h2>Signaler une absence</h2>
+        <p>Indisponible pour un siège ou un événement de guilde ? Préviens l'équipe à l'avance.</p>
+      </div>
+      <a class="btn-action" href="absence.html">Signaler une absence</a>
     </section>
   </main>
 
   <script>
+    const AUTH_API = "https://akoya-auth.onrender.com";
+    const LOCAL_OFFENSES_KEY = "akoya_siege_offenses_fallback_v1";
+
     if (window.location.hash && window.location.hash.includes("token=")) {
       const params = new URLSearchParams(window.location.hash.slice(1));
       const urlToken = params.get("token");
@@ -233,12 +571,168 @@
       }
     }
 
-    const menu = document.querySelector('.menu-dropdown');
-    document.addEventListener('click', (e) => {
+    const menu = document.querySelector(".menu-dropdown");
+    document.addEventListener("click", (e) => {
       if (menu && menu.open && !menu.contains(e.target)) {
         menu.open = false;
       }
     });
+
+    function getAuthToken() {
+      return localStorage.getItem("akoya_token") || "";
+    }
+
+    async function updateSessionBadge() {
+      const el = document.getElementById("sessionStatus");
+      const token = getAuthToken();
+      if (!token || !el) return;
+      try {
+        const res = await fetch(`${AUTH_API}/api/session`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          const pseudo = data.user.globalName || data.user.username || "Membre";
+          el.textContent = `Connecté : ${pseudo}`;
+        }
+      } catch {
+        // Garde le statut par défaut si hors ligne
+      }
+    }
+
+    function getLikesCount(item) {
+      if (typeof item.likes === "number") return item.likes;
+      if (Array.isArray(item.likedBy)) return item.likedBy.length;
+      return 0;
+    }
+
+    function getTimestamp(item) {
+      if (item.createdAt) {
+        const t = Date.parse(item.createdAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      const numId = Number(item.id);
+      return Number.isFinite(numId) ? numId : 0;
+    }
+
+    function renderMiniOffenseCard(item, badgeRightText) {
+      const trio = Array.isArray(item.monsters) ? item.monsters.slice(0, 3) : [];
+      const roles = ["Leader", "Monstre 2", "Monstre 3"];
+      const trioHtml = trio
+        .map((m, idx) => `
+          <div class="mini-unit">
+            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name || ""}" />` : ""}
+            <span class="mini-unit-name">${m.name || "Monstre"}</span>
+            <span class="mini-unit-role">${roles[idx] || ""}</span>
+          </div>
+        `)
+        .join("");
+
+      const tagHtml = item.tag ? `<span class="tag-badge">${item.tag}</span>` : `<span></span>`;
+      const author = item.author || "Anonyme";
+
+      return `
+        <article class="mini-offense-card">
+          <div class="mini-top">
+            ${tagHtml}
+            <span class="likes-badge">${badgeRightText}</span>
+          </div>
+          <div class="mini-trio">${trioHtml}</div>
+          <div class="mini-footer">
+            <span>Par ${author}</span>
+            <a href="offense.html">Voir la fiche →</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function loadLocalOffenses() {
+      try {
+        const raw = localStorage.getItem(LOCAL_OFFENSES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((o) => !o.deleted) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadOffensesHome() {
+      let offenses = [];
+      try {
+        const res = await fetch(`${AUTH_API}/api/siege-offenses`);
+        if (!res.ok) throw new Error("API offenses indisponible");
+        const data = await res.json();
+        offenses = Array.isArray(data) ? data : [];
+      } catch {
+        offenses = loadLocalOffenses();
+      }
+
+      const countEl = document.getElementById("countOffenses");
+      if (countEl) {
+        countEl.textContent = String(offenses.length);
+      }
+
+      const topGrid = document.getElementById("topLikedGrid");
+      const recentGrid = document.getElementById("recentOffensesGrid");
+
+      if (!offenses.length) {
+        if (topGrid) topGrid.innerHTML = `<p class="empty-msg">Aucune offense enregistrée pour le moment.</p>`;
+        if (recentGrid) recentGrid.innerHTML = `<p class="empty-msg">Aucune fiche récente à afficher.</p>`;
+        return;
+      }
+
+      const topLiked = [...offenses]
+        .sort((a, b) => getLikesCount(b) - getLikesCount(a))
+        .slice(0, 2);
+
+      if (topGrid) {
+        topGrid.innerHTML = topLiked
+          .map((item) => renderMiniOffenseCard(item, `♥ ${getLikesCount(item)}`))
+          .join("");
+      }
+
+      const recent = [...offenses]
+        .sort((a, b) => getTimestamp(b) - getTimestamp(a))
+        .slice(0, 2);
+
+      if (recentGrid) {
+        recentGrid.innerHTML = recent
+          .map((item) => renderMiniOffenseCard(item, `♥ ${getLikesCount(item)}`))
+          .join("");
+      }
+    }
+
+    async function loadOptionalCounts() {
+      const endpoints = [
+        { url: `${AUTH_API}/api/vitrine`, elId: "countVitrine" },
+        { url: `${AUTH_API}/api/events`, elId: "countEvents" },
+        { url: `${AUTH_API}/api/absences`, elId: "countAbsences" }
+      ];
+
+      await Promise.all(
+        endpoints.map(async ({ url, elId }) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          try {
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              el.textContent = String(data.length);
+            } else if (typeof data?.count === "number") {
+              el.textContent = String(data.count);
+            }
+          } catch {
+            // Garde "—" si la route n'existe pas encore
+          }
+        })
+      );
+    }
+
+    updateSessionBadge();
+    loadOffensesHome();
+    loadOptionalCounts();
   </script>
 </body>
 </html>
