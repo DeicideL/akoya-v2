@@ -506,9 +506,15 @@
       margin-top: auto;
       padding-top: 0.5rem;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 0.75rem;
+    }
+
+    .vote-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
     .vote-group {
@@ -575,6 +581,17 @@
       font-size: 0.92rem;
       font-weight: 700;
       color: #f5f1f2;
+    }
+
+    .voters-line {
+      font-size: 0.78rem;
+      color: #d6bec3;
+      line-height: 1.35;
+    }
+
+    .voters-line strong {
+      color: #ff9aa8;
+      font-weight: 700;
     }
 
     .pink-author {
@@ -954,6 +971,49 @@
       textEl.textContent = `${selected.name} · ${selected.element} (${selected.natural_stars}★)`;
     }
 
+    function extractVoterIds(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .map((entry) => {
+          if (typeof entry === "string" || typeof entry === "number") return String(entry);
+          if (entry && typeof entry === "object") {
+            return String(entry.userId || entry.id || entry.username || entry.name || "");
+          }
+          return "";
+        })
+        .filter(Boolean);
+    }
+
+    function extractVoterNames(item, kind) {
+      const explicitNames = kind === "like" ? item.likedByNames : item.dislikedByNames;
+      const sourceArr = kind === "like" ? item.likedBy : item.dislikedBy;
+      const names = [];
+
+      if (Array.isArray(explicitNames)) {
+        explicitNames.forEach((n) => {
+          if (typeof n === "string" && n.trim()) names.push(n.trim());
+        });
+      }
+
+      if (Array.isArray(sourceArr)) {
+        sourceArr.forEach((entry) => {
+          if (entry && typeof entry === "object") {
+            const label = entry.globalName || entry.username || entry.pseudo || entry.name;
+            if (typeof label === "string" && label.trim()) {
+              names.push(label.trim());
+              return;
+            }
+          }
+          const idStr = typeof entry === "string" || typeof entry === "number" ? String(entry) : "";
+          if (idStr && currentUserId && idStr === currentUserId && currentDiscordUser) {
+            names.push(currentDiscordUser);
+          }
+        });
+      }
+
+      return [...new Set(names)];
+    }
+
     function renderOffenseCards() {
       const q = offenseSearchInput.value.trim().toLowerCase();
       const list = savedOffenses.filter((item) => {
@@ -1014,15 +1074,18 @@
             <p class="pink-section-text"></p>
           </div>
           <div class="pink-footer">
-            <div class="vote-group">
-              <div class="like-box">
-                <button type="button" class="btn-like" aria-label="Liker cette offense">♡</button>
-                <span class="like-count">0</span>
+            <div class="vote-column">
+              <div class="vote-group">
+                <div class="like-box">
+                  <button type="button" class="btn-like" aria-label="Liker cette offense">♡</button>
+                  <span class="like-count">0</span>
+                </div>
+                <div class="like-box">
+                  <button type="button" class="btn-dislike" aria-label="Disliker cette offense">💔</button>
+                  <span class="like-count dislike-count">0</span>
+                </div>
               </div>
-              <div class="like-box">
-                <button type="button" class="btn-dislike" aria-label="Disliker cette offense">💔</button>
-                <span class="like-count dislike-count">0</span>
-              </div>
+              <div class="voters-line"></div>
             </div>
             <div class="pink-author"></div>
           </div>
@@ -1034,13 +1097,13 @@
         sections[2].textContent = item.tips || "";
         card.querySelector(".pink-author").textContent = `Par ${item.author || "Anonyme"}`;
 
-        const likedBy = Array.isArray(item.likedBy) ? item.likedBy.map(String) : [];
-        const isLiked = Boolean(currentUserId && likedBy.includes(currentUserId));
-        const likesCount = typeof item.likes === "number" ? item.likes : likedBy.length;
+        const likedIds = extractVoterIds(item.likedBy);
+        const isLiked = Boolean(currentUserId && likedIds.includes(currentUserId));
+        const likesCount = typeof item.likes === "number" ? item.likes : likedIds.length;
 
-        const dislikedBy = Array.isArray(item.dislikedBy) ? item.dislikedBy.map(String) : [];
-        const isDisliked = Boolean(currentUserId && dislikedBy.includes(currentUserId));
-        const dislikesCount = typeof item.dislikes === "number" ? item.dislikes : dislikedBy.length;
+        const dislikedIds = extractVoterIds(item.dislikedBy);
+        const isDisliked = Boolean(currentUserId && dislikedIds.includes(currentUserId));
+        const dislikesCount = typeof item.dislikes === "number" ? item.dislikes : dislikedIds.length;
 
         const likeBtn = card.querySelector(".btn-like");
         const likeCountEl = card.querySelector(".like-count:not(.dislike-count)");
@@ -1052,6 +1115,26 @@
         const dislikeCountEl = card.querySelector(".dislike-count");
         dislikeBtn.classList.toggle("disliked", isDisliked);
         dislikeCountEl.textContent = String(dislikesCount);
+
+        const votersEl = card.querySelector(".voters-line");
+        const likedNames = extractVoterNames(item, "like");
+        const dislikedNames = extractVoterNames(item, "dislike");
+        const parts = [];
+        if (likesCount > 0) {
+          parts.push(
+            likedNames.length > 0
+              ? `Liké par : <strong>${likedNames.join(", ")}</strong>`
+              : `<strong>${likesCount}</strong> like(s)`
+          );
+        }
+        if (dislikesCount > 0) {
+          parts.push(
+            dislikedNames.length > 0
+              ? `Disliké par : <strong>${dislikedNames.join(", ")}</strong>`
+              : `<strong>${dislikesCount}</strong> dislike(s)`
+          );
+        }
+        votersEl.innerHTML = parts.join(" · ");
 
         likeBtn.addEventListener("click", async () => {
           const token = getAuthToken();
@@ -1074,18 +1157,27 @@
           }
 
           const actorKey = currentUserId || "local_user";
+          const actorName = currentDiscordUser || "Membre Discord";
           const updated = savedOffenses.map((o) => {
             if (o.id !== item.id) return o;
-            const lb = Array.isArray(o.likedBy) ? o.likedBy.map(String) : [];
-            const db = Array.isArray(o.dislikedBy) ? o.dislikedBy.map(String) : [];
+            const lb = extractVoterIds(o.likedBy);
+            const db = extractVoterIds(o.dislikedBy);
+            const lNames = Array.isArray(o.likedByNames) ? [...o.likedByNames] : [];
+            const dNames = Array.isArray(o.dislikedByNames) ? [...o.dislikedByNames] : [];
             const exists = lb.includes(actorKey);
             const nextLb = exists ? lb.filter((id) => id !== actorKey) : [...lb, actorKey];
             const nextDb = !exists ? db.filter((id) => id !== actorKey) : db;
+            const nextLNames = exists
+              ? lNames.filter((n) => n !== actorName)
+              : [...new Set([...lNames, actorName])];
+            const nextDNames = !exists ? dNames.filter((n) => n !== actorName) : dNames;
             return {
               ...o,
               likedBy: nextLb,
+              likedByNames: nextLNames,
               likes: nextLb.length,
               dislikedBy: nextDb,
+              dislikedByNames: nextDNames,
               dislikes: nextDb.length
             };
           });
@@ -1115,18 +1207,27 @@
           }
 
           const actorKey = currentUserId || "local_user";
+          const actorName = currentDiscordUser || "Membre Discord";
           const updated = savedOffenses.map((o) => {
             if (o.id !== item.id) return o;
-            const lb = Array.isArray(o.likedBy) ? o.likedBy.map(String) : [];
-            const db = Array.isArray(o.dislikedBy) ? o.dislikedBy.map(String) : [];
+            const lb = extractVoterIds(o.likedBy);
+            const db = extractVoterIds(o.dislikedBy);
+            const lNames = Array.isArray(o.likedByNames) ? [...o.likedByNames] : [];
+            const dNames = Array.isArray(o.dislikedByNames) ? [...o.dislikedByNames] : [];
             const exists = db.includes(actorKey);
             const nextDb = exists ? db.filter((id) => id !== actorKey) : [...db, actorKey];
             const nextLb = !exists ? lb.filter((id) => id !== actorKey) : lb;
+            const nextDNames = exists
+              ? dNames.filter((n) => n !== actorName)
+              : [...new Set([...dNames, actorName])];
+            const nextLNames = !exists ? lNames.filter((n) => n !== actorName) : lNames;
             return {
               ...o,
               dislikedBy: nextDb,
+              dislikedByNames: nextDNames,
               dislikes: nextDb.length,
               likedBy: nextLb,
+              likedByNames: nextLNames,
               likes: nextLb.length
             };
           });
@@ -1261,8 +1362,10 @@
         authorId: currentUserId,
         likes: 0,
         likedBy: [],
+        likedByNames: [],
         dislikes: 0,
         dislikedBy: [],
+        dislikedByNames: [],
         createdAt: new Date().toISOString()
       };
       savedOffenses = [localItem, ...savedOffenses];
