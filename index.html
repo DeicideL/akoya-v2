@@ -547,25 +547,26 @@
       font-size: 0.9rem;
     }
 
-    .absence-strip {
+    .absence-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
-      padding: 1.15rem 1.4rem;
-      border-radius: 12px;
-      background: linear-gradient(160deg, rgba(35, 13, 17, 0.9), rgba(12, 9, 10, 0.95));
-      border: 1px solid var(--border-metal);
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.9), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.32);
     }
 
-    .absence-strip h2 {
+    .absence-card h3 {
       margin: 0 0 0.25rem;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
     }
 
-    .absence-strip p {
+    .absence-card p {
       margin: 0;
       font-size: 0.88rem;
       color: var(--text-muted);
@@ -664,25 +665,26 @@
       </div>
       <p class="hero-cockroach">Ce site est hébergé par un vieux cafard qui refuse toujours de payer son loyer.</p>
       <p class="hero-hub">
-        Bienvenue sur le hub d'<strong>Akoya</strong> : retrouve ici les compos d'offense siège, les teams PvE, les fiches monstres de la guilde, les événements et le suivi des absences au même endroit.
+        Bienvenue sur le hub d'<strong>Akoya</strong> : retrouve ici les fiches monstres de la guilde, les teams PvE, les compos d'offense siège, les événements et le suivi des absences au même endroit.
       </p>
     </section>
 
+    <!-- Compteurs dans l'ordre du menu -->
     <section class="stats-grid" aria-label="Compteurs rapides">
-      <a class="stat-tile" href="offense.html">
-        <span class="stat-label">Offenses siège</span>
-        <span class="stat-value" id="countOffenses">—</span>
-        <span class="stat-sub">Fiches partagées</span>
+      <a class="stat-tile" href="vitrine.html">
+        <span class="stat-label">Vitrine monstres</span>
+        <span class="stat-value" id="countVitrine">—</span>
+        <span class="stat-sub">Fiches monstres</span>
       </a>
       <a class="stat-tile" href="pve.html">
         <span class="stat-label">Teams PvE</span>
         <span class="stat-value" id="countPve">—</span>
         <span class="stat-sub">Boss &amp; donjons</span>
       </a>
-      <a class="stat-tile" href="vitrine.html">
-        <span class="stat-label">Vitrine monstres</span>
-        <span class="stat-value" id="countVitrine">—</span>
-        <span class="stat-sub">Fiches monstres</span>
+      <a class="stat-tile" href="offense.html">
+        <span class="stat-label">Offenses siège</span>
+        <span class="stat-value" id="countOffenses">—</span>
+        <span class="stat-sub">Fiches partagées</span>
       </a>
       <a class="stat-tile" href="event.html">
         <span class="stat-label">Events guilde</span>
@@ -696,6 +698,29 @@
       </a>
     </section>
 
+    <!-- 1. Vitrine de monstres -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Dernière fiche vitrine ajoutée</h2>
+        <a class="panel-link" href="vitrine.html">Voir la vitrine →</a>
+      </div>
+      <div id="latestVitrineBox">
+        <p class="empty-msg">Chargement de la vitrine...</p>
+      </div>
+    </section>
+
+    <!-- 2. Teams PvE -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Dernière team PvE ajoutée</h2>
+        <a class="panel-link" href="pve.html">Voir les teams PvE →</a>
+      </div>
+      <div id="latestPveBox">
+        <p class="empty-msg">Chargement de la dernière team PvE...</p>
+      </div>
+    </section>
+
+    <!-- 3. Offenses siège -->
     <section class="panel">
       <div class="panel-header">
         <h2 class="panel-title">Les 2 offenses siège les plus likées</h2>
@@ -708,7 +733,7 @@
 
     <section class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">Les 2 dernières fiches ajoutées</h2>
+        <h2 class="panel-title">Les 2 dernières offenses siège ajoutées</h2>
         <a class="panel-link" href="offense.html">Ajouter une fiche →</a>
       </div>
       <div class="two-col-grid" id="recentOffensesGrid">
@@ -716,32 +741,30 @@
       </div>
     </section>
 
+    <!-- 4. Events guilde -->
     <section class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">Dernière team PvE ajoutée</h2>
-        <a class="panel-link" href="pve.html">Voir les teams PvE →</a>
+        <h2 class="panel-title">Events guilde</h2>
+        <a class="panel-link" href="event.html">Voir les événements →</a>
       </div>
-      <div id="latestPveBox">
-        <p class="empty-msg">Chargement de la dernière team PvE...</p>
+      <div id="eventsHomeBox">
+        <p class="empty-msg">Retrouve les prochains événements et rendez-vous de guilde sur la page dédiée.</p>
       </div>
     </section>
 
-    <section class="panel">
+    <!-- 5. Absence -->
+    <section class="panel" aria-label="Absences">
       <div class="panel-header">
-        <h2 class="panel-title">Dernière fiche vitrine ajoutée</h2>
-        <a class="panel-link" href="vitrine.html">Voir la vitrine →</a>
+        <h2 class="panel-title">Absences</h2>
+        <a class="panel-link" href="absence.html">Voir les absences →</a>
       </div>
-      <div id="latestVitrineBox">
-        <p class="empty-msg">Chargement de la vitrine...</p>
+      <div class="absence-card">
+        <div>
+          <h3>Suivi &amp; signalement d'absence</h3>
+          <p id="absenceStripInfo">Indisponible pour un siège ou un événement de guilde ? Préviens l'équipe à l'avance.</p>
+        </div>
+        <a class="btn-action" href="absence.html">Signaler une absence</a>
       </div>
-    </section>
-
-    <section class="absence-strip" aria-label="Signaler une absence">
-      <div>
-        <h2>Signaler une absence</h2>
-        <p id="absenceStripInfo">Indisponible pour un siège ou un événement de guilde ? Préviens l'équipe à l'avance.</p>
-      </div>
-      <a class="btn-action" href="absence.html">Signaler une absence</a>
     </section>
   </main>
 
@@ -807,6 +830,149 @@
       }
       const numId = Number(item && item.id);
       return Number.isFinite(numId) ? numId : 0;
+    }
+
+    function getVitrineRunageText(card) {
+      const candidates = [
+        card.runage,
+        card.runes,
+        card.rune,
+        card.build,
+        card.runageText
+      ];
+      for (const val of candidates) {
+        if (typeof val === "string" && val.trim()) {
+          return val.trim();
+        }
+      }
+      return "Non renseigné";
+    }
+
+    async function loadVitrineHome() {
+      const countEl = document.getElementById("countVitrine");
+      const boxEl = document.getElementById("latestVitrineBox");
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/monster-cards`);
+        if (!res.ok) throw new Error("API monster-cards indisponible");
+        const cards = await res.json();
+        const list = Array.isArray(cards) ? cards.filter((c) => !c.deleted) : [];
+
+        if (countEl) {
+          countEl.textContent = String(list.length);
+        }
+
+        if (!boxEl) return;
+        if (!list.length) {
+          boxEl.innerHTML = `<p class="empty-msg">Aucune fiche dans la vitrine pour le moment.</p>`;
+          return;
+        }
+
+        const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+        const infoLine = [
+          latest.element || "",
+          latest.stars ? `${latest.stars}★ natif` : ""
+        ].filter(Boolean).join(" · ");
+
+        boxEl.innerHTML = `
+          <article class="latest-vitrine-card">
+            <div class="latest-vitrine-main">
+              ${latest.imageUrl ? `<img src="${latest.imageUrl}" alt="${latest.monsterName || ""}" />` : ""}
+              <div>
+                <h3 class="latest-vitrine-name">${latest.monsterName || "Monstre"}</h3>
+                <p class="latest-vitrine-meta">${infoLine || "Fiche monstre"}</p>
+                <span class="latest-vitrine-author">Par ${latest.author || "Anonyme"}</span>
+              </div>
+            </div>
+            <div class="latest-vitrine-runage">
+              <div class="latest-vitrine-runage-top">
+                <span class="runage-label">Runage</span>
+                <a href="vitrine.html">Ouvrir la fiche →</a>
+              </div>
+              <p class="runage-text" id="latestVitrineRunageText"></p>
+            </div>
+          </article>
+        `;
+
+        const runageEl = document.getElementById("latestVitrineRunageText");
+        if (runageEl) {
+          runageEl.textContent = getVitrineRunageText(latest);
+        }
+      } catch {
+        if (boxEl) {
+          boxEl.innerHTML = `<p class="empty-msg">Impossible de charger la dernière fiche vitrine.</p>`;
+        }
+      }
+    }
+
+    function loadLocalPve() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((t) => !t.deleted) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadPveHome() {
+      const countEl = document.getElementById("countPve");
+      const boxEl = document.getElementById("latestPveBox");
+
+      let teams = [];
+      try {
+        const res = await fetch(`${AUTH_API}/api/pve-teams`);
+        if (!res.ok) throw new Error("API PvE indisponible");
+        const data = await res.json();
+        teams = Array.isArray(data) ? data.filter((t) => !t.deleted) : [];
+      } catch {
+        teams = loadLocalPve();
+      }
+
+      if (countEl) {
+        countEl.textContent = String(teams.length);
+      }
+
+      if (!boxEl) return;
+      if (!teams.length) {
+        boxEl.innerHTML = `<p class="empty-msg">Aucune team PvE enregistrée pour le moment.</p>`;
+        return;
+      }
+
+      const latest = [...teams].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+      const monsters = Array.isArray(latest.monsters) ? latest.monsters.slice(0, 5) : [];
+
+      const fiveHtml = monsters
+        .map((m, idx) => `
+          <div class="latest-pve-unit">
+            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name || ""}" />` : ""}
+            <span style="font-size:0.76rem;font-weight:800;color:#fff;line-height:1.15;">${m.name || "Monstre"}</span>
+            <span style="font-size:0.68rem;color:#ff9aa8;font-weight:700;min-height:0.85rem;">${idx === 0 ? "Leader" : ""}</span>
+          </div>
+        `)
+        .join("");
+
+      boxEl.innerHTML = `
+        <article class="latest-pve-card">
+          <div class="latest-pve-top">
+            <div class="latest-pve-boss">
+              ${latest.boss?.imageUrl ? `<img src="${latest.boss.imageUrl}" alt="${latest.boss.name || "Boss"}" />` : ""}
+              <div>
+                <h3 style="margin:0 0 0.2rem;font-size:1rem;font-weight:800;color:#fff;">Boss : ${latest.boss?.name || "-"}</h3>
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  ${latest.tag ? `<span class="tag-badge">${latest.tag}</span>` : ""}
+                  ${latest.turnOrder ? `<span style="font-size:0.78rem;color:#b8a9ac;">Turn order : ${latest.turnOrder}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.85rem;font-size:0.8rem;color:#d6bec3;font-weight:700;">
+              <span>Par ${latest.author || "Anonyme"}</span>
+              <a class="panel-link" href="pve.html">Ouvrir →</a>
+            </div>
+          </div>
+          <div class="latest-pve-five">${fiveHtml}</div>
+        </article>
+      `;
     }
 
     function renderMiniOffenseCard(item, badgeRightText) {
@@ -896,160 +1062,30 @@
       }
     }
 
-    function loadLocalPve() {
-      try {
-        const raw = localStorage.getItem(LOCAL_PVE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.filter((t) => !t.deleted) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    async function loadPveHome() {
-      const countEl = document.getElementById("countPve");
-      const boxEl = document.getElementById("latestPveBox");
-
-      let teams = [];
-      try {
-        const res = await fetch(`${AUTH_API}/api/pve-teams`);
-        if (!res.ok) throw new Error("API PvE indisponible");
-        const data = await res.json();
-        teams = Array.isArray(data) ? data.filter((t) => !t.deleted) : [];
-      } catch {
-        teams = loadLocalPve();
-      }
-
-      if (countEl) {
-        countEl.textContent = String(teams.length);
-      }
-
-      if (!boxEl) return;
-      if (!teams.length) {
-        boxEl.innerHTML = `<p class="empty-msg">Aucune team PvE enregistrée pour le moment.</p>`;
-        return;
-      }
-
-      const latest = [...teams].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
-      const monsters = Array.isArray(latest.monsters) ? latest.monsters.slice(0, 5) : [];
-
-      const fiveHtml = monsters
-        .map((m, idx) => `
-          <div class="latest-pve-unit">
-            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name || ""}" />` : ""}
-            <span style="font-size:0.76rem;font-weight:800;color:#fff;line-height:1.15;">${m.name || "Monstre"}</span>
-            <span style="font-size:0.68rem;color:#ff9aa8;font-weight:700;min-height:0.85rem;">${idx === 0 ? "Leader" : ""}</span>
-          </div>
-        `)
-        .join("");
-
-      boxEl.innerHTML = `
-        <article class="latest-pve-card">
-          <div class="latest-pve-top">
-            <div class="latest-pve-boss">
-              ${latest.boss?.imageUrl ? `<img src="${latest.boss.imageUrl}" alt="${latest.boss.name || "Boss"}" />` : ""}
-              <div>
-                <h3 style="margin:0 0 0.2rem;font-size:1rem;font-weight:800;color:#fff;">Boss : ${latest.boss?.name || "-"}</h3>
-                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                  ${latest.tag ? `<span class="tag-badge">${latest.tag}</span>` : ""}
-                  ${latest.turnOrder ? `<span style="font-size:0.78rem;color:#b8a9ac;">Turn order : ${latest.turnOrder}</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.85rem;font-size:0.8rem;color:#d6bec3;font-weight:700;">
-              <span>Par ${latest.author || "Anonyme"}</span>
-              <a class="panel-link" href="pve.html">Ouvrir →</a>
-            </div>
-          </div>
-          <div class="latest-pve-five">${fiveHtml}</div>
-        </article>
-      `;
-    }
-
-    function getVitrineRunageText(card) {
-      const candidates = [
-        card.runage,
-        card.runes,
-        card.rune,
-        card.build,
-        card.runageText
-      ];
-      for (const val of candidates) {
-        if (typeof val === "string" && val.trim()) {
-          return val.trim();
-        }
-      }
-      return "Non renseigné";
-    }
-
-    async function loadVitrineHome() {
-      const countEl = document.getElementById("countVitrine");
-      const boxEl = document.getElementById("latestVitrineBox");
-
-      try {
-        const res = await fetch(`${AUTH_API}/api/monster-cards`);
-        if (!res.ok) throw new Error("API monster-cards indisponible");
-        const cards = await res.json();
-        const list = Array.isArray(cards) ? cards.filter((c) => !c.deleted) : [];
-
-        if (countEl) {
-          countEl.textContent = String(list.length);
-        }
-
-        if (!boxEl) return;
-        if (!list.length) {
-          boxEl.innerHTML = `<p class="empty-msg">Aucune fiche dans la vitrine pour le moment.</p>`;
-          return;
-        }
-
-        const latest = [...list].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
-        const infoLine = [
-          latest.element || "",
-          latest.stars ? `${latest.stars}★ natif` : ""
-        ].filter(Boolean).join(" · ");
-
-        boxEl.innerHTML = `
-          <article class="latest-vitrine-card">
-            <div class="latest-vitrine-main">
-              ${latest.imageUrl ? `<img src="${latest.imageUrl}" alt="${latest.monsterName || ""}" />` : ""}
-              <div>
-                <h3 class="latest-vitrine-name">${latest.monsterName || "Monstre"}</h3>
-                <p class="latest-vitrine-meta">${infoLine || "Fiche monstre"}</p>
-                <span class="latest-vitrine-author">Par ${latest.author || "Anonyme"}</span>
-              </div>
-            </div>
-            <div class="latest-vitrine-runage">
-              <div class="latest-vitrine-runage-top">
-                <span class="runage-label">Runage</span>
-                <a href="vitrine.html">Ouvrir la fiche →</a>
-              </div>
-              <p class="runage-text" id="latestVitrineRunageText"></p>
-            </div>
-          </article>
-        `;
-
-        const runageEl = document.getElementById("latestVitrineRunageText");
-        if (runageEl) {
-          runageEl.textContent = getVitrineRunageText(latest);
-        }
-      } catch {
-        if (boxEl) {
-          boxEl.innerHTML = `<p class="empty-msg">Impossible de charger la dernière fiche vitrine.</p>`;
-        }
-      }
-    }
-
     async function loadEventsCount() {
       const el = document.getElementById("countEvents");
-      if (!el) return;
+      const boxEl = document.getElementById("eventsHomeBox");
       try {
         const res = await fetch(`${AUTH_API}/api/events`);
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data)) {
-          el.textContent = String(data.length);
-        } else if (typeof data?.count === "number") {
-          el.textContent = String(data.count);
+        const events = Array.isArray(data) ? data : [];
+        if (el) {
+          el.textContent = String(events.length);
+        }
+        if (boxEl && events.length > 0) {
+          const latest = [...events].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+          const title = latest.title || latest.name || "Événement de guilde";
+          const dateLabel = latest.date || latest.startDate || "";
+          boxEl.innerHTML = `
+            <div class="absence-card">
+              <div>
+                <h3>${title}</h3>
+                <p>${dateLabel ? `Date : ${dateLabel}` : "Consulte la page des événements pour tous les détails."}</p>
+              </div>
+              <a class="btn-action" href="event.html">Voir les events</a>
+            </div>
+          `;
         }
       } catch {
         // Garde "—" si indisponible
@@ -1084,9 +1120,9 @@
     }
 
     updateSessionBadge();
-    loadOffensesHome();
-    loadPveHome();
     loadVitrineHome();
+    loadPveHome();
+    loadOffensesHome();
     loadEventsCount();
     loadAbsencesInfo();
   </script>
