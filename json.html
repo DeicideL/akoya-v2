@@ -425,7 +425,7 @@
         <div>
           <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Doublons montés (6★40) par rareté/élément et monstres non montés (1★ à 5★ nat).
+            Doublons montés (6★40, total incluant le monstre de base) et monstres non montés (1★ à 5★ nat, autel de scellement &amp; stockage inclus).
           </p>
         </div>
         <div class="upload-bar">
@@ -505,7 +505,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v2";
+    const LOCAL_PROFILE_KEY = "akoya_my_box_profile_v3";
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -666,14 +666,57 @@
       return null;
     }
 
+    function collectMonsterArrays(rawJson) {
+      const detailedArrays = [];
+      const sealedArrays = [];
+      const seenRefs = new Set();
+
+      const addArray = (arr, forceSealed = false) => {
+        if (!Array.isArray(arr) || seenRefs.has(arr)) return;
+        seenRefs.add(arr);
+        if (forceSealed) {
+          sealedArrays.push(arr);
+        } else {
+          detailedArrays.push(arr);
+        }
+      };
+
+      // Listes classiques d'unités sorties et de stockage
+      addArray(rawJson.unit_list, false);
+      addArray(rawJson.unit_storage_list, false);
+
+      // Clés connues de l'autel de scellement (invoqué / normal / scellé)
+      const knownSealedKeys = [
+        "unit_storage_normal_list",
+        "sealed_unit_list",
+        "unit_storage_sealed_list",
+        "summoned_storage_list",
+        "unit_sealed_list",
+        "seal_unit_list"
+      ];
+      knownSealedKeys.forEach((key) => {
+        if (Array.isArray(rawJson[key])) addArray(rawJson[key], true);
+      });
+
+      // Détection automatique de tout autre tableau de niveau racine contenant des unités avec unit_master_id
+      Object.entries(rawJson || {}).forEach(([key, val]) => {
+        if (!Array.isArray(val) || seenRefs.has(val) || !val.length) return;
+        const sample = val.find((item) => item && typeof item === "object" && (item.unit_master_id || item.master_id));
+        if (!sample) return;
+
+        const hasQuantity = typeof sample.quantity === "number" && !sample.unit_level;
+        const isSealedByName = /seal|scell|storage|summon/i.test(key) && hasQuantity;
+        addArray(val, Boolean(hasQuantity || isSealedByName));
+      });
+
+      return { detailedArrays, sealedArrays };
+    }
+
     function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
-      const activeUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
-      const storageUnits = Array.isArray(rawJson.unit_storage_list) ? rawJson.unit_storage_list : [];
-      const sealedStorage = Array.isArray(rawJson.unit_storage_normal_list) ? rawJson.unit_storage_normal_list : [];
-
+      const { detailedArrays, sealedArrays } = collectMonsterArrays(rawJson);
       const boxByFamily = new Map();
 
       const registerUnitFromObject = (u, overrideQty = null, forceSixStar = null) => {
@@ -681,7 +724,7 @@
         if (!masterId) return;
 
         const qty = overrideQty !== null ? Number(overrideQty) : Number(u?.quantity || 1);
-        if (qty <= 0) return;
+        if (!Number.isFinite(qty) || qty <= 0) return;
 
         const meta = resolveMonsterMeta(u);
         if (!meta || isNonPlayableName(meta.name)) return;
@@ -728,41 +771,47 @@
         }
       };
 
-      [...activeUnits, ...storageUnits].forEach((u) => {
-        if (u && typeof u.quantity === "number" && !u.unit_level) {
-          registerUnitFromObject(u, u.quantity, false);
-        } else {
-          registerUnitFromObject(u, 1, null);
-        }
+      // Unités sorties & stockage détaillé
+      detailedArrays.forEach((arr) => {
+        arr.forEach((u) => {
+          if (u && typeof u.quantity === "number" && !u.unit_level) {
+            registerUnitFromObject(u, u.quantity, false);
+          } else {
+            registerUnitFromObject(u, 1, null);
+          }
+        });
       });
 
-      sealedStorage.forEach((s) => registerUnitFromObject(s, s?.quantity, false));
+      // Autel de scellement (invoqué & normal)
+      sealedArrays.forEach((arr) => {
+        arr.forEach((s) => {
+          const qty = typeof s?.quantity === "number" ? s.quantity : 1;
+          registerUnitFromObject(s, qty, false);
+        });
+      });
 
       const allEntries = Array.from(boxByFamily.values());
       const isElem = (el) => ["fire", "water", "wind"].includes(el);
       const isLD = (el) => ["light", "dark"].includes(el);
 
-      const sortByDoublesDesc = (a, b) => (b.readyCount - 1) - (a.readyCount - 1) || a.name.localeCompare(b.name);
+      const sortByReadyDesc = (a, b) => b.readyCount - a.readyCount || a.name.localeCompare(b.name);
 
+      // Compte total des exemplaires montés (6★40), incluant le monstre de base
       const builtNat4ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
-        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
-        .sort(sortByDoublesDesc);
+        .sort(sortByReadyDesc);
 
       const builtNat4LDDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isLD(m.element))
-        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
-        .sort(sortByDoublesDesc);
+        .sort(sortByReadyDesc);
 
       const builtNat5ElemDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isElem(m.element))
-        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
-        .sort(sortByDoublesDesc);
+        .sort(sortByReadyDesc);
 
       const builtNat5LDDoubles = allEntries
         .filter((m) => m.readyCount >= 2 && m.naturalStars === 5 && isLD(m.element))
-        .map((m) => ({ ...m, doubleCount: m.readyCount - 1 }))
-        .sort(sortByDoublesDesc);
+        .sort(sortByReadyDesc);
 
       const unbuiltAllMonsters = allEntries
         .filter((m) => m.unbuiltCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
@@ -787,7 +836,7 @@
     }
 
     function renderMonsterGrid(containerId, titleId, baseTitle, list, options = {}) {
-      const { showNumber = true, countField = "doubleCount", prefix = "+" } = options;
+      const { showNumber = true, countField = "readyCount", prefix = "x" } = options;
       const grid = document.getElementById(containerId);
       const title = document.getElementById(titleId);
       const safeList = Array.isArray(list) ? list : [];
@@ -807,7 +856,7 @@
           const val = Number(m[countField] ?? 0);
           const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
           const label = showNumber
-            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés: ${m.readyCount || 0} (Doubles: ${val})`
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés total: ${val}`
             : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
 
           return `
@@ -842,23 +891,23 @@
 
       renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
         showNumber: true,
-        countField: "doubleCount",
-        prefix: "+"
+        countField: "readyCount",
+        prefix: "x"
       });
       renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés — Doubles", n4LD, {
         showNumber: true,
-        countField: "doubleCount",
-        prefix: "+"
+        countField: "readyCount",
+        prefix: "x"
       });
       renderMonsterGrid("builtNat5ElemGrid", "builtNat5ElemTitle", "5★ Nat Élémentaires montés — Doubles", n5Elem, {
         showNumber: true,
-        countField: "doubleCount",
-        prefix: "+"
+        countField: "readyCount",
+        prefix: "x"
       });
       renderMonsterGrid("builtNat5LDGrid", "builtNat5LDTitle", "5★ Nat L&D montés — Doubles", n5LD, {
         showNumber: true,
-        countField: "doubleCount",
-        prefix: "+"
+        countField: "readyCount",
+        prefix: "x"
       });
       renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Autres monstres non montés (5★ à 1★ nat)", unbuiltAll, {
         showNumber: false
