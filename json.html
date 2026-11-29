@@ -904,62 +904,28 @@
       return null;
     }
 
-    // Efficacité d'une rune (% basé sur les valeurs max de stats 6★ légendaire)
-    function computeRuneEfficiencyPercent(rune) {
-      if (!rune) return 0;
-      const starClass = Number(rune.class || 6);
-      const classMult = starClass === 6 ? 1 : starClass === 5 ? 0.85 : 0.72;
+function computeRuneEfficiencyPercent(rune) {
+  if (!rune || !Array.isArray(rune.sec_eff)) return 0;
 
-      let pctSum = 0;
+  let total = 0;
+  for (const sec of rune.sec_eff) {
+    if (!Array.isArray(sec)) continue;
+    const statId = Number(sec[0]);
+    const base = Number(sec[1] || 0);
+    const grind = Number(sec[3] || 0);
+    const val = base + grind;
 
-      if (Array.isArray(rune.pri_eff) && rune.pri_eff.length >= 2) {
-        const statId = Number(rune.pri_eff[0]);
-        const val = Number(rune.pri_eff[1] || 0);
-        const maxPri = {
-          8: 42,
-          2: 63, 4: 63, 6: 63,
-          11: 67, 12: 67,
-          1: 2448, 3: 160, 5: 160
-        };
-        const denom = maxPri[statId] || 63;
-        pctSum += (val / denom) * 20;
-      }
+    if (statId === 2) total += (val / 30) * 20;
+    else if (statId === 4 || statId === 6) total += (val / 40) * 20;
+    else if (statId === 8) total += (val / 40) * 20;
+    else if (statId === 11 || statId === 12) total += (val / 35) * 20;
+    else if (statId === 9 || statId === 10) total += (val / 40) * 20;
+    else if (statId === 1) total += (val / 2448) * 15;
+    else if (statId === 3 || statId === 5) total += (val / 160) * 15;
+  }
 
-      if (Array.isArray(rune.prefix_eff) && rune.prefix_eff.length >= 2) {
-        const pId = Number(rune.prefix_eff[0]);
-        const pVal = Number(rune.prefix_eff[1] || 0);
-        if (pId > 0 && pVal > 0) {
-          pctSum += Math.min(8, (pVal / 12) * 8);
-        }
-      }
-
-      if (Array.isArray(rune.sec_eff)) {
-        rune.sec_eff.forEach((sec) => {
-          if (!Array.isArray(sec)) return;
-          const statId = Number(sec[0]);
-          const baseVal = Number(sec[1] || 0);
-          const grindVal = Number(sec[3] || 0);
-          const total = baseVal + grindVal;
-          if (!statId || total <= 0) return;
-
-          if (statId === 8) {
-            pctSum += (total / 11) * 14.5;
-          } else if ([2, 4, 6].includes(statId)) {
-            pctSum += (total / 18) * 13.5;
-          } else if ([11, 12].includes(statId)) {
-            pctSum += (total / 15) * 13;
-          } else if ([1, 3, 5].includes(statId)) {
-            const flatDenom = statId === 1 ? 550 : 40;
-            pctSum += Math.min(11, (total / flatDenom) * 11);
-          } else {
-            pctSum += (total / 16) * 12;
-          }
-        });
-      }
-
-      const eff = (42 + pctSum) * classMult;
-      return Math.round(Math.min(138, Math.max(35, eff)) * 100) / 100;
-    }
+  return Math.round(total * 100) / 100;
+}
 
     function getRuneSpdSubAndGrind(rune) {
       let spd = 0;
