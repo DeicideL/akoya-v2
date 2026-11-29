@@ -217,7 +217,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0.9rem;
     }
 
@@ -481,6 +481,66 @@
       text-decoration: underline;
     }
 
+    .latest-pve-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(42, 13, 18, 0.9), rgba(14, 10, 12, 0.96));
+      border: 1px solid rgba(255, 130, 146, 0.32);
+    }
+
+    .latest-pve-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .latest-pve-boss {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .latest-pve-boss img {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: radial-gradient(circle at 50% 45%, rgba(107, 15, 26, 0.35), rgba(14, 10, 12, 0.96) 72%);
+      border: 1px solid rgba(255, 190, 198, 0.22);
+      flex-shrink: 0;
+    }
+
+    .latest-pve-five {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .latest-pve-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.2rem;
+      padding: 0.45rem 0.3rem;
+      border-radius: 8px;
+      background: rgba(10, 7, 8, 0.65);
+      border: 1px solid rgba(255, 190, 198, 0.14);
+    }
+
+    .latest-pve-unit img {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #181214;
+    }
+
     .empty-msg {
       margin: 0;
       color: var(--text-muted);
@@ -528,6 +588,12 @@
 
     .btn-action:hover {
       filter: brightness(1.12);
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 900px) {
@@ -598,7 +664,7 @@
       </div>
       <p class="hero-cockroach">Ce site est hébergé par un vieux cafard qui refuse toujours de payer son loyer.</p>
       <p class="hero-hub">
-        Bienvenue sur le hub d'<strong>Akoya</strong> : retrouve ici les compos d'offense siège, les fiches monstres de la guilde, les événements et le suivi des absences au même endroit.
+        Bienvenue sur le hub d'<strong>Akoya</strong> : retrouve ici les compos d'offense siège, les teams PvE, les fiches monstres de la guilde, les événements et le suivi des absences au même endroit.
       </p>
     </section>
 
@@ -608,7 +674,12 @@
         <span class="stat-value" id="countOffenses">—</span>
         <span class="stat-sub">Fiches partagées</span>
       </a>
-      <a class="stat-tile" href="projets.html">
+      <a class="stat-tile" href="pve.html">
+        <span class="stat-label">Teams PvE</span>
+        <span class="stat-value" id="countPve">—</span>
+        <span class="stat-sub">Boss &amp; donjons</span>
+      </a>
+      <a class="stat-tile" href="vitrine.html">
         <span class="stat-label">Vitrine monstres</span>
         <span class="stat-value" id="countVitrine">—</span>
         <span class="stat-sub">Fiches monstres</span>
@@ -647,8 +718,18 @@
 
     <section class="panel">
       <div class="panel-header">
+        <h2 class="panel-title">Dernière team PvE ajoutée</h2>
+        <a class="panel-link" href="pve.html">Voir les teams PvE →</a>
+      </div>
+      <div id="latestPveBox">
+        <p class="empty-msg">Chargement de la dernière team PvE...</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
         <h2 class="panel-title">Dernière fiche vitrine ajoutée</h2>
-        <a class="panel-link" href="projets.html">Voir la vitrine →</a>
+        <a class="panel-link" href="vitrine.html">Voir la vitrine →</a>
       </div>
       <div id="latestVitrineBox">
         <p class="empty-msg">Chargement de la vitrine...</p>
@@ -668,6 +749,7 @@
     const AUTH_API = "https://akoya-auth.onrender.com";
     const FIREBASE_DB_URL = "https://akoya-guilde-default-rtdb.europe-west1.firebasedatabase.app";
     const LOCAL_OFFENSES_KEY = "akoya_siege_offenses_fallback_v1";
+    const LOCAL_PVE_KEY = "akoya_pve_teams_fallback_v1";
 
     if (window.location.hash && window.location.hash.includes("token=")) {
       const params = new URLSearchParams(window.location.hash.slice(1));
@@ -814,6 +896,76 @@
       }
     }
 
+    function loadLocalPve() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((t) => !t.deleted) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadPveHome() {
+      const countEl = document.getElementById("countPve");
+      const boxEl = document.getElementById("latestPveBox");
+
+      let teams = [];
+      try {
+        const res = await fetch(`${AUTH_API}/api/pve-teams`);
+        if (!res.ok) throw new Error("API PvE indisponible");
+        const data = await res.json();
+        teams = Array.isArray(data) ? data.filter((t) => !t.deleted) : [];
+      } catch {
+        teams = loadLocalPve();
+      }
+
+      if (countEl) {
+        countEl.textContent = String(teams.length);
+      }
+
+      if (!boxEl) return;
+      if (!teams.length) {
+        boxEl.innerHTML = `<p class="empty-msg">Aucune team PvE enregistrée pour le moment.</p>`;
+        return;
+      }
+
+      const latest = [...teams].sort((a, b) => getTimestamp(b) - getTimestamp(a))[0];
+      const monsters = Array.isArray(latest.monsters) ? latest.monsters.slice(0, 5) : [];
+
+      const fiveHtml = monsters
+        .map((m, idx) => `
+          <div class="latest-pve-unit">
+            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.name || ""}" />` : ""}
+            <span style="font-size:0.76rem;font-weight:800;color:#fff;line-height:1.15;">${m.name || "Monstre"}</span>
+            <span style="font-size:0.68rem;color:#ff9aa8;font-weight:700;min-height:0.85rem;">${idx === 0 ? "Leader" : ""}</span>
+          </div>
+        `)
+        .join("");
+
+      boxEl.innerHTML = `
+        <article class="latest-pve-card">
+          <div class="latest-pve-top">
+            <div class="latest-pve-boss">
+              ${latest.boss?.imageUrl ? `<img src="${latest.boss.imageUrl}" alt="${latest.boss.name || "Boss"}" />` : ""}
+              <div>
+                <h3 style="margin:0 0 0.2rem;font-size:1rem;font-weight:800;color:#fff;">Boss : ${latest.boss?.name || "-"}</h3>
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  ${latest.tag ? `<span class="tag-badge">${latest.tag}</span>` : ""}
+                  ${latest.turnOrder ? `<span style="font-size:0.78rem;color:#b8a9ac;">Turn order : ${latest.turnOrder}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.85rem;font-size:0.8rem;color:#d6bec3;font-weight:700;">
+              <span>Par ${latest.author || "Anonyme"}</span>
+              <a class="panel-link" href="pve.html">Ouvrir →</a>
+            </div>
+          </div>
+          <div class="latest-pve-five">${fiveHtml}</div>
+        </article>
+      `;
+    }
+
     function getVitrineRunageText(card) {
       const candidates = [
         card.runage,
@@ -869,7 +1021,7 @@
             <div class="latest-vitrine-runage">
               <div class="latest-vitrine-runage-top">
                 <span class="runage-label">Runage</span>
-                <a href="projets.html">Ouvrir la fiche →</a>
+                <a href="vitrine.html">Ouvrir la fiche →</a>
               </div>
               <p class="runage-text" id="latestVitrineRunageText"></p>
             </div>
@@ -933,6 +1085,7 @@
 
     updateSessionBadge();
     loadOffensesHome();
+    loadPveHome();
     loadVitrineHome();
     loadEventsCount();
     loadAbsencesInfo();
