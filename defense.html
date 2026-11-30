@@ -321,11 +321,16 @@
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(255, 190, 198, 0.22);
-      background: #1b0b0e;
+      background-color: #1b0b0e;
+      background-image: url("siege-map-empty.jpg");
+      background-size: cover;
+      background-position: center;
       user-select: none;
     }
 
     .siege-map-img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -653,7 +658,7 @@
           </div>
 
           <div class="siege-map-stage" id="siegeMapStage" title="Map de siège">
-            <img class="siege-map-img" src="image_7f81aa.jpg" alt="Carte de siège vide" />
+            <img class="siege-map-img" id="siegeMapImg" src="siege-map-empty.jpg" alt="" />
           </div>
           <p class="muted" id="coordHelpText" style="margin-top:0.5rem;">
             Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.
@@ -776,6 +781,23 @@
         menu.open = false;
       }
     });
+
+    (function setupMapImageFallback() {
+      const mapImg = document.getElementById("siegeMapImg");
+      const stage = document.getElementById("siegeMapStage");
+      if (!mapImg || !stage) return;
+      const candidates = ["siege-map-empty.jpg", "image_7f81aa.jpg", "siege-map.jpg"];
+      let idx = 0;
+      mapImg.addEventListener("error", () => {
+        idx += 1;
+        if (idx < candidates.length) {
+          mapImg.src = candidates[idx];
+          stage.style.backgroundImage = `url("${candidates[idx]}")`;
+        } else {
+          mapImg.style.display = "none";
+        }
+      });
+    })();
 
     let sessionState = {
       authenticated: false,
