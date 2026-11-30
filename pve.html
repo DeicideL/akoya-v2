@@ -541,6 +541,13 @@
       flex-wrap: wrap;
     }
 
+    .pve-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
     .pve-tag-badge {
       display: inline-block;
       padding: 0.25rem 0.65rem;
@@ -554,19 +561,95 @@
       border: 1px solid rgba(255, 130, 146, 0.5);
     }
 
-    .btn-delete {
+    .btn-edit,
+    .btn-delete,
+    .btn-edit-save,
+    .btn-edit-cancel {
       padding: 0.35rem 0.65rem;
       border-radius: 6px;
-      border: 1px solid rgba(255, 120, 136, 0.4);
-      background: rgba(107, 15, 26, 0.45);
-      color: #f5f1f2;
       font-weight: 700;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
+    .btn-edit {
+      border: 1px solid rgba(255, 190, 198, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f5f1f2;
+    }
+
+    .btn-edit:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 190, 198, 0.6);
+    }
+
+    .btn-delete {
+      border: 1px solid rgba(255, 120, 136, 0.4);
+      background: rgba(107, 15, 26, 0.45);
+      color: #f5f1f2;
+    }
+
     .btn-delete:hover {
       background: rgba(130, 20, 34, 0.75);
+    }
+
+    .edit-form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: rgba(8, 6, 7, 0.78);
+      border: 1px solid rgba(255, 130, 146, 0.32);
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
+
+    .edit-form-box label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ff9aa8;
+      margin-bottom: 0.25rem;
+    }
+
+    .edit-form-box input,
+    .edit-form-box select,
+    .edit-form-box textarea {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.86rem;
+    }
+
+    .edit-form-box textarea {
+      min-height: 135px;
+    }
+
+    .edit-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-edit-save {
+      border: 1px solid rgba(255, 130, 150, 0.65);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+    }
+
+    .btn-edit-save:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-edit-cancel {
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .btn-edit-cancel:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .team-board {
@@ -991,6 +1074,7 @@
     let currentDiscordUser = null;
     let currentUserId = null;
     let canDeletePve = false;
+    let editingPveId = null;
     const expandedCardIds = new Set();
 
     let availableBoxes = [];
@@ -1221,6 +1305,34 @@
 
     function normalizeStr(v) {
       return String(v || "").trim().toLowerCase();
+    }
+
+    function canEditPve(item) {
+      if (!item) return false;
+      if (canDeletePve) return true;
+
+      const ownerIds = [
+        item.authorId,
+        item.userId,
+        item.createdById,
+        item.createdBy
+      ]
+        .map((v) => (v == null ? "" : String(v).trim()))
+        .filter(Boolean);
+
+      if (currentUserId && ownerIds.includes(String(currentUserId))) {
+        return true;
+      }
+
+      const ownerNames = [item.author, item.username]
+        .map((v) => normalizeStr(v))
+        .filter(Boolean);
+
+      if (currentDiscordUser && ownerNames.includes(normalizeStr(currentDiscordUser))) {
+        return true;
+      }
+
+      return false;
     }
 
     function buildOwnedCountsFromProfile(rawProfile) {
@@ -1473,6 +1585,60 @@
       renderPveCards();
     }
 
+    async function savePveEdits(teamId, patchData) {
+      const token = getAuthToken();
+      if (!token) {
+        alert("Connexion Discord requise pour modifier une fiche.");
+        return false;
+      }
+
+      const encodedId = encodeURIComponent(teamId);
+      const requestInit = {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(patchData)
+      };
+
+      try {
+        let res = await fetch(`${AUTH_API}/api/pve-teams/${encodedId}`, {
+          method: "PATCH",
+          ...requestInit
+        });
+        if (res.status === 404 || res.status === 405) {
+          res = await fetch(`${AUTH_API}/api/pve-teams/${encodedId}`, {
+            method: "PUT",
+            ...requestInit
+          });
+        }
+        if (res.ok) {
+          editingPveId = null;
+          await fetchPveTeams();
+          return true;
+        }
+        if (res.status === 401 || res.status === 403) {
+          alert("Tu n'as pas l'autorisation de modifier cette fiche.");
+          return false;
+        }
+      } catch {
+        // Repli local si route pas encore déployée
+      }
+
+      savedPveTeams = savedPveTeams.map((t) => {
+        if (String(t.id) !== String(teamId)) return t;
+        return {
+          ...t,
+          ...patchData,
+          updatedAt: new Date().toISOString()
+        };
+      });
+      saveLocalPve(savedPveTeams);
+      editingPveId = null;
+      renderPveCards();
+      return true;
+    }
+
     function parseRunesByMonster(runesText, monsters) {
       const blocks = String(runesText || "")
         .split(/\n\s*\n/)
@@ -1566,6 +1732,8 @@
 
       visibleList.forEach(({ item, match }) => {
         const cardId = String(item.id);
+        const isEditing = editingPveId !== null && String(editingPveId) === cardId;
+        const allowEdit = canEditPve(item);
         const isExpanded = expandedCardIds.has(cardId);
         const monsters = Array.isArray(item.monsters) ? item.monsters.slice(0, 5) : [];
         const runesPerUnit = parseRunesByMonster(item.runes, monsters);
@@ -1628,7 +1796,10 @@
               ${tagBadgeHtml}
               ${matchBadgeHtml}
             </div>
-            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            <div class="pve-card-actions">
+              <button type="button" class="btn-edit" data-id="${item.id}">${isEditing ? "Fermer" : "Modifier"}</button>
+              <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            </div>
           </div>
 
           <div class="team-board">
@@ -1639,7 +1810,7 @@
             <div class="five-row">${fiveRowHtml}</div>
           </div>
 
-          <div class="runes-drawer ${isExpanded ? "open" : ""}">
+          <div class="runes-drawer ${isExpanded && !isEditing ? "open" : ""}" style="${isEditing ? "display:none;" : ""}">
             ${drawerRowsHtml}
             <div class="drawer-info-box">
               <div class="pve-section-title">Turn order</div>
@@ -1650,6 +1821,36 @@
               <p class="pve-section-text drawer-tips"></p>
             </div>
           </div>
+
+          <form class="edit-form-box" style="${isEditing ? "" : "display:none;"}">
+            <div>
+              <label>Tag de la team PvE</label>
+              <select class="edit-tag-select">
+                <option value="team débutante">team débutante</option>
+                <option value="team avancé">team avancé</option>
+                <option value="speed team">speed team</option>
+                <option value="speed team hard">speed team hard</option>
+                <option value="labyrinthe">labyrinthe</option>
+                <option value="raid 5">raid 5</option>
+              </select>
+            </div>
+            <div>
+              <label>Turn order</label>
+              <input type="text" class="edit-turn-order" required />
+            </div>
+            <div>
+              <label>Runages joués</label>
+              <textarea class="edit-runes" required></textarea>
+            </div>
+            <div>
+              <label>Conseils pour la team</label>
+              <textarea class="edit-tips" required></textarea>
+            </div>
+            <div class="edit-actions-row">
+              <button type="button" class="btn-edit-cancel">Annuler</button>
+              <button type="submit" class="btn-edit-save">Enregistrer</button>
+            </div>
+          </form>
 
           <div class="pve-footer">
             <div class="vote-group">
@@ -1674,6 +1875,63 @@
         card.querySelector(".drawer-turn-order").textContent = item.turnOrder || "-";
         card.querySelector(".drawer-tips").textContent = item.tips || "";
         card.querySelector(".pve-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const editBtn = card.querySelector(".btn-edit");
+        const editForm = card.querySelector(".edit-form-box");
+        const editTagSelect = card.querySelector(".edit-tag-select");
+        const editTurnOrder = card.querySelector(".edit-turn-order");
+        const editRunes = card.querySelector(".edit-runes");
+        const editTips = card.querySelector(".edit-tips");
+        const editCancelBtn = card.querySelector(".btn-edit-cancel");
+
+        if (!allowEdit) {
+          editBtn.style.display = "none";
+        } else {
+          if (item.tag && ![...editTagSelect.options].some((o) => o.value === item.tag)) {
+            const customOpt = document.createElement("option");
+            customOpt.value = item.tag;
+            customOpt.textContent = item.tag;
+            editTagSelect.appendChild(customOpt);
+          }
+          editTagSelect.value = item.tag || "team débutante";
+          editTurnOrder.value = item.turnOrder || "";
+          editRunes.value = item.runes || "";
+          editTips.value = item.tips || "";
+
+          editBtn.addEventListener("click", () => {
+            if (isEditing) {
+              editingPveId = null;
+            } else {
+              editingPveId = item.id;
+            }
+            renderPveCards();
+          });
+
+          editCancelBtn.addEventListener("click", () => {
+            editingPveId = null;
+            renderPveCards();
+          });
+
+          editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const updatedTag = editTagSelect.value.trim();
+            const updatedTurnOrder = editTurnOrder.value.trim();
+            const updatedRunes = editRunes.value.trim();
+            const updatedTips = editTips.value.trim();
+
+            if (!updatedTag || !updatedTurnOrder || !updatedRunes || !updatedTips) {
+              alert("Merci de remplir tous les champs de la fiche.");
+              return;
+            }
+
+            await savePveEdits(item.id, {
+              tag: updatedTag,
+              turnOrder: updatedTurnOrder,
+              runes: updatedRunes,
+              tips: updatedTips
+            });
+          });
+        }
 
         const likedIds = extractVoterIds(item.likedBy);
         const isLiked = Boolean(currentUserId && likedIds.includes(currentUserId));
@@ -1839,6 +2097,9 @@
                 headers: { Authorization: `Bearer ${token}` }
               });
               if (res.ok) {
+                if (String(editingPveId) === cardId) {
+                  editingPveId = null;
+                }
                 await fetchPveTeams();
                 return;
               }
@@ -1846,6 +2107,9 @@
               // Repli local
             }
 
+            if (String(editingPveId) === cardId) {
+              editingPveId = null;
+            }
             savedPveTeams = savedPveTeams.filter((t) => t.id !== item.id);
             saveLocalPve(savedPveTeams);
             renderPveCards();
