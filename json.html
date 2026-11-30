@@ -1,4 +1,4 @@
-<!-- PAGE : json.html — Import JSON SWEX, Box & Doublons + sauvegarde GitHub -->
+<!-- PAGE : json.html — Import JSON SWEX, Box & Monstres montés + sauvegarde GitHub -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -428,9 +428,9 @@
     <section class="panel">
       <div class="upload-header">
         <div>
-          <h1 class="page-title">Box, Doublons &amp; JSON SWEX</h1>
+          <h1 class="page-title">Box, Monstres montés &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Tous les 5★ nat (élém. &amp; L&amp;D), doublons montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
+            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -468,15 +468,15 @@
           <div class="kpi-val" id="kpiAllNat5LD">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">4★ Nat Élém. montés (doubles)</div>
+          <div class="kpi-label">4★ Nat Élém. montés</div>
           <div class="kpi-val" id="kpiBuiltNat4Elem">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">4★ Nat L&amp;D montés (doubles)</div>
+          <div class="kpi-label">4★ Nat L&amp;D montés</div>
           <div class="kpi-val" id="kpiBuiltNat4LD">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">2★ &amp; 3★ Nat montés (doubles)</div>
+          <div class="kpi-label">2★ &amp; 3★ Nat montés</div>
           <div class="kpi-val" id="kpiBuiltNat23All">0</div>
         </div>
         <div class="kpi-card">
@@ -498,17 +498,17 @@
 
       <div class="built-dupes-grid">
         <div class="box-card">
-          <h3 class="box-card-title" id="builtNat4ElemTitle">4★ Nat Élémentaires montés — Doubles (0)</h3>
+          <h3 class="box-card-title" id="builtNat4ElemTitle">4★ Nat Élémentaires montés (0)</h3>
           <div class="monster-mini-grid" id="builtNat4ElemGrid"></div>
         </div>
         <div class="box-card">
-          <h3 class="box-card-title" id="builtNat4LDTitle">4★ Nat L&amp;D montés — Doubles (0)</h3>
+          <h3 class="box-card-title" id="builtNat4LDTitle">4★ Nat L&amp;D montés (0)</h3>
           <div class="monster-mini-grid" id="builtNat4LDGrid"></div>
         </div>
       </div>
 
       <div class="box-card">
-        <h3 class="box-card-title" id="builtNat23AllTitle">2★ &amp; 3★ Nat montés (tous attributs) — Doubles (0)</h3>
+        <h3 class="box-card-title" id="builtNat23AllTitle">2★ &amp; 3★ Nat montés (tous attributs) (0)</h3>
         <div class="monster-mini-grid" id="builtNat23AllGrid"></div>
       </div>
 
@@ -577,6 +577,9 @@
             overview: parsed.overview,
             allNat5Elem: parsed.allNat5Elem,
             allNat5LD: parsed.allNat5LD,
+            builtNat4ElemAll: parsed.builtNat4ElemAll,
+            builtNat4LDAll: parsed.builtNat4LDAll,
+            builtNat23All: parsed.builtNat23All,
             builtNat4ElemDoubles: parsed.builtNat4ElemDoubles,
             builtNat4LDDoubles: parsed.builtNat4LDDoubles,
             builtNat23AllDoubles: parsed.builtNat23AllDoubles,
@@ -648,7 +651,7 @@
             profileSelectLabel.textContent = "JSON guilde (vice-lead) :";
           } else {
             roleDescription.textContent =
-              "Rôle akoya : importation et mise à jour de ta box / doublons / monstres non montés.";
+              "Rôle akoya : importation et mise à jour de ta box / monstres montés / monstres non montés.";
             profileSelectLabel.textContent = "Mon JSON :";
           }
           if (!sessionState.canWrite) {
@@ -816,7 +819,11 @@
       const allEntries = Array.from(boxMap.values()).filter((m) => m.totalCount > 0);
       const isElem = (el) => ["fire", "water", "wind"].includes(el);
       const isLD = (el) => ["light", "dark"].includes(el);
-      const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name);
+      const sortByReadyDesc = (a, b) =>
+        (b.readyCount - a.readyCount) ||
+        (b.totalCount - a.totalCount) ||
+        a.name.localeCompare(b.name, "fr");
+      const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name, "fr");
 
       const allNat5Elem = allEntries
         .filter((m) => m.naturalStars === 5 && isElem(m.element))
@@ -826,21 +833,25 @@
         .filter((m) => m.naturalStars === 5 && isLD(m.element))
         .sort(sortByTotalDesc);
 
-      const builtNat4ElemDoubles = allEntries
-        .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isElem(m.element))
-        .sort(sortByTotalDesc);
+      const builtNat4ElemAll = allEntries
+        .filter((m) => m.readyCount >= 1 && m.naturalStars === 4 && isElem(m.element))
+        .sort(sortByReadyDesc);
 
-      const builtNat4LDDoubles = allEntries
-        .filter((m) => m.readyCount >= 2 && m.naturalStars === 4 && isLD(m.element))
-        .sort(sortByTotalDesc);
+      const builtNat4LDAll = allEntries
+        .filter((m) => m.readyCount >= 1 && m.naturalStars === 4 && isLD(m.element))
+        .sort(sortByReadyDesc);
 
-      const builtNat23AllDoubles = allEntries
-        .filter((m) => m.readyCount >= 2 && (m.naturalStars === 2 || m.naturalStars === 3))
-        .sort(sortByTotalDesc);
+      const builtNat23All = allEntries
+        .filter((m) => m.readyCount >= 1 && (m.naturalStars === 2 || m.naturalStars === 3))
+        .sort(sortByReadyDesc);
+
+      const builtNat4ElemDoubles = builtNat4ElemAll.filter((m) => m.readyCount >= 2);
+      const builtNat4LDDoubles = builtNat4LDAll.filter((m) => m.readyCount >= 2);
+      const builtNat23AllDoubles = builtNat23All.filter((m) => m.readyCount >= 2);
 
       const unbuiltAllMonsters = allEntries
         .filter((m) => m.unbuiltCount > 0 && m.totalCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
-        .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name));
+        .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name, "fr"));
 
       const nowIso = new Date().toISOString();
       const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
@@ -854,6 +865,9 @@
         counts: {
           allNat5Elem: allNat5Elem.length,
           allNat5LD: allNat5LD.length,
+          builtNat4ElemAll: builtNat4ElemAll.length,
+          builtNat4LDAll: builtNat4LDAll.length,
+          builtNat23All: builtNat23All.length,
           builtNat4ElemDoubles: builtNat4ElemDoubles.length,
           builtNat4LDDoubles: builtNat4LDDoubles.length,
           builtNat23AllDoubles: builtNat23AllDoubles.length,
@@ -861,6 +875,9 @@
         },
         allNat5Elem,
         allNat5LD,
+        builtNat4ElemAll,
+        builtNat4LDAll,
+        builtNat23All,
         builtNat4ElemDoubles,
         builtNat4LDDoubles,
         builtNat23AllDoubles,
@@ -877,6 +894,9 @@
         allMonsters: allEntries,
         allNat5Elem,
         allNat5LD,
+        builtNat4ElemAll,
+        builtNat4LDAll,
+        builtNat23All,
         builtNat4ElemDoubles,
         builtNat4LDDoubles,
         builtNat23AllDoubles,
@@ -884,9 +904,36 @@
       };
     }
 
+    function deriveBuiltListFromProfile(rawProfile, ov, allKey, doublesKey, predicateFn) {
+      if (Array.isArray(rawProfile?.[allKey])) return rawProfile[allKey];
+      if (Array.isArray(ov?.[allKey])) return ov[allKey];
+
+      const sourceList = Array.isArray(rawProfile?.allMonsters)
+        ? rawProfile.allMonsters
+        : rawProfile?.boxMap && typeof rawProfile.boxMap === "object"
+          ? Object.values(rawProfile.boxMap)
+          : null;
+
+      if (Array.isArray(sourceList) && sourceList.length > 0) {
+        return sourceList
+          .filter((m) => Number(m?.readyCount ?? 0) >= 1 && predicateFn(m))
+          .sort((a, b) =>
+            (Number(b?.readyCount ?? 0) - Number(a?.readyCount ?? 0)) ||
+            String(a?.name || "").localeCompare(String(b?.name || ""), "fr")
+          );
+      }
+
+      if (Array.isArray(rawProfile?.[doublesKey])) return rawProfile[doublesKey];
+      if (Array.isArray(ov?.[doublesKey])) return ov[doublesKey];
+      return [];
+    }
+
     function normalizeProfileForRender(rawProfile) {
       if (!rawProfile) return null;
       const ov = rawProfile.overview && typeof rawProfile.overview === "object" ? rawProfile.overview : {};
+      const isElem = (el) => ["fire", "water", "wind"].includes(String(el || "").toLowerCase());
+      const isLD = (el) => ["light", "dark"].includes(String(el || "").toLowerCase());
+
       return {
         ...rawProfile,
         wizardName: rawProfile.wizardName || ov.wizardName || "Invocateur",
@@ -895,9 +942,30 @@
         updatedAt: rawProfile.updatedAt || ov.updatedAt,
         allNat5Elem: Array.isArray(rawProfile.allNat5Elem) ? rawProfile.allNat5Elem : (ov.allNat5Elem || []),
         allNat5LD: Array.isArray(rawProfile.allNat5LD) ? rawProfile.allNat5LD : (ov.allNat5LD || []),
-        builtNat4ElemDoubles: Array.isArray(rawProfile.builtNat4ElemDoubles) ? rawProfile.builtNat4ElemDoubles : (ov.builtNat4ElemDoubles || []),
-        builtNat4LDDoubles: Array.isArray(rawProfile.builtNat4LDDoubles) ? rawProfile.builtNat4LDDoubles : (ov.builtNat4LDDoubles || []),
-        builtNat23AllDoubles: Array.isArray(rawProfile.builtNat23AllDoubles) ? rawProfile.builtNat23AllDoubles : (ov.builtNat23AllDoubles || []),
+        builtNat4ElemAll: deriveBuiltListFromProfile(
+          rawProfile,
+          ov,
+          "builtNat4ElemAll",
+          "builtNat4ElemDoubles",
+          (m) => Number(m?.naturalStars ?? m?.natural_stars ?? 0) === 4 && isElem(m?.element)
+        ),
+        builtNat4LDAll: deriveBuiltListFromProfile(
+          rawProfile,
+          ov,
+          "builtNat4LDAll",
+          "builtNat4LDDoubles",
+          (m) => Number(m?.naturalStars ?? m?.natural_stars ?? 0) === 4 && isLD(m?.element)
+        ),
+        builtNat23All: deriveBuiltListFromProfile(
+          rawProfile,
+          ov,
+          "builtNat23All",
+          "builtNat23AllDoubles",
+          (m) => {
+            const nat = Number(m?.naturalStars ?? m?.natural_stars ?? 0);
+            return nat === 2 || nat === 3;
+          }
+        ),
         unbuiltAllMonsters: Array.isArray(rawProfile.unbuiltAllMonsters) ? rawProfile.unbuiltAllMonsters : (ov.unbuiltAllMonsters || [])
       };
     }
@@ -920,10 +988,10 @@
 
       grid.innerHTML = safeList
         .map((m) => {
-          const val = Number(m[countField] ?? 0);
-          const pillHtml = showNumber ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
+          const val = Number(m[countField] ?? m.readyCount ?? m.totalCount ?? 0);
+          const pillHtml = showNumber && val > 1 ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
           const label = showNumber
-            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Total: ${val} (6★40: ${m.readyCount || 0})`
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés (6★40): ${m.readyCount || 0} / Total: ${m.totalCount || val}`
             : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
 
           return `
@@ -947,9 +1015,9 @@
 
       const allN5Elem = profile.allNat5Elem;
       const allN5LD = profile.allNat5LD;
-      const n4Elem = profile.builtNat4ElemDoubles;
-      const n4LD = profile.builtNat4LDDoubles;
-      const n23All = profile.builtNat23AllDoubles;
+      const n4Elem = profile.builtNat4ElemAll;
+      const n4LD = profile.builtNat4LDAll;
+      const n23All = profile.builtNat23All;
       const unbuiltAll = profile.unbuiltAllMonsters.filter(
         (m) => Number(m.unbuiltCount || 0) > 0 && Number(m.totalCount || 0) > 0
       );
@@ -971,19 +1039,19 @@
         countField: "totalCount",
         prefix: "x"
       });
-      renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés — Doubles", n4Elem, {
+      renderMonsterGrid("builtNat4ElemGrid", "builtNat4ElemTitle", "4★ Nat Élémentaires montés", n4Elem, {
         showNumber: true,
-        countField: "totalCount",
+        countField: "readyCount",
         prefix: "x"
       });
-      renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés — Doubles", n4LD, {
+      renderMonsterGrid("builtNat4LDGrid", "builtNat4LDTitle", "4★ Nat L&D montés", n4LD, {
         showNumber: true,
-        countField: "totalCount",
+        countField: "readyCount",
         prefix: "x"
       });
-      renderMonsterGrid("builtNat23AllGrid", "builtNat23AllTitle", "2★ & 3★ Nat montés (tous attributs) — Doubles", n23All, {
+      renderMonsterGrid("builtNat23AllGrid", "builtNat23AllTitle", "2★ & 3★ Nat montés (tous attributs)", n23All, {
         showNumber: true,
-        countField: "totalCount",
+        countField: "readyCount",
         prefix: "x"
       });
       renderMonsterGrid("unbuiltAllGrid", "unbuiltAllTitle", "Monstres possédés non montés (5★ à 1★ nat) — sans nombre", unbuiltAll, {
@@ -1039,7 +1107,7 @@
         const saved = saveProfileSafelyToLocal(parsed);
         renderBoxProfile(parsed);
         showStatus(
-          `JSON "${file.name}" chargé${saved ? "" : " (cache navigateur plein, affichage actif en session)"} — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Doubles montés : ${parsed.builtNat4ElemDoubles.length} (4★ élém), ${parsed.builtNat4LDDoubles.length} (4★ L&D), ${parsed.builtNat23AllDoubles.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
+          `JSON "${file.name}" chargé${saved ? "" : " (cache navigateur plein, affichage actif en session)"} — Tous 5★ nat : ${parsed.allNat5Elem.length} élém. & ${parsed.allNat5LD.length} L&D | Montés : ${parsed.builtNat4ElemAll.length} (4★ élém), ${parsed.builtNat4LDAll.length} (4★ L&D), ${parsed.builtNat23All.length} (2★-3★) | Non montés possédés : ${parsed.unbuiltAllMonsters.length}.`
         );
       } catch (err) {
         showStatus(`Erreur de lecture JSON : ${err.message}`);
@@ -1077,6 +1145,9 @@
           updatedAt: currentParsedPayload.updatedAt,
           allNat5Elem: currentParsedPayload.allNat5Elem || [],
           allNat5LD: currentParsedPayload.allNat5LD || [],
+          builtNat4ElemAll: currentParsedPayload.builtNat4ElemAll || [],
+          builtNat4LDAll: currentParsedPayload.builtNat4LDAll || [],
+          builtNat23All: currentParsedPayload.builtNat23All || [],
           builtNat4ElemDoubles: currentParsedPayload.builtNat4ElemDoubles || [],
           builtNat4LDDoubles: currentParsedPayload.builtNat4LDDoubles || [],
           builtNat23AllDoubles: currentParsedPayload.builtNat23AllDoubles || [],
