@@ -229,11 +229,101 @@
       filter: brightness(1.12);
     }
 
-    /* Barre de recherche sur les monstres créés */
+    /* Barre de recherche + matcher box */
+    .filter-toolbar {
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
     .search-bar-wrap {
       display: flex;
       gap: 0.75rem;
       align-items: center;
+    }
+
+    .matcher-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .matcher-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .matcher-box-select {
+      width: auto;
+      min-width: 220px;
+      padding: 0.52rem 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-matcher {
+      padding: 0.56rem 1.05rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 130, 150, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-matcher:hover {
+      background: rgba(122, 18, 32, 0.55);
+      border-color: rgba(255, 130, 150, 0.8);
+    }
+
+    .btn-matcher.active {
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      border-color: rgba(255, 150, 168, 0.95);
+      box-shadow: 0 0 0 1px rgba(255, 130, 150, 0.35);
+    }
+
+    .matcher-status {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .match-badge.ok {
+      color: #b7ffcf;
+      background: rgba(18, 92, 46, 0.55);
+      border: 1px solid rgba(90, 235, 138, 0.45);
+    }
+
+    .match-badge.missing {
+      color: #ffd0d7;
+      background: rgba(110, 18, 30, 0.55);
+      border: 1px solid rgba(255, 120, 136, 0.4);
+    }
+
+    .pink-card.match-ready {
+      border-color: rgba(110, 235, 155, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(110, 235, 155, 0.18);
     }
 
     /* Zone cartes : grille en 2 colonnes des fiches monstres */
@@ -268,6 +358,7 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
+      min-width: 0;
     }
 
     .pink-monster-identity img {
@@ -277,6 +368,7 @@
       object-fit: cover;
       background: #181214;
       border: 1px solid rgba(255, 190, 198, 0.22);
+      flex-shrink: 0;
     }
 
     .pink-monster-name {
@@ -292,19 +384,99 @@
       color: #c8b4b8;
     }
 
-    .btn-delete {
+    .pink-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-edit,
+    .btn-delete,
+    .btn-edit-save,
+    .btn-edit-cancel {
       padding: 0.35rem 0.65rem;
       border-radius: 6px;
-      border: 1px solid rgba(255, 120, 136, 0.4);
-      background: rgba(107, 15, 26, 0.45);
-      color: #f5f1f2;
       font-weight: 700;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
+    .btn-edit {
+      border: 1px solid rgba(255, 190, 198, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f5f1f2;
+    }
+
+    .btn-edit:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 190, 198, 0.6);
+    }
+
+    .btn-delete {
+      border: 1px solid rgba(255, 120, 136, 0.4);
+      background: rgba(107, 15, 26, 0.45);
+      color: #f5f1f2;
+    }
+
     .btn-delete:hover {
       background: rgba(130, 20, 34, 0.75);
+    }
+
+    .edit-form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: rgba(8, 6, 7, 0.78);
+      border: 1px solid rgba(255, 130, 146, 0.32);
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
+
+    .edit-form-box label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ff9aa8;
+      margin-bottom: 0.25rem;
+    }
+
+    .edit-form-box textarea {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.86rem;
+      min-height: 76px;
+    }
+
+    .edit-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-edit-save {
+      border: 1px solid rgba(255, 130, 150, 0.65);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+    }
+
+    .btn-edit-save:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-edit-cancel {
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .btn-edit-cancel:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .pink-section-title {
@@ -448,9 +620,22 @@
       </form>
     </section>
 
-    <!-- Outil de recherche sur les monstres déjà ajoutés -->
-    <div class="search-bar-wrap">
-      <input type="text" id="cardSearchInput" placeholder="Rechercher un monstre dans les fiches (nom, rune, team, conseil, auteur)..." />
+    <!-- Outil de recherche + matcher box sur les monstres déjà ajoutés -->
+    <div class="filter-toolbar">
+      <div class="search-bar-wrap">
+        <input type="text" id="cardSearchInput" placeholder="Rechercher un monstre dans les fiches (nom, rune, team, conseil, auteur)..." />
+      </div>
+      <div class="matcher-controls">
+        <div class="matcher-left">
+          <button type="button" id="btnMatcherBox" class="btn-matcher" aria-pressed="false">
+            Matcher avec la box
+          </button>
+          <select id="matcherBoxSelect" class="matcher-box-select" aria-label="Choisir une box pour le matcher">
+            <option value="">-- Aucune box chargée --</option>
+          </select>
+        </div>
+        <span id="matcherStatus" class="matcher-status">Box non chargée</span>
+      </div>
     </div>
 
     <!-- Grille en 2 colonnes des fiches monstres -->
@@ -460,6 +645,7 @@
   <script>
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
     const AUTH_API = "https://akoya-auth.onrender.com";
+    const LOCAL_VITRINE_KEY = "akoya_monster_cards_fallback_v1";
 
     let swMonsters = [];
     let savedCards = [];
@@ -467,6 +653,11 @@
     let currentUserId = null;
     let canWriteCards = false;
     let canDeleteCards = false;
+    let editingCardId = null;
+
+    let availableBoxes = [];
+    let selectedBoxKey = "";
+    let matcherFilterEnabled = false;
 
     const swFilterInput = document.getElementById("swFilterInput");
     const swMonsterSelect = document.getElementById("swMonsterSelect");
@@ -475,9 +666,24 @@
     const monsterForm = document.getElementById("monsterForm");
     const cardSearchInput = document.getElementById("cardSearchInput");
     const pinkGrid = document.getElementById("pinkGrid");
+    const btnMatcherBox = document.getElementById("btnMatcherBox");
+    const matcherBoxSelect = document.getElementById("matcherBoxSelect");
+    const matcherStatus = document.getElementById("matcherStatus");
+
+    const menu = document.querySelector(".menu-dropdown");
+    document.addEventListener("click", (e) => {
+      if (menu && menu.open && !menu.contains(e.target)) {
+        menu.open = false;
+      }
+    });
 
     function getAuthToken() {
-      return localStorage.getItem("akoya_token") || "";
+      return (
+        localStorage.getItem("akoya_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("akoya_token") ||
+        ""
+      );
     }
 
     async function loadCurrentDiscordUser() {
@@ -501,6 +707,231 @@
       }
     }
 
+    function normalizeStr(v) {
+      return String(v || "").trim().toLowerCase();
+    }
+
+    function canEditCard(item) {
+      if (!item) return false;
+      if (canDeleteCards) return true;
+
+      const ownerIds = [
+        item.authorId,
+        item.userId,
+        item.createdById,
+        item.createdBy
+      ]
+        .map((v) => (v == null ? "" : String(v).trim()))
+        .filter(Boolean);
+
+      if (currentUserId && ownerIds.includes(String(currentUserId))) {
+        return true;
+      }
+
+      const ownerNames = [item.author, item.username]
+        .map((v) => normalizeStr(v))
+        .filter(Boolean);
+
+      if (currentDiscordUser && ownerNames.includes(normalizeStr(currentDiscordUser))) {
+        return true;
+      }
+
+      return false;
+    }
+
+    function buildOwnedCountsFromProfile(rawProfile) {
+      const countsById = new Map();
+      const countsByNameElem = new Map();
+      const countsByName = new Map();
+
+      const addCount = (entry) => {
+        if (!entry || typeof entry !== "object") return;
+        const qty = Math.max(
+          1,
+          Number(entry.totalCount ?? entry.count ?? entry.quantity ?? entry.readyCount ?? 1)
+        );
+        const idNum = Number(entry.id || entry.unit_master_id || 0);
+        const nameNorm = normalizeStr(entry.name);
+        const elemNorm = normalizeStr(entry.element);
+
+        if (idNum > 0) {
+          countsById.set(idNum, (countsById.get(idNum) || 0) + qty);
+        }
+        if (nameNorm && elemNorm) {
+          const k = `${nameNorm}__${elemNorm}`;
+          countsByNameElem.set(k, Math.max(countsByNameElem.get(k) || 0, qty));
+        }
+        if (nameNorm) {
+          countsByName.set(nameNorm, Math.max(countsByName.get(nameNorm) || 0, qty));
+        }
+      };
+
+      const ov = rawProfile?.overview && typeof rawProfile.overview === "object" ? rawProfile.overview : {};
+      if (rawProfile?.boxMap && typeof rawProfile.boxMap === "object") {
+        Object.values(rawProfile.boxMap).forEach(addCount);
+      }
+      if (Array.isArray(rawProfile?.allMonsters)) {
+        rawProfile.allMonsters.forEach(addCount);
+      }
+      ["allNat5Elem", "allNat5LD", "builtNat4ElemDoubles", "builtNat4LDDoubles", "builtNat23AllDoubles", "unbuiltAllMonsters"].forEach(
+        (listKey) => {
+          if (Array.isArray(rawProfile?.[listKey])) rawProfile[listKey].forEach(addCount);
+          if (Array.isArray(ov?.[listKey])) ov[listKey].forEach(addCount);
+        }
+      );
+
+      return { countsById, countsByNameElem, countsByName };
+    }
+
+    function getOwnedQuantityForCard(boxCounts, item) {
+      if (!boxCounts || !item) return 0;
+      const idNum = Number(item.monsterId || item.id || item.unit_master_id || 0);
+      const nameNorm = normalizeStr(item.monsterName || item.name);
+      const elemNorm = normalizeStr(item.element);
+
+      if (idNum > 0 && boxCounts.countsById.has(idNum)) {
+        return boxCounts.countsById.get(idNum);
+      }
+      if (nameNorm && elemNorm) {
+        const k = `${nameNorm}__${elemNorm}`;
+        if (boxCounts.countsByNameElem.has(k)) {
+          return boxCounts.countsByNameElem.get(k);
+        }
+      }
+      if (nameNorm && boxCounts.countsByName.has(nameNorm)) {
+        return boxCounts.countsByName.get(nameNorm);
+      }
+      return 0;
+    }
+
+    function loadLocalBoxCandidates() {
+      const candidates = [];
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith("akoya_my_box_profile")) continue;
+          const raw = JSON.parse(localStorage.getItem(k) || "null");
+          if (!raw || typeof raw !== "object") continue;
+          const name = raw.wizardName || raw.overview?.wizardName || "Box locale";
+          candidates.push({
+            key: `local::${k}::${name}`,
+            label: `${name} (Local)`,
+            source: "local",
+            updatedAt: raw.updatedAt || raw.jsonDate || "",
+            profile: raw
+          });
+        }
+      } catch {
+        // Ignore
+      }
+      return candidates;
+    }
+
+    async function loadBoxesForMatcher() {
+      const localBoxes = loadLocalBoxCandidates();
+      let remoteBoxes = [];
+
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
+        if (res.ok) {
+          const rawData = await res.json();
+          const list = Array.isArray(rawData)
+            ? rawData
+            : Array.isArray(rawData?.profiles)
+              ? rawData.profiles
+              : Array.isArray(rawData?.data)
+                ? rawData.data
+                : [];
+          remoteBoxes = list.map((p, idx) => {
+            const name = p.wizardName || p.overview?.wizardName || p.fileName || `Profil ${idx + 1}`;
+            return {
+              key: `remote::${name}::${idx}`,
+              label: `${name} (GitHub)`,
+              source: "remote",
+              updatedAt: p.updatedAt || p.overview?.updatedAt || "",
+              profile: p
+            };
+          });
+        }
+      } catch {
+        // Ignore si hors ligne
+      }
+
+      availableBoxes = [...localBoxes, ...remoteBoxes];
+
+      if (!availableBoxes.length) {
+        matcherBoxSelect.innerHTML = `<option value="">-- Aucune box chargée --</option>`;
+        selectedBoxKey = "";
+        matcherStatus.textContent = "Aucune box disponible (importe un JSON dans Json)";
+        return;
+      }
+
+      const prevKey = selectedBoxKey;
+      matcherBoxSelect.innerHTML = availableBoxes
+        .map((b) => `<option value="${b.key}">${b.label}</option>`)
+        .join("");
+
+      if (prevKey && availableBoxes.some((b) => b.key === prevKey)) {
+        selectedBoxKey = prevKey;
+      } else if (localBoxes.length > 0) {
+        selectedBoxKey = localBoxes[0].key;
+      } else {
+        selectedBoxKey = availableBoxes[0].key;
+      }
+      matcherBoxSelect.value = selectedBoxKey;
+      updateMatcherStatusText();
+    }
+
+    function getActiveBoxCounts() {
+      const boxObj = availableBoxes.find((b) => b.key === selectedBoxKey);
+      if (!boxObj) return null;
+      return buildOwnedCountsFromProfile(boxObj.profile);
+    }
+
+    function evaluateCardMatch(item, boxCounts) {
+      if (!boxCounts) {
+        return { hasBox: false, owned: false, qty: 0 };
+      }
+      const qty = getOwnedQuantityForCard(boxCounts, item);
+      return { hasBox: true, owned: qty > 0, qty };
+    }
+
+    function updateMatcherStatusText(matchedCount = null, totalCount = null) {
+      const boxObj = availableBoxes.find((b) => b.key === selectedBoxKey);
+      if (!boxObj) {
+        matcherStatus.textContent = "Aucune box disponible (importe un JSON dans Json)";
+        return;
+      }
+      if (matchedCount !== null && totalCount !== null) {
+        matcherStatus.textContent = matcherFilterEnabled
+          ? `${matchedCount}/${totalCount} fiches possédées avec ${boxObj.label}`
+          : `${boxObj.label} sélectionnée · ${matchedCount}/${totalCount} monstres en box`;
+      } else {
+        matcherStatus.textContent = `${boxObj.label} sélectionnée`;
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(LOCAL_VITRINE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((c) => !c.deleted) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalFallback(list) {
+      try {
+        localStorage.setItem(LOCAL_VITRINE_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore
+      }
+    }
+
     async function fetchSharedCards() {
       try {
         const res = await fetch(`${AUTH_API}/api/monster-cards`);
@@ -509,9 +940,63 @@
         savedCards = Array.isArray(list) ? list : [];
         renderPinkCards();
       } catch {
-        savedCards = [];
+        savedCards = loadLocalFallback();
         renderPinkCards();
       }
+    }
+
+    async function saveCardEdits(cardId, patchData) {
+      const token = getAuthToken();
+      if (!token) {
+        alert("Connexion Discord requise pour modifier une fiche.");
+        return false;
+      }
+
+      const encodedId = encodeURIComponent(cardId);
+      const requestInit = {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(patchData)
+      };
+
+      try {
+        let res = await fetch(`${AUTH_API}/api/monster-cards/${encodedId}`, {
+          method: "PATCH",
+          ...requestInit
+        });
+        if (res.status === 404 || res.status === 405) {
+          res = await fetch(`${AUTH_API}/api/monster-cards/${encodedId}`, {
+            method: "PUT",
+            ...requestInit
+          });
+        }
+        if (res.ok) {
+          editingCardId = null;
+          await fetchSharedCards();
+          return true;
+        }
+        if (res.status === 401 || res.status === 403) {
+          alert("Tu n'as pas l'autorisation de modifier cette fiche.");
+          return false;
+        }
+      } catch {
+        // Repli local si route pas encore déployée
+      }
+
+      savedCards = savedCards.map((c) => {
+        if (String(c.id) !== String(cardId)) return c;
+        return {
+          ...c,
+          ...patchData,
+          updatedAt: new Date().toISOString()
+        };
+      });
+      saveLocalFallback(savedCards);
+      editingCardId = null;
+      renderPinkCards();
+      return true;
     }
 
     function populateMonsterSelect(filterText = "") {
@@ -550,21 +1035,63 @@
 
     function renderPinkCards() {
       const q = cardSearchInput.value.trim().toLowerCase();
-      const list = savedCards.filter((item) => {
+      const boxCounts = getActiveBoxCounts();
+
+      const searchedList = savedCards.filter((item) => {
         if (!q) return true;
         return (
-          item.monsterName.toLowerCase().includes(q) ||
-          item.runes.toLowerCase().includes(q) ||
-          item.teams.toLowerCase().includes(q) ||
-          item.tips.toLowerCase().includes(q) ||
+          (item.monsterName || "").toLowerCase().includes(q) ||
+          (item.element || "").toLowerCase().includes(q) ||
+          (item.runes || "").toLowerCase().includes(q) ||
+          (item.teams || "").toLowerCase().includes(q) ||
+          (item.tips || "").toLowerCase().includes(q) ||
           (item.author || "").toLowerCase().includes(q)
         );
       });
 
+      const evaluatedList = searchedList.map((item) => ({
+        item,
+        match: evaluateCardMatch(item, boxCounts)
+      }));
+
+      const ownedCardsCount = evaluatedList.filter((x) => x.match.owned).length;
+      updateMatcherStatusText(ownedCardsCount, evaluatedList.length);
+
+      const visibleList = matcherFilterEnabled
+        ? evaluatedList.filter((x) => x.match.owned)
+        : evaluatedList;
+
       pinkGrid.innerHTML = "";
-      list.forEach((item) => {
+
+      if (!visibleList.length) {
+        pinkGrid.innerHTML = `
+          <div class="pink-card" style="grid-column: 1 / -1;">
+            <p class="pink-section-text">
+              ${matcherFilterEnabled
+                ? "Aucune fiche monstre ne correspond à la box sélectionnée."
+                : "Aucune fiche monstre trouvée."}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      visibleList.forEach(({ item, match }) => {
+        const isEditing = editingCardId !== null && String(editingCardId) === String(item.id);
+        const allowEdit = canEditCard(item);
+
+        const matchBadgeHtml = match.hasBox
+          ? (match.owned
+              ? `<span class="match-badge ok">Box OK${match.qty > 1 ? ` (x${match.qty})` : ""}</span>`
+              : `<span class="match-badge missing">Absent box</span>`)
+          : "";
+
         const card = document.createElement("article");
         card.className = "pink-card";
+        if (match.hasBox && match.owned) {
+          card.classList.add("match-ready");
+        }
+
         card.innerHTML = `
           <div class="pink-card-header">
             <div class="pink-monster-identity">
@@ -574,20 +1101,44 @@
                 <div class="pink-monster-sub">${item.element} · ${item.stars}★ natif</div>
               </div>
             </div>
-            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            <div class="pink-card-actions">
+              ${matchBadgeHtml}
+              <button type="button" class="btn-edit" data-id="${item.id}">${isEditing ? "Fermer" : "Modifier"}</button>
+              <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            </div>
           </div>
-          <div>
-            <div class="pink-section-title">Runage</div>
-            <p class="pink-section-text"></p>
+          <div class="card-display-body" style="${isEditing ? "display:none;" : ""}">
+            <div style="margin-bottom:0.65rem;">
+              <div class="pink-section-title">Runage</div>
+              <p class="pink-section-text display-runes"></p>
+            </div>
+            <div style="margin-bottom:0.65rem;">
+              <div class="pink-section-title">Teams jouées</div>
+              <p class="pink-section-text display-teams"></p>
+            </div>
+            <div>
+              <div class="pink-section-title">Conseils</div>
+              <p class="pink-section-text display-tips"></p>
+            </div>
           </div>
-          <div>
-            <div class="pink-section-title">Teams jouées</div>
-            <p class="pink-section-text"></p>
-          </div>
-          <div>
-            <div class="pink-section-title">Conseils</div>
-            <p class="pink-section-text"></p>
-          </div>
+          <form class="edit-form-box" style="${isEditing ? "" : "display:none;"}">
+            <div>
+              <label>Runage (sets, stats 2/4/6, artefacts)</label>
+              <textarea class="edit-runes" required></textarea>
+            </div>
+            <div>
+              <label>Teams jouées avec (MAX 2 teams)</label>
+              <textarea class="edit-teams" required></textarea>
+            </div>
+            <div>
+              <label>Conseils pour le jouer</label>
+              <textarea class="edit-tips" required></textarea>
+            </div>
+            <div class="edit-actions-row">
+              <button type="button" class="btn-edit-cancel">Annuler</button>
+              <button type="submit" class="btn-edit-save">Enregistrer</button>
+            </div>
+          </form>
           <div class="pink-footer">
             <div class="like-box">
               <button type="button" class="btn-like" aria-label="Liker cette fiche">♡</button>
@@ -596,11 +1147,58 @@
             <div class="pink-author"></div>
           </div>
         `;
-        const sections = card.querySelectorAll(".pink-section-text");
-        sections[0].textContent = item.runes;
-        sections[1].textContent = item.teams;
-        sections[2].textContent = item.tips;
+
+        card.querySelector(".display-runes").textContent = item.runes || "";
+        card.querySelector(".display-teams").textContent = item.teams || "";
+        card.querySelector(".display-tips").textContent = item.tips || "";
         card.querySelector(".pink-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const editBtn = card.querySelector(".btn-edit");
+        const editForm = card.querySelector(".edit-form-box");
+        const editRunes = card.querySelector(".edit-runes");
+        const editTeams = card.querySelector(".edit-teams");
+        const editTips = card.querySelector(".edit-tips");
+        const editCancelBtn = card.querySelector(".btn-edit-cancel");
+
+        if (!allowEdit) {
+          editBtn.style.display = "none";
+        } else {
+          editRunes.value = item.runes || "";
+          editTeams.value = item.teams || "";
+          editTips.value = item.tips || "";
+
+          editBtn.addEventListener("click", () => {
+            if (isEditing) {
+              editingCardId = null;
+            } else {
+              editingCardId = item.id;
+            }
+            renderPinkCards();
+          });
+
+          editCancelBtn.addEventListener("click", () => {
+            editingCardId = null;
+            renderPinkCards();
+          });
+
+          editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const updatedRunes = editRunes.value.trim();
+            const updatedTeams = editTeams.value.trim();
+            const updatedTips = editTips.value.trim();
+
+            if (!updatedRunes || !updatedTeams || !updatedTips) {
+              alert("Merci de remplir tous les champs de la fiche.");
+              return;
+            }
+
+            await saveCardEdits(item.id, {
+              runes: updatedRunes,
+              teams: updatedTeams,
+              tips: updatedTips
+            });
+          });
+        }
 
         const likedBy = Array.isArray(item.likedBy) ? item.likedBy.map(String) : [];
         const isLiked = Boolean(currentUserId && likedBy.includes(currentUserId));
@@ -659,6 +1257,9 @@
               alert("Suppression refusée ou impossible.");
               return;
             }
+            if (String(editingCardId) === String(item.id)) {
+              editingCardId = null;
+            }
             await fetchSharedCards();
           });
         }
@@ -689,6 +1290,7 @@
           Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
+          monsterId: selected.id,
           monsterName: selected.name,
           element: selected.element,
           stars: selected.natural_stars,
@@ -707,6 +1309,29 @@
       await fetchSharedCards();
       monsterForm.reset();
       updatePreview();
+    });
+
+    btnMatcherBox.addEventListener("click", async () => {
+      if (!availableBoxes.length) {
+        await loadBoxesForMatcher();
+      }
+      if (!availableBoxes.length) {
+        alert("Aucune box disponible. Charge d'abord un JSON dans la page Json.");
+        return;
+      }
+      matcherFilterEnabled = !matcherFilterEnabled;
+      btnMatcherBox.classList.toggle("active", matcherFilterEnabled);
+      btnMatcherBox.setAttribute("aria-pressed", String(matcherFilterEnabled));
+      btnMatcherBox.textContent = matcherFilterEnabled
+        ? "Matcher actif (fiches en box)"
+        : "Matcher avec la box";
+      renderPinkCards();
+    });
+
+    matcherBoxSelect.addEventListener("change", () => {
+      selectedBoxKey = matcherBoxSelect.value;
+      updateMatcherStatusText();
+      renderPinkCards();
     });
 
     swFilterInput.addEventListener("input", () => populateMonsterSelect(swFilterInput.value));
@@ -739,6 +1364,7 @@
 
     (async function initPage() {
       await loadCurrentDiscordUser();
+      await loadBoxesForMatcher();
       await fetchSharedCards();
       await initSwarfarm();
     })();
