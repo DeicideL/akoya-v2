@@ -585,30 +585,45 @@
       color: #c7f9e3;
     }
 
-    .quick-list-form {
+    /* Bloc "Def à test" inspiré du style éditeur / liste de la capture */
+    .def-test-card {
+      background: #0c0a0e;
+      border: 1px solid rgba(255, 190, 198, 0.15);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .def-test-form-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) 1fr 1fr auto;
-      gap: 0.55rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .def-test-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 0.65rem;
       align-items: end;
       margin-bottom: 0.85rem;
     }
 
-    .custom-def-table {
+    .def-test-items {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.5rem;
     }
 
-    .custom-def-row {
+    .def-test-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      padding: 0.55rem 0.75rem;
+      padding: 0.6rem 0.75rem;
       border-radius: 8px;
       background: #120f15;
-      border: 1px solid rgba(255, 190, 198, 0.15);
+      border: 1px solid rgba(255, 190, 198, 0.16);
       font-size: 0.82rem;
     }
 
@@ -616,13 +631,13 @@
       .siege-main-grid, .matcher-grid {
         grid-template-columns: 1fr;
       }
-      .quick-list-form {
-        grid-template-columns: repeat(2, 1fr);
+      .def-test-meta-grid {
+        grid-template-columns: 1fr 1fr;
       }
     }
 
     @media (max-width: 640px) {
-      .editor-grid, .editor-meta-row, .quick-list-form {
+      .editor-grid, .editor-meta-row, .def-test-form-grid, .def-test-meta-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -782,62 +797,67 @@
       </div>
     </section>
 
-    <!-- LISTE REMPLISSABLE EN DESSOUS -->
+    <!-- DEF À TEST : LISTE REMPLISSABLE EN DESSOUS -->
     <section class="panel">
-      <div class="sub-card-title">
-        <span id="quickListTitle">Liste des défenses à remplir (Base sélectionnée)</span>
-        <span class="muted" id="quickListCount" style="margin:0;">0 ligne</span>
-      </div>
+      <div class="def-test-card">
+        <div class="sub-card-title">
+          <span id="defTestTitle">Def à test</span>
+          <span class="muted" id="defTestCount" style="margin:0;">0 def</span>
+        </div>
 
-      <div class="quick-list-form">
-        <div class="field-box">
-          <label class="field-label" for="quickMob1">Mob 1</label>
-          <select class="control" id="quickMob1"></select>
+        <div class="def-test-form-grid">
+          <div class="field-box">
+            <label class="field-label" for="testMob1">Monstre 1</label>
+            <select class="control" id="testMob1"></select>
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="testMob2">Monstre 2</label>
+            <select class="control" id="testMob2"></select>
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="testMob3">Monstre 3</label>
+            <select class="control" id="testMob3"></select>
+          </div>
         </div>
-        <div class="field-box">
-          <label class="field-label" for="quickMob2">Mob 2</label>
-          <select class="control" id="quickMob2"></select>
-        </div>
-        <div class="field-box">
-          <label class="field-label" for="quickMob3">Mob 3</label>
-          <select class="control" id="quickMob3"></select>
-        </div>
-        <div class="field-box">
-          <label class="field-label" for="quickMember">Membre</label>
-          <select class="control" id="quickMember"></select>
-        </div>
-        <div class="field-box">
-          <label class="field-label" for="quickNote">Note</label>
-          <input type="text" class="control" id="quickNote" placeholder="Note / runage..." />
-        </div>
-        <button type="button" class="btn btn-primary" id="btnAddQuickRow">Ajouter à la liste</button>
-      </div>
 
-      <div class="custom-def-table" id="quickDefsContainer"></div>
+        <div class="def-test-meta-grid">
+          <div class="field-box">
+            <label class="field-label" for="testMember">Membre assigné</label>
+            <select class="control" id="testMember"></select>
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="testNote">Note / Consigne (runage, tour, alternative...)</label>
+            <input type="text" class="control" id="testNote" placeholder="Ex. Violent/Will +140 spd, test tour..." />
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddTestDef">+ Ajouter à def à test</button>
+        </div>
+
+        <div class="def-test-items" id="defTestList"></div>
+      </div>
     </section>
   </main>
 
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v2";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v3";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
-    // Coordonnées calées sur la carte vide (QG et bases 1 à 12)[cite: 15]
+    // Coordonnées d'origine (QG en bas à gauche, bases 1 à 12 sur les nœuds de la carte)
     const DEFAULT_BASES = [
-      { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 18.2, y: 74.5, slotCount: 0 },
-      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 9.2, y: 50.8, slotCount: 5 },
-      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 26.2, y: 62.8, slotCount: 5 },
-      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 37.8, y: 81.8, slotCount: 5 },
-      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 36.8, y: 44.8, slotCount: 5 },
-      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 47.8, y: 63.8, slotCount: 5 },
-      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 18.8, y: 31.2, slotCount: 5 },
-      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 32.8, y: 27.2, slotCount: 5 },
-      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 46.8, y: 33.8, slotCount: 5 },
-      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 59.8, y: 40.8, slotCount: 5 },
-      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 60.8, y: 58.8, slotCount: 5 },
-      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 66.8, y: 75.8, slotCount: 5 },
-      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 55.8, y: 83.8, slotCount: 5 }
+      { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 18, y: 74, slotCount: 0 },
+      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 12.5, y: 54.5, slotCount: 5 },
+      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 28.5, y: 65.5, slotCount: 5 },
+      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 40.5, y: 80.5, slotCount: 5 },
+      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 39.5, y: 50.5, slotCount: 5 },
+      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 50.5, y: 66.5, slotCount: 5 },
+      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 21.5, y: 39.5, slotCount: 5 },
+      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 34.5, y: 35.5, slotCount: 5 },
+      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 48.5, y: 41.5, slotCount: 5 },
+      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 61.5, y: 47.5, slotCount: 5 },
+      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 62.5, y: 62.5, slotCount: 5 },
+      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 69.5, y: 76.5, slotCount: 5 },
+      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 58.5, y: 82.5, slotCount: 5 }
     ];
 
     const menu = document.querySelector(".menu-dropdown");
@@ -1168,9 +1188,8 @@
         const assignedCount = base.defenses.filter((d) => d.monsters.some(Boolean) || d.assignedMember).length;
         const tag = document.createElement("span");
         tag.className = "base-count-tag";
-        // Pas de limite sur le QG : affiche le nombre de defs actives / total sans plafond[cite: 15]
         tag.textContent = base.isHq || base.unlimitedSlots
-          ? `${assignedCount}/${base.defenses.length || "∞"}`
+          ? `${assignedCount}/∞`
           : `${assignedCount}/${base.defenses.length}`;
         btn.appendChild(tag);
 
@@ -1208,9 +1227,9 @@
         document.getElementById("mobSelect1"),
         document.getElementById("mobSelect2"),
         document.getElementById("mobSelect3"),
-        document.getElementById("quickMob1"),
-        document.getElementById("quickMob2"),
-        document.getElementById("quickMob3")
+        document.getElementById("testMob1"),
+        document.getElementById("testMob2"),
+        document.getElementById("testMob3")
       ];
       const optionsHtml =
         `<option value="">-- Aucun monstre --</option>` +
@@ -1229,7 +1248,7 @@
     function populateMemberSelect() {
       const selects = [
         document.getElementById("memberSelect"),
-        document.getElementById("quickMember")
+        document.getElementById("testMember")
       ];
       const names = Array.from(new Set(guildProfiles.map((p) => p.wizardName).filter(Boolean))).sort((a, b) =>
         a.localeCompare(b, "fr")
@@ -1262,7 +1281,7 @@
         `Défenses de ${base?.isHq ? "la base QG" : `la base ${base?.label}`} (${filtered.length}${suffixLimit})`;
 
       if (!filtered.length) {
-        listEl.innerHTML = `<p class="muted">Aucune défense dans cette base pour le moment. Clique sur "+ Ajouter défense" ou ajoute une ligne dans la liste en dessous.</p>`;
+        listEl.innerHTML = `<p class="muted">Aucune défense dans cette base pour le moment. Clique sur "+ Ajouter défense" ou ajoute une ligne dans "Def à test" en dessous.</p>`;
         return;
       }
 
@@ -1344,7 +1363,8 @@
       document.getElementById("btnResetSiege").disabled = !canEdit;
 
       if (!def) {
-        document.getElementById("editorTitle").textContent = "Aucun slot sélectionné";
+        document.getElementById("editorTitle").textContent =
+          base?.isHq ? "QG sans limite — Clique sur + Ajouter défense" : "Aucun slot sélectionné";
         return;
       }
 
@@ -1477,44 +1497,56 @@
       }
     }
 
-    function renderQuickList() {
+    function renderDefTestList() {
       const base = siegeState.bases[selectedBaseId];
-      const container = document.getElementById("quickDefsContainer");
-      const countEl = document.getElementById("quickListCount");
-      const titleEl = document.getElementById("quickListTitle");
+      const container = document.getElementById("defTestList");
+      const countEl = document.getElementById("defTestCount");
+      const titleEl = document.getElementById("defTestTitle");
 
-      titleEl.textContent = `Liste des défenses à remplir — ${base?.isHq ? "QG" : `Base ${base?.label}`}`;
+      titleEl.textContent = `Def à test — ${base?.isHq ? "QG" : `Base ${base?.label}`}`;
       const defs = base?.defenses || [];
-      countEl.textContent = `${defs.length} ligne${defs.length > 1 ? "s" : ""}`;
+      countEl.textContent = `${defs.length} def`;
 
       if (!defs.length) {
-        container.innerHTML = `<p class="muted">Aucune ligne enregistrée pour cette base. Utilise le formulaire ci-dessus pour en ajouter.</p>`;
+        container.innerHTML = `<p class="muted">Aucune def à test ajoutée pour cette base.</p>`;
         return;
       }
 
       container.innerHTML = defs
         .map((d, idx) => {
-          const mobNames = [0, 1, 2]
-            .map((i) => d.monsters?.[i]?.name || "—")
-            .join(" / ");
+          const thumbs = [0, 1, 2]
+            .map((i) => {
+              const mob = d.monsters?.[i];
+              if (mob?.imageUrl) {
+                return `<img class="mob-slot-thumb" src="${mob.imageUrl}" alt="${mob.name}" title="${mob.name}" />`;
+              }
+              return `<span class="mob-slot-thumb" title="Slot libre">+</span>`;
+            })
+            .join("");
+          const mobLabel = [0, 1, 2].map((i) => d.monsters?.[i]?.name || "—").join(" / ");
+
           return `
-            <div class="custom-def-row">
-              <div>
-                <strong>#${idx + 1}</strong> · <span>${mobNames}</span>
-                <span class="muted" style="margin-left:0.5rem;">Membre : ${d.assignedMember || "Non assigné"}</span>
-                ${d.note ? `<span class="muted" style="margin-left:0.5rem;">· ${d.note}</span>` : ""}
+            <div class="def-test-item">
+              <div class="mob-row">
+                ${thumbs}
+                <div>
+                  <strong>Def #${idx + 1}</strong> · <span>${mobLabel}</span>
+                  <div class="muted" style="margin:0.1rem 0 0;">
+                    Membre : ${d.assignedMember || "Non assigné"}${d.note ? ` · ${d.note}` : ""}
+                  </div>
+                </div>
               </div>
               <div class="toolbar">
-                <button type="button" class="btn" data-select-def="${d.id}">Sélectionner</button>
+                <button type="button" class="btn" data-edit-test="${d.id}">Éditer</button>
               </div>
             </div>
           `;
         })
         .join("");
 
-      container.querySelectorAll("[data-select-def]").forEach((btn) => {
+      container.querySelectorAll("[data-edit-test]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          selectedDefId = btn.getAttribute("data-select-def");
+          selectedDefId = btn.getAttribute("data-edit-test");
           renderDefensesList();
           renderEditor();
           renderMatcher();
@@ -1553,7 +1585,7 @@
       renderDefensesList();
       renderEditor();
       renderMatcher();
-      renderQuickList();
+      renderDefTestList();
     }
 
     function findCatalogMonster(idStr) {
@@ -1581,19 +1613,19 @@
       renderAll();
     });
 
-    document.getElementById("btnAddQuickRow").addEventListener("click", () => {
+    document.getElementById("btnAddTestDef").addEventListener("click", () => {
       if (!hasViceLeadRights()) {
-        showStatus("Droits vice-lead requis pour ajouter une ligne.");
+        showStatus("Droits vice-lead requis pour ajouter une def à test.");
         return;
       }
       const base = siegeState.bases[selectedBaseId];
       if (!base) return;
 
-      const m1 = findCatalogMonster(document.getElementById("quickMob1").value);
-      const m2 = findCatalogMonster(document.getElementById("quickMob2").value);
-      const m3 = findCatalogMonster(document.getElementById("quickMob3").value);
-      const member = document.getElementById("quickMember").value;
-      const note = document.getElementById("quickNote").value.trim();
+      const m1 = findCatalogMonster(document.getElementById("testMob1").value);
+      const m2 = findCatalogMonster(document.getElementById("testMob2").value);
+      const m3 = findCatalogMonster(document.getElementById("testMob3").value);
+      const member = document.getElementById("testMember").value;
+      const note = document.getElementById("testNote").value.trim();
 
       const newDef = {
         id: `${base.id}_def_${Date.now()}`,
@@ -1605,10 +1637,10 @@
       };
       base.defenses.push(newDef);
       selectedDefId = newDef.id;
-      document.getElementById("quickNote").value = "";
+      document.getElementById("testNote").value = "";
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
-      showStatus(`Défense ajoutée à ${base.isHq ? "QG" : `Base ${base.label}`}.`);
+      showStatus(`Def ajoutée à "Def à test" pour ${base.isHq ? "QG" : `Base ${base.label}`}.`);
     });
 
     document.getElementById("btnApplyDefense").addEventListener("click", () => {
