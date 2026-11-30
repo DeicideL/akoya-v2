@@ -524,62 +524,104 @@
       border: 1px solid rgba(255, 130, 146, 0.5);
     }
 
-    .pink-card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
-      border-bottom: 1px solid rgba(255, 190, 198, 0.16);
-      padding-bottom: 0.75rem;
+    .trio-board {
+      border: 1px solid rgba(255, 190, 198, 0.2);
+      border-radius: 10px;
+      background: rgba(10, 7, 8, 0.72);
+      overflow: hidden;
     }
 
     .trio-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.6rem;
-      flex: 1;
     }
 
     .trio-unit {
-      background: rgba(10, 7, 8, 0.65);
-      border: 1px solid rgba(255, 190, 198, 0.14);
-      border-radius: 8px;
-      padding: 0.5rem;
+      position: relative;
+      padding: 0.75rem 0.5rem 0.85rem;
+      border-right: 1px solid rgba(255, 190, 198, 0.16);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 0.3rem;
+      gap: 0.35rem;
+    }
+
+    .trio-unit:last-child {
+      border-right: none;
     }
 
     .trio-unit.owned {
-      border-color: rgba(110, 235, 155, 0.42);
+      background: rgba(24, 92, 48, 0.16);
     }
 
     .trio-unit.missing {
       opacity: 0.68;
-      border-color: rgba(255, 120, 136, 0.35);
     }
 
     .trio-unit img {
-      width: 50px;
-      height: 50px;
-      border-radius: 7px;
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
       object-fit: cover;
       background: #181214;
       border: 1px solid rgba(255, 190, 198, 0.22);
     }
 
     .trio-name {
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: #fff;
       line-height: 1.15;
     }
 
-    .trio-sub {
-      font-size: 0.74rem;
-      color: #c8b4b8;
+    .trio-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff9aa8;
+      min-height: 0.95rem;
+    }
+
+    .btn-toggle-details {
+      margin-top: 0.25rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 130, 150, 0.65);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-toggle-details:hover {
+      filter: brightness(1.15);
+      transform: scale(1.06);
+    }
+
+    .details-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid rgba(255, 190, 198, 0.16);
+    }
+
+    .details-drawer.open {
+      display: flex;
+    }
+
+    .drawer-info-box {
+      background: rgba(10, 7, 8, 0.58);
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
     }
 
     .btn-edit,
@@ -886,6 +928,7 @@
     let currentUserId = null;
     let canDeleteOffenses = false;
     let editingOffenseId = null;
+    const expandedCardIds = new Set();
 
     let availableBoxes = [];
     let selectedBoxKey = "";
@@ -1542,8 +1585,10 @@
       }
 
       visibleList.forEach(({ item, match }) => {
-        const isEditing = editingOffenseId !== null && String(editingOffenseId) === String(item.id);
+        const cardId = String(item.id);
+        const isEditing = editingOffenseId !== null && String(editingOffenseId) === cardId;
         const allowEdit = canEditOffense(item);
+        const isExpanded = expandedCardIds.has(cardId);
 
         const card = document.createElement("article");
         card.className = "pink-card";
@@ -1554,6 +1599,8 @@
         const trio = Array.isArray(item.monsters) ? item.monsters.slice(0, 3) : [];
         const trioHtml = trio
           .map((m, idx) => {
+            const isLast = idx === trio.length - 1;
+            const roleText = idx === 0 ? "Leader" : "";
             const ownedClass = match.hasBox
               ? (match.unitOwnedFlags[idx] ? "owned" : "missing")
               : "";
@@ -1561,7 +1608,14 @@
               <div class="trio-unit ${ownedClass}">
                 <img src="${m.imageUrl}" alt="${m.name}" />
                 <div class="trio-name">${m.name}</div>
-                <div class="trio-sub">${m.element} · ${m.stars}★</div>
+                <div class="trio-role">${roleText}</div>
+                ${
+                  isLast
+                    ? `<button type="button" class="btn-toggle-details" title="Afficher ou masquer les détails" aria-expanded="${isExpanded}">
+                        ${isExpanded ? "⌃" : "⌄"}
+                      </button>`
+                    : ""
+                }
               </div>
             `;
           })
@@ -1588,23 +1642,26 @@
               <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
             </div>
           </div>
-          <div class="pink-card-header">
+
+          <div class="trio-board">
             <div class="trio-row">${trioHtml}</div>
           </div>
-          <div class="card-display-body" style="${isEditing ? "display:none;" : ""}">
-            <div style="margin-bottom:0.65rem;">
+
+          <div class="details-drawer ${isExpanded && !isEditing ? "open" : ""}" style="${isEditing ? "display:none;" : ""}">
+            <div class="drawer-info-box">
               <div class="pink-section-title">Turn order</div>
-              <p class="pink-section-text display-turn-order"></p>
+              <p class="pink-section-text drawer-turn-order"></p>
             </div>
-            <div style="margin-bottom:0.65rem;">
+            <div class="drawer-info-box">
               <div class="pink-section-title">Runages joués</div>
-              <p class="pink-section-text display-runes"></p>
+              <p class="pink-section-text drawer-runes"></p>
             </div>
-            <div>
+            <div class="drawer-info-box">
               <div class="pink-section-title">Conseils pour la team</div>
-              <p class="pink-section-text display-tips"></p>
+              <p class="pink-section-text drawer-tips"></p>
             </div>
           </div>
+
           <form class="edit-form-box" style="${isEditing ? "" : "display:none;"}">
             <div>
               <label>Tag de l'offense</label>
@@ -1632,6 +1689,7 @@
               <button type="submit" class="btn-edit-save">Enregistrer</button>
             </div>
           </form>
+
           <div class="pink-footer">
             <div class="vote-group">
               <div class="like-box">
@@ -1647,10 +1705,26 @@
           </div>
         `;
 
-        card.querySelector(".display-turn-order").textContent = item.turnOrder || "-";
-        card.querySelector(".display-runes").textContent = item.runes || "";
-        card.querySelector(".display-tips").textContent = item.tips || "";
+        card.querySelector(".drawer-turn-order").textContent = item.turnOrder || "-";
+        card.querySelector(".drawer-runes").textContent = item.runes || "";
+        card.querySelector(".drawer-tips").textContent = item.tips || "";
         card.querySelector(".pink-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const toggleBtn = card.querySelector(".btn-toggle-details");
+        const drawerEl = card.querySelector(".details-drawer");
+        if (toggleBtn && drawerEl) {
+          toggleBtn.addEventListener("click", () => {
+            const nowOpen = !drawerEl.classList.contains("open");
+            drawerEl.classList.toggle("open", nowOpen);
+            toggleBtn.textContent = nowOpen ? "⌃" : "⌄";
+            toggleBtn.setAttribute("aria-expanded", String(nowOpen));
+            if (nowOpen) {
+              expandedCardIds.add(cardId);
+            } else {
+              expandedCardIds.delete(cardId);
+            }
+          });
+        }
 
         const editBtn = card.querySelector(".btn-edit");
         const editForm = card.querySelector(".edit-form-box");
@@ -1859,9 +1933,10 @@
                 headers: { Authorization: `Bearer ${token}` }
               });
               if (res.ok) {
-                if (String(editingOffenseId) === String(item.id)) {
+                if (String(editingOffenseId) === cardId) {
                   editingOffenseId = null;
                 }
+                expandedCardIds.delete(cardId);
                 await fetchOffenses();
                 return;
               }
@@ -1869,9 +1944,10 @@
               // Fallback local si route pas encore déployée
             }
 
-            if (String(editingOffenseId) === String(item.id)) {
+            if (String(editingOffenseId) === cardId) {
               editingOffenseId = null;
             }
+            expandedCardIds.delete(cardId);
             savedOffenses = savedOffenses.filter((o) => o.id !== item.id);
             saveLocalFallback(savedOffenses);
             renderOffenseCards();
