@@ -585,7 +585,6 @@
       color: #c7f9e3;
     }
 
-    /* Bloc "Def à test" inspiré du style éditeur / liste de la capture */
     .def-test-card {
       background: #0c0a0e;
       border: 1px solid rgba(255, 190, 198, 0.15);
@@ -840,24 +839,23 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v3";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v4";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
-    // Coordonnées d'origine (QG en bas à gauche, bases 1 à 12 sur les nœuds de la carte)
     const DEFAULT_BASES = [
       { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 18, y: 74, slotCount: 0 },
-      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 12.5, y: 54.5, slotCount: 5 },
-      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 28.5, y: 65.5, slotCount: 5 },
-      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 40.5, y: 80.5, slotCount: 5 },
-      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 39.5, y: 50.5, slotCount: 5 },
-      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 50.5, y: 66.5, slotCount: 5 },
-      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 21.5, y: 39.5, slotCount: 5 },
-      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 34.5, y: 35.5, slotCount: 5 },
-      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 48.5, y: 41.5, slotCount: 5 },
-      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 61.5, y: 47.5, slotCount: 5 },
-      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 62.5, y: 62.5, slotCount: 5 },
-      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 69.5, y: 76.5, slotCount: 5 },
-      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 58.5, y: 82.5, slotCount: 5 }
+      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 9, y: 51, slotCount: 5 },
+      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 26, y: 63, slotCount: 5 },
+      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 38, y: 82, slotCount: 5 },
+      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 37, y: 45, slotCount: 5 },
+      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 48, y: 64, slotCount: 5 },
+      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 19, y: 31, slotCount: 5 },
+      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 33, y: 27, slotCount: 5 },
+      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 47, y: 34, slotCount: 5 },
+      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 60, y: 41, slotCount: 5 },
+      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 61, y: 59, slotCount: 5 },
+      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 67, y: 76, slotCount: 5 },
+      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 56, y: 84, slotCount: 5 }
     ];
 
     const menu = document.querySelector(".menu-dropdown");
