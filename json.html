@@ -430,7 +430,7 @@
         <div>
           <h1 class="page-title">Box, Monstres montés &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
+            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40, y compris autel de scellement normal) et monstres possédés non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -693,7 +693,7 @@
     }
 
     function resolveMonsterMeta(unit) {
-      const masterId = Number(unit?.unit_master_id || unit?.master_id || 0);
+      const masterId = Number(unit?.unit_master_id || unit?.master_id || unit?.unit_id || 0);
       if (!masterId) return null;
 
       const attr = Number(unit?.attribute || 0);
@@ -744,19 +744,48 @@
       return `id_${masterId}__${elem}`;
     }
 
+    function isUnitSixStarMax(u) {
+      const stars = Number(u?.class ?? u?.stars ?? 0);
+      const level = Number(u?.unit_level ?? u?.level ?? 0);
+      return stars >= 6 && level >= 40;
+    }
+
+    function collectSealedNormalEntries(rawJson) {
+      const candidates = [
+        rawJson.unit_storage_normal_list,
+        rawJson.sealed_unit_list,
+        rawJson.storage_normal_list
+      ];
+      const items = [];
+      candidates.forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((entry) => {
+          if (!entry) return;
+          if (Array.isArray(entry.units)) {
+            entry.units.forEach((u) => items.push(u));
+          } else if (Array.isArray(entry.unit_list)) {
+            entry.unit_list.forEach((u) => items.push(u));
+          } else {
+            items.push(entry);
+          }
+        });
+      });
+      return items;
+    }
+
     function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
       const activeUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
       const storageUnits = Array.isArray(rawJson.unit_storage_list) ? rawJson.unit_storage_list : [];
-      const sealedNormalUnits = Array.isArray(rawJson.unit_storage_normal_list) ? rawJson.unit_storage_normal_list : [];
+      const sealedNormalEntries = collectSealedNormalEntries(rawJson);
       const sealedSummonedUnits = Array.isArray(rawJson.summoned_storage_list) ? rawJson.summoned_storage_list : [];
 
       const boxMap = new Map();
 
       const addUnit = (u, qty, forceSixStar) => {
-        const masterId = Number(u?.unit_master_id || u?.master_id || 0);
+        const masterId = Number(u?.unit_master_id || u?.master_id || u?.unit_id || 0);
         const count = Number(qty);
         if (!masterId || !Number.isFinite(count) || count <= 0) return;
 
@@ -768,9 +797,7 @@
         const natStars = Number(meta.natural_stars || 0);
         const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
-        const stars = Number(u?.class || 0);
-        const level = Number(u?.unit_level || 0);
-        const isSixStarMax = forceSixStar !== null ? Boolean(forceSixStar) : (stars === 6 && level === 40);
+        const isSixStarMax = forceSixStar !== null ? Boolean(forceSixStar) : isUnitSixStarMax(u);
         const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
 
         let entry = boxMap.get(key);
@@ -804,14 +831,25 @@
       };
 
       [...activeUnits, ...storageUnits].forEach((u) => {
-        if (u && typeof u.quantity === "number" && !u.unit_level) {
+        if (u && typeof u.quantity === "number" && !u.unit_level && !u.class) {
           addUnit(u, u.quantity, false);
         } else {
           addUnit(u, 1, null);
         }
       });
 
-      [...sealedNormalUnits, ...sealedSummonedUnits].forEach((s) => {
+      sealedNormalEntries.forEach((s) => {
+        const hasLevelOrClass = s && (s.unit_level !== undefined || s.class !== undefined || s.level !== undefined || s.stars !== undefined);
+        const q = Number(s?.quantity ?? 1);
+        const qty = q > 0 ? q : 1;
+        if (hasLevelOrClass && qty === 1) {
+          addUnit(s, 1, null);
+        } else {
+          addUnit(s, qty, isUnitSixStarMax(s) ? true : false);
+        }
+      });
+
+      sealedSummonedUnits.forEach((s) => {
         const q = Number(s?.quantity ?? 1);
         addUnit(s, q > 0 ? q : 1, false);
       });
