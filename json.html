@@ -792,6 +792,12 @@
       return `id_${masterId}__${elem}`;
     }
 
+    function isUnitSixStarMax(u) {
+      const stars = Number(u?.class ?? u?.stars ?? 0);
+      const level = Number(u?.unit_level ?? u?.level ?? 0);
+      return stars >= 6 && level >= 40;
+    }
+
     function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
@@ -803,7 +809,8 @@
 
       const boxMap = new Map();
 
-      const addUnit = (u, qty, forceSixStar) => {
+      const addUnit = (u, qty, options = {}) => {
+        const { forceSixStar = null, isSealedStorage = false } = options;
         const masterId = Number(u?.unit_master_id || u?.master_id || 0);
         const count = Number(qty);
         if (!masterId || !Number.isFinite(count) || count <= 0) return;
@@ -816,9 +823,7 @@
         const natStars = Number(meta.natural_stars || 0);
         const imgUrl = meta.image_filename ? `${SWARFARM_IMG}${meta.image_filename}` : "logo.png";
 
-        const stars = Number(u?.class || 0);
-        const level = Number(u?.unit_level || 0);
-        const isSixStarMax = forceSixStar !== null ? Boolean(forceSixStar) : (stars === 6 && level === 40);
+        const isSixStarMax = forceSixStar !== null ? Boolean(forceSixStar) : isUnitSixStarMax(u);
         const isAwakened = String(masterId).length >= 5 && String(masterId)[3] !== "0";
 
         let entry = boxMap.get(key);
@@ -832,6 +837,7 @@
             imageUrl: imgUrl,
             totalCount: 0,
             readyCount: 0,
+            sealedCount: 0,
             unbuiltCount: 0
           };
           boxMap.set(key, entry);
@@ -844,7 +850,9 @@
         }
 
         entry.totalCount += count;
-        if (isSixStarMax) {
+        if (isSealedStorage) {
+          entry.sealedCount += count;
+        } else if (isSixStarMax) {
           entry.readyCount += count;
         } else {
           entry.unbuiltCount += count;
@@ -853,15 +861,20 @@
 
       [...activeUnits, ...storageUnits].forEach((u) => {
         if (u && typeof u.quantity === "number" && !u.unit_level) {
-          addUnit(u, u.quantity, false);
+          addUnit(u, u.quantity, { forceSixStar: false, isSealedStorage: false });
         } else {
-          addUnit(u, 1, null);
+          addUnit(u, 1, { forceSixStar: null, isSealedStorage: false });
         }
       });
 
-      [...sealedNormalUnits, ...sealedSummonedUnits].forEach((s) => {
+      sealedNormalUnits.forEach((s) => {
         const q = Number(s?.quantity ?? 1);
-        addUnit(s, q > 0 ? q : 1, false);
+        addUnit(s, q > 0 ? q : 1, { forceSixStar: false, isSealedStorage: true });
+      });
+
+      sealedSummonedUnits.forEach((s) => {
+        const q = Number(s?.quantity ?? 1);
+        addUnit(s, q > 0 ? q : 1, { forceSixStar: false, isSealedStorage: false });
       });
 
       const allEntries = Array.from(boxMap.values()).filter((m) => m.totalCount > 0);
@@ -1040,11 +1053,15 @@
 
       grid.innerHTML = safeList
         .map((m) => {
-          const val = Number(m[countField] ?? m.readyCount ?? m.totalCount ?? 0);
-          const pillHtml = showNumber && val > 1 ? `<span class="mob-count-pill">${prefix}${val}</span>` : "";
+          const readyVal = Number(m.readyCount ?? 0);
+          const totalVal = Number(m.totalCount ?? readyVal);
+          const sealedVal = Number(m.sealedCount ?? 0);
+          const pillVal = Number(m[countField] ?? (readyVal > 0 ? readyVal : totalVal));
+          const pillHtml = showNumber && pillVal > 1 ? `<span class="mob-count-pill">${prefix}${pillVal}</span>` : "";
+          const sealedInfo = sealedVal > 0 ? ` · Scellé normal: ${sealedVal}` : "";
           const label = showNumber
-            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés (6★40): ${m.readyCount || 0} / Total: ${m.totalCount || val}`
-            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté`;
+            ? `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Montés (6★40): ${readyVal} / Total: ${totalVal}${sealedInfo}`
+            : `${m.name || "Monstre"} (${m.element || "?"}) — ${m.naturalStars || "?"}★ nat — Non monté (Box/Scellé: ${totalVal})`;
 
           return `
             <div class="mob-badge" title="${label}">
