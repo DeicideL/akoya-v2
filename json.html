@@ -430,7 +430,7 @@
         <div>
           <h1 class="page-title">Box, Monstres montés &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
+            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40) et monstres possédés non montés (1★ à 5★ nat) — triés par famille.
           </p>
         </div>
         <div class="upload-bar">
@@ -532,6 +532,7 @@
     });
 
     const NON_PLAYABLE_PREFIXES = ["angelmon", "king angelmon", "devilmon", "rainbowmon", "super angelmon"];
+    const ELEMENT_ORDER = { fire: 1, water: 2, wind: 3, light: 4, dark: 5 };
 
     let swCatalogById = new Map();
     let currentParsedPayload = null;
@@ -621,6 +622,53 @@
     function isNonPlayableName(name) {
       const n = normalizeName(name);
       return NON_PLAYABLE_PREFIXES.some((p) => n.startsWith(p));
+    }
+
+    function getMonsterFamilyKey(monster) {
+      const img = String(monster?.imageUrl || monster?.image_filename || "");
+      const iconMatch = img.match(/unit_icon_(\d+)_/i);
+      if (iconMatch) {
+        return `icon_${iconMatch[1].padStart(4, "0")}`;
+      }
+
+      const masterId = Number(monster?.unit_master_id || monster?.id || 0);
+      if (masterId > 0) {
+        const s = String(masterId);
+        if (s.length >= 5) {
+          return `fam_${s.slice(0, -2)}`;
+        }
+        return `fam_${s}`;
+      }
+
+      const cleanName = normalizeName(monster?.name || "monstre")
+        .replace(/\b(fire|water|wind|light|dark|feu|eau|vent|lumiere|lumière|tenebres|ténèbres)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return `name_${cleanName || "monstre"}`;
+    }
+
+    function compareByFamily(a, b, preferUnbuiltStars = false) {
+      const famA = getMonsterFamilyKey(a);
+      const famB = getMonsterFamilyKey(b);
+      if (famA !== famB) {
+        return famA.localeCompare(famB, "en", { numeric: true });
+      }
+
+      if (preferUnbuiltStars) {
+        const starsA = Number(a?.naturalStars ?? a?.natural_stars ?? 0);
+        const starsB = Number(b?.naturalStars ?? b?.natural_stars ?? 0);
+        if (starsA !== starsB) return starsB - starsA;
+      }
+
+      const elemA = ELEMENT_ORDER[normalizeName(a?.element)] ?? 99;
+      const elemB = ELEMENT_ORDER[normalizeName(b?.element)] ?? 99;
+      if (elemA !== elemB) return elemA - elemB;
+
+      const qtyDiff =
+        (Number(b?.readyCount ?? b?.totalCount ?? 0) - Number(a?.readyCount ?? a?.totalCount ?? 0));
+      if (qtyDiff !== 0) return qtyDiff;
+
+      return String(a?.name || "").localeCompare(String(b?.name || ""), "fr");
     }
 
     async function loadSession() {
@@ -819,31 +867,26 @@
       const allEntries = Array.from(boxMap.values()).filter((m) => m.totalCount > 0);
       const isElem = (el) => ["fire", "water", "wind"].includes(el);
       const isLD = (el) => ["light", "dark"].includes(el);
-      const sortByReadyDesc = (a, b) =>
-        (b.readyCount - a.readyCount) ||
-        (b.totalCount - a.totalCount) ||
-        a.name.localeCompare(b.name, "fr");
-      const sortByTotalDesc = (a, b) => b.totalCount - a.totalCount || a.name.localeCompare(b.name, "fr");
 
       const allNat5Elem = allEntries
         .filter((m) => m.naturalStars === 5 && isElem(m.element))
-        .sort(sortByTotalDesc);
+        .sort((a, b) => compareByFamily(a, b, false));
 
       const allNat5LD = allEntries
         .filter((m) => m.naturalStars === 5 && isLD(m.element))
-        .sort(sortByTotalDesc);
+        .sort((a, b) => compareByFamily(a, b, false));
 
       const builtNat4ElemAll = allEntries
         .filter((m) => m.readyCount >= 1 && m.naturalStars === 4 && isElem(m.element))
-        .sort(sortByReadyDesc);
+        .sort((a, b) => compareByFamily(a, b, false));
 
       const builtNat4LDAll = allEntries
         .filter((m) => m.readyCount >= 1 && m.naturalStars === 4 && isLD(m.element))
-        .sort(sortByReadyDesc);
+        .sort((a, b) => compareByFamily(a, b, false));
 
       const builtNat23All = allEntries
         .filter((m) => m.readyCount >= 1 && (m.naturalStars === 2 || m.naturalStars === 3))
-        .sort(sortByReadyDesc);
+        .sort((a, b) => compareByFamily(a, b, false));
 
       const builtNat4ElemDoubles = builtNat4ElemAll.filter((m) => m.readyCount >= 2);
       const builtNat4LDDoubles = builtNat4LDAll.filter((m) => m.readyCount >= 2);
@@ -851,7 +894,7 @@
 
       const unbuiltAllMonsters = allEntries
         .filter((m) => m.unbuiltCount > 0 && m.totalCount > 0 && m.naturalStars >= 1 && m.naturalStars <= 5)
-        .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name, "fr"));
+        .sort((a, b) => compareByFamily(a, b, true));
 
       const nowIso = new Date().toISOString();
       const jsonDate = fileLastModified ? new Date(fileLastModified).toISOString() : nowIso;
@@ -905,8 +948,12 @@
     }
 
     function deriveBuiltListFromProfile(rawProfile, ov, allKey, doublesKey, predicateFn) {
-      if (Array.isArray(rawProfile?.[allKey])) return rawProfile[allKey];
-      if (Array.isArray(ov?.[allKey])) return ov[allKey];
+      if (Array.isArray(rawProfile?.[allKey])) {
+        return [...rawProfile[allKey]].sort((a, b) => compareByFamily(a, b, false));
+      }
+      if (Array.isArray(ov?.[allKey])) {
+        return [...ov[allKey]].sort((a, b) => compareByFamily(a, b, false));
+      }
 
       const sourceList = Array.isArray(rawProfile?.allMonsters)
         ? rawProfile.allMonsters
@@ -917,14 +964,15 @@
       if (Array.isArray(sourceList) && sourceList.length > 0) {
         return sourceList
           .filter((m) => Number(m?.readyCount ?? 0) >= 1 && predicateFn(m))
-          .sort((a, b) =>
-            (Number(b?.readyCount ?? 0) - Number(a?.readyCount ?? 0)) ||
-            String(a?.name || "").localeCompare(String(b?.name || ""), "fr")
-          );
+          .sort((a, b) => compareByFamily(a, b, false));
       }
 
-      if (Array.isArray(rawProfile?.[doublesKey])) return rawProfile[doublesKey];
-      if (Array.isArray(ov?.[doublesKey])) return ov[doublesKey];
+      if (Array.isArray(rawProfile?.[doublesKey])) {
+        return [...rawProfile[doublesKey]].sort((a, b) => compareByFamily(a, b, false));
+      }
+      if (Array.isArray(ov?.[doublesKey])) {
+        return [...ov[doublesKey]].sort((a, b) => compareByFamily(a, b, false));
+      }
       return [];
     }
 
@@ -934,14 +982,18 @@
       const isElem = (el) => ["fire", "water", "wind"].includes(String(el || "").toLowerCase());
       const isLD = (el) => ["light", "dark"].includes(String(el || "").toLowerCase());
 
+      const rawAllN5Elem = Array.isArray(rawProfile.allNat5Elem) ? rawProfile.allNat5Elem : (ov.allNat5Elem || []);
+      const rawAllN5LD = Array.isArray(rawProfile.allNat5LD) ? rawProfile.allNat5LD : (ov.allNat5LD || []);
+      const rawUnbuilt = Array.isArray(rawProfile.unbuiltAllMonsters) ? rawProfile.unbuiltAllMonsters : (ov.unbuiltAllMonsters || []);
+
       return {
         ...rawProfile,
         wizardName: rawProfile.wizardName || ov.wizardName || "Invocateur",
         fileName: rawProfile.fileName || ov.fileName || "—",
         jsonDate: rawProfile.jsonDate || ov.jsonDate || rawProfile.updatedAt || ov.updatedAt,
         updatedAt: rawProfile.updatedAt || ov.updatedAt,
-        allNat5Elem: Array.isArray(rawProfile.allNat5Elem) ? rawProfile.allNat5Elem : (ov.allNat5Elem || []),
-        allNat5LD: Array.isArray(rawProfile.allNat5LD) ? rawProfile.allNat5LD : (ov.allNat5LD || []),
+        allNat5Elem: [...rawAllN5Elem].sort((a, b) => compareByFamily(a, b, false)),
+        allNat5LD: [...rawAllN5LD].sort((a, b) => compareByFamily(a, b, false)),
         builtNat4ElemAll: deriveBuiltListFromProfile(
           rawProfile,
           ov,
@@ -966,7 +1018,7 @@
             return nat === 2 || nat === 3;
           }
         ),
-        unbuiltAllMonsters: Array.isArray(rawProfile.unbuiltAllMonsters) ? rawProfile.unbuiltAllMonsters : (ov.unbuiltAllMonsters || [])
+        unbuiltAllMonsters: [...rawUnbuilt].sort((a, b) => compareByFamily(a, b, true))
       };
     }
 
