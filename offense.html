@@ -504,6 +504,13 @@
       flex-wrap: wrap;
     }
 
+    .pink-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
     .offense-tag-badge {
       display: inline-block;
       padding: 0.25rem 0.65rem;
@@ -575,20 +582,95 @@
       color: #c8b4b8;
     }
 
-    .btn-delete {
+    .btn-edit,
+    .btn-delete,
+    .btn-edit-save,
+    .btn-edit-cancel {
       padding: 0.35rem 0.65rem;
       border-radius: 6px;
-      border: 1px solid rgba(255, 120, 136, 0.4);
-      background: rgba(107, 15, 26, 0.45);
-      color: #f5f1f2;
       font-weight: 700;
       font-size: 0.78rem;
       cursor: pointer;
-      flex-shrink: 0;
+    }
+
+    .btn-edit {
+      border: 1px solid rgba(255, 190, 198, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f5f1f2;
+    }
+
+    .btn-edit:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 190, 198, 0.6);
+    }
+
+    .btn-delete {
+      border: 1px solid rgba(255, 120, 136, 0.4);
+      background: rgba(107, 15, 26, 0.45);
+      color: #f5f1f2;
     }
 
     .btn-delete:hover {
       background: rgba(130, 20, 34, 0.75);
+    }
+
+    .edit-form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: rgba(8, 6, 7, 0.78);
+      border: 1px solid rgba(255, 130, 146, 0.32);
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
+
+    .edit-form-box label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ff9aa8;
+      margin-bottom: 0.25rem;
+    }
+
+    .edit-form-box input,
+    .edit-form-box select,
+    .edit-form-box textarea {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.86rem;
+    }
+
+    .edit-form-box textarea {
+      min-height: 115px;
+    }
+
+    .edit-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-edit-save {
+      border: 1px solid rgba(255, 130, 150, 0.65);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+    }
+
+    .btn-edit-save:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-edit-cancel {
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .btn-edit-cancel:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .pink-section-title {
@@ -803,6 +885,7 @@
     let currentDiscordUser = null;
     let currentUserId = null;
     let canDeleteOffenses = false;
+    let editingOffenseId = null;
 
     let availableBoxes = [];
     let selectedBoxKey = "";
@@ -1009,6 +1092,34 @@
       } catch {
         // Ignore en cas d'erreur réseau
       }
+    }
+
+    function canEditOffense(item) {
+      if (!item) return false;
+      if (canDeleteOffenses) return true;
+
+      const ownerIds = [
+        item.authorId,
+        item.userId,
+        item.createdById,
+        item.createdBy
+      ]
+        .map((v) => (v == null ? "" : String(v).trim()))
+        .filter(Boolean);
+
+      if (currentUserId && ownerIds.includes(String(currentUserId))) {
+        return true;
+      }
+
+      const ownerNames = [item.author, item.username]
+        .map((v) => normalizeStr(v))
+        .filter(Boolean);
+
+      if (currentDiscordUser && ownerNames.includes(normalizeStr(currentDiscordUser))) {
+        return true;
+      }
+
+      return false;
     }
 
     function normalizeStr(v) {
@@ -1270,6 +1381,60 @@
       renderOffenseCards();
     }
 
+    async function saveOffenseEdits(offenseId, patchData) {
+      const token = getAuthToken();
+      if (!token) {
+        alert("Connexion Discord requise pour modifier une fiche.");
+        return false;
+      }
+
+      const encodedId = encodeURIComponent(offenseId);
+      const requestInit = {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(patchData)
+      };
+
+      try {
+        let res = await fetch(`${AUTH_API}/api/siege-offenses/${encodedId}`, {
+          method: "PATCH",
+          ...requestInit
+        });
+        if (res.status === 404 || res.status === 405) {
+          res = await fetch(`${AUTH_API}/api/siege-offenses/${encodedId}`, {
+            method: "PUT",
+            ...requestInit
+          });
+        }
+        if (res.ok) {
+          editingOffenseId = null;
+          await fetchOffenses();
+          return true;
+        }
+        if (res.status === 401 || res.status === 403) {
+          alert("Tu n'as pas l'autorisation de modifier cette fiche.");
+          return false;
+        }
+      } catch {
+        // Repli local si route pas encore déployée
+      }
+
+      savedOffenses = savedOffenses.map((o) => {
+        if (String(o.id) !== String(offenseId)) return o;
+        return {
+          ...o,
+          ...patchData,
+          updatedAt: new Date().toISOString()
+        };
+      });
+      saveLocalFallback(savedOffenses);
+      editingOffenseId = null;
+      renderOffenseCards();
+      return true;
+    }
+
     function populateSlotSelect(slotIndex, filterText = "") {
       const selectEl = document.getElementById(`swSelect${slotIndex}`);
       const previousVal = selectEl.value;
@@ -1377,6 +1542,9 @@
       }
 
       visibleList.forEach(({ item, match }) => {
+        const isEditing = editingOffenseId !== null && String(editingOffenseId) === String(item.id);
+        const allowEdit = canEditOffense(item);
+
         const card = document.createElement("article");
         card.className = "pink-card";
         if (match.hasBox && match.isComplete) {
@@ -1415,23 +1583,55 @@
               ${tagBadgeHtml}
               ${matchBadgeHtml}
             </div>
-            <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            <div class="pink-card-actions">
+              <button type="button" class="btn-edit" data-id="${item.id}">${isEditing ? "Fermer" : "Modifier"}</button>
+              <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
+            </div>
           </div>
           <div class="pink-card-header">
             <div class="trio-row">${trioHtml}</div>
           </div>
-          <div>
-            <div class="pink-section-title">Turn order</div>
-            <p class="pink-section-text"></p>
+          <div class="card-display-body" style="${isEditing ? "display:none;" : ""}">
+            <div style="margin-bottom:0.65rem;">
+              <div class="pink-section-title">Turn order</div>
+              <p class="pink-section-text display-turn-order"></p>
+            </div>
+            <div style="margin-bottom:0.65rem;">
+              <div class="pink-section-title">Runages joués</div>
+              <p class="pink-section-text display-runes"></p>
+            </div>
+            <div>
+              <div class="pink-section-title">Conseils pour la team</div>
+              <p class="pink-section-text display-tips"></p>
+            </div>
           </div>
-          <div>
-            <div class="pink-section-title">Runages joués</div>
-            <p class="pink-section-text"></p>
-          </div>
-          <div>
-            <div class="pink-section-title">Conseils pour la team</div>
-            <p class="pink-section-text"></p>
-          </div>
+          <form class="edit-form-box" style="${isEditing ? "" : "display:none;"}">
+            <div>
+              <label>Tag de l'offense</label>
+              <select class="edit-tag-select">
+                <option value="cleave">cleave</option>
+                <option value="cleave cc">cleave cc</option>
+                <option value="bruiser">bruiser</option>
+                <option value="snipe">snipe</option>
+              </select>
+            </div>
+            <div>
+              <label>Turn order</label>
+              <input type="text" class="edit-turn-order" required />
+            </div>
+            <div>
+              <label>Runages joués</label>
+              <textarea class="edit-runes" required></textarea>
+            </div>
+            <div>
+              <label>Conseils pour la team</label>
+              <textarea class="edit-tips" required></textarea>
+            </div>
+            <div class="edit-actions-row">
+              <button type="button" class="btn-edit-cancel">Annuler</button>
+              <button type="submit" class="btn-edit-save">Enregistrer</button>
+            </div>
+          </form>
           <div class="pink-footer">
             <div class="vote-group">
               <div class="like-box">
@@ -1447,11 +1647,67 @@
           </div>
         `;
 
-        const sections = card.querySelectorAll(".pink-section-text");
-        sections[0].textContent = item.turnOrder || "-";
-        sections[1].textContent = item.runes || "";
-        sections[2].textContent = item.tips || "";
+        card.querySelector(".display-turn-order").textContent = item.turnOrder || "-";
+        card.querySelector(".display-runes").textContent = item.runes || "";
+        card.querySelector(".display-tips").textContent = item.tips || "";
         card.querySelector(".pink-author").textContent = `Par ${item.author || "Anonyme"}`;
+
+        const editBtn = card.querySelector(".btn-edit");
+        const editForm = card.querySelector(".edit-form-box");
+        const editTagSelect = card.querySelector(".edit-tag-select");
+        const editTurnOrder = card.querySelector(".edit-turn-order");
+        const editRunes = card.querySelector(".edit-runes");
+        const editTips = card.querySelector(".edit-tips");
+        const editCancelBtn = card.querySelector(".btn-edit-cancel");
+
+        if (!allowEdit) {
+          editBtn.style.display = "none";
+        } else {
+          if (item.tag && ![...editTagSelect.options].some((o) => o.value === item.tag)) {
+            const customOpt = document.createElement("option");
+            customOpt.value = item.tag;
+            customOpt.textContent = item.tag;
+            editTagSelect.appendChild(customOpt);
+          }
+          editTagSelect.value = item.tag || "cleave";
+          editTurnOrder.value = item.turnOrder || "";
+          editRunes.value = item.runes || "";
+          editTips.value = item.tips || "";
+
+          editBtn.addEventListener("click", () => {
+            if (isEditing) {
+              editingOffenseId = null;
+            } else {
+              editingOffenseId = item.id;
+            }
+            renderOffenseCards();
+          });
+
+          editCancelBtn.addEventListener("click", () => {
+            editingOffenseId = null;
+            renderOffenseCards();
+          });
+
+          editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const updatedTag = editTagSelect.value.trim();
+            const updatedTurnOrder = editTurnOrder.value.trim();
+            const updatedRunes = editRunes.value.trim();
+            const updatedTips = editTips.value.trim();
+
+            if (!updatedTag || !updatedTurnOrder || !updatedRunes || !updatedTips) {
+              alert("Merci de remplir tous les champs de la fiche.");
+              return;
+            }
+
+            await saveOffenseEdits(item.id, {
+              tag: updatedTag,
+              turnOrder: updatedTurnOrder,
+              runes: updatedRunes,
+              tips: updatedTips
+            });
+          });
+        }
 
         const likedIds = extractVoterIds(item.likedBy);
         const isLiked = Boolean(currentUserId && likedIds.includes(currentUserId));
@@ -1603,6 +1859,9 @@
                 headers: { Authorization: `Bearer ${token}` }
               });
               if (res.ok) {
+                if (String(editingOffenseId) === String(item.id)) {
+                  editingOffenseId = null;
+                }
                 await fetchOffenses();
                 return;
               }
@@ -1610,6 +1869,9 @@
               // Fallback local si route pas encore déployée
             }
 
+            if (String(editingOffenseId) === String(item.id)) {
+              editingOffenseId = null;
+            }
             savedOffenses = savedOffenses.filter((o) => o.id !== item.id);
             saveLocalFallback(savedOffenses);
             renderOffenseCards();
