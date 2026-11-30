@@ -375,10 +375,100 @@
       filter: brightness(1.12);
     }
 
+    .filter-toolbar {
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
     .search-bar-wrap {
       display: flex;
       gap: 0.75rem;
       align-items: center;
+    }
+
+    .matcher-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .matcher-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .matcher-box-select {
+      width: auto;
+      min-width: 220px;
+      padding: 0.52rem 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-matcher {
+      padding: 0.56rem 1.05rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 130, 150, 0.55);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-matcher:hover {
+      background: rgba(122, 18, 32, 0.55);
+      border-color: rgba(255, 130, 150, 0.8);
+    }
+
+    .btn-matcher.active {
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      border-color: rgba(255, 150, 168, 0.95);
+      box-shadow: 0 0 0 1px rgba(255, 130, 150, 0.35);
+    }
+
+    .matcher-status {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .match-badge.ok {
+      color: #b7ffcf;
+      background: rgba(18, 92, 46, 0.55);
+      border: 1px solid rgba(90, 235, 138, 0.45);
+    }
+
+    .match-badge.missing {
+      color: #ffd0d7;
+      background: rgba(110, 18, 30, 0.55);
+      border: 1px solid rgba(255, 120, 136, 0.4);
+    }
+
+    .pink-card.match-ready {
+      border-color: rgba(110, 235, 155, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(110, 235, 155, 0.18);
     }
 
     .pink-grid {
@@ -404,6 +494,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pink-card-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       flex-wrap: wrap;
     }
 
@@ -446,6 +543,15 @@
       align-items: center;
       text-align: center;
       gap: 0.3rem;
+    }
+
+    .trio-unit.owned {
+      border-color: rgba(110, 235, 155, 0.42);
+    }
+
+    .trio-unit.missing {
+      opacity: 0.68;
+      border-color: rgba(255, 120, 136, 0.35);
     }
 
     .trio-unit img {
@@ -667,8 +773,21 @@
       </form>
     </section>
 
-    <div class="search-bar-wrap">
-      <input type="text" id="offenseSearchInput" placeholder="Rechercher une offense siège (monstre, tag, turn order, rune, conseil, auteur)..." />
+    <div class="filter-toolbar">
+      <div class="search-bar-wrap">
+        <input type="text" id="offenseSearchInput" placeholder="Rechercher une offense siège (monstre, tag, turn order, rune, conseil, auteur)..." />
+      </div>
+      <div class="matcher-controls">
+        <div class="matcher-left">
+          <button type="button" id="btnMatcherBox" class="btn-matcher" aria-pressed="false">
+            Matcher avec la box
+          </button>
+          <select id="matcherBoxSelect" class="matcher-box-select" aria-label="Choisir une box pour le matcher">
+            <option value="">-- Aucune box chargée --</option>
+          </select>
+        </div>
+        <span id="matcherStatus" class="matcher-status">Box non chargée</span>
+      </div>
     </div>
 
     <section class="pink-grid" id="offenseGrid"></section>
@@ -685,6 +804,10 @@
     let currentUserId = null;
     let canDeleteOffenses = false;
 
+    let availableBoxes = [];
+    let selectedBoxKey = "";
+    let matcherFilterEnabled = false;
+
     const slotsGrid = document.getElementById("slotsGrid");
     const siegeForm = document.getElementById("siegeForm");
     const runesInput = document.getElementById("runesInput");
@@ -695,6 +818,9 @@
     const tagDropdown = document.getElementById("tagDropdown");
     const tagSelectedLabel = document.getElementById("tagSelectedLabel");
     const tagInput = document.getElementById("tagInput");
+    const btnMatcherBox = document.getElementById("btnMatcherBox");
+    const matcherBoxSelect = document.getElementById("matcherBoxSelect");
+    const matcherStatus = document.getElementById("matcherStatus");
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -857,7 +983,12 @@
     }
 
     function getAuthToken() {
-      return localStorage.getItem("akoya_token") || "";
+      return (
+        localStorage.getItem("akoya_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("akoya_token") ||
+        ""
+      );
     }
 
     async function loadCurrentDiscordUser() {
@@ -877,6 +1008,235 @@
         }
       } catch {
         // Ignore en cas d'erreur réseau
+      }
+    }
+
+    function normalizeStr(v) {
+      return String(v || "").trim().toLowerCase();
+    }
+
+    function buildOwnedCountsFromProfile(rawProfile) {
+      const countsById = new Map();
+      const countsByNameElem = new Map();
+      const countsByName = new Map();
+
+      const addCount = (entry) => {
+        if (!entry || typeof entry !== "object") return;
+        const qty = Math.max(
+          1,
+          Number(entry.totalCount ?? entry.count ?? entry.quantity ?? entry.readyCount ?? 1)
+        );
+        const idNum = Number(entry.id || entry.unit_master_id || 0);
+        const nameNorm = normalizeStr(entry.name);
+        const elemNorm = normalizeStr(entry.element);
+
+        if (idNum > 0) {
+          countsById.set(idNum, (countsById.get(idNum) || 0) + qty);
+        }
+        if (nameNorm && elemNorm) {
+          const k = `${nameNorm}__${elemNorm}`;
+          countsByNameElem.set(k, Math.max(countsByNameElem.get(k) || 0, qty));
+        }
+        if (nameNorm) {
+          countsByName.set(nameNorm, Math.max(countsByName.get(nameNorm) || 0, qty));
+        }
+      };
+
+      const ov = rawProfile?.overview && typeof rawProfile.overview === "object" ? rawProfile.overview : {};
+      if (rawProfile?.boxMap && typeof rawProfile.boxMap === "object") {
+        Object.values(rawProfile.boxMap).forEach(addCount);
+      }
+      if (Array.isArray(rawProfile?.allMonsters)) {
+        rawProfile.allMonsters.forEach(addCount);
+      }
+      ["allNat5Elem", "allNat5LD", "builtNat4ElemDoubles", "builtNat4LDDoubles", "builtNat23AllDoubles", "unbuiltAllMonsters"].forEach(
+        (listKey) => {
+          if (Array.isArray(rawProfile?.[listKey])) rawProfile[listKey].forEach(addCount);
+          if (Array.isArray(ov?.[listKey])) ov[listKey].forEach(addCount);
+        }
+      );
+
+      return { countsById, countsByNameElem, countsByName };
+    }
+
+    function getOwnedQuantityForMonster(boxCounts, monster) {
+      if (!boxCounts || !monster) return 0;
+      const idNum = Number(monster.id || monster.unit_master_id || 0);
+      const nameNorm = normalizeStr(monster.name);
+      const elemNorm = normalizeStr(monster.element);
+
+      if (idNum > 0 && boxCounts.countsById.has(idNum)) {
+        return boxCounts.countsById.get(idNum);
+      }
+      if (nameNorm && elemNorm) {
+        const k = `${nameNorm}__${elemNorm}`;
+        if (boxCounts.countsByNameElem.has(k)) {
+          return boxCounts.countsByNameElem.get(k);
+        }
+      }
+      if (nameNorm && boxCounts.countsByName.has(nameNorm)) {
+        return boxCounts.countsByName.get(nameNorm);
+      }
+      return 0;
+    }
+
+    function loadLocalBoxCandidates() {
+      const candidates = [];
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith("akoya_my_box_profile")) continue;
+          const raw = JSON.parse(localStorage.getItem(k) || "null");
+          if (!raw || typeof raw !== "object") continue;
+          const name = raw.wizardName || raw.overview?.wizardName || "Box locale";
+          candidates.push({
+            key: `local::${k}::${name}`,
+            label: `${name} (Local)`,
+            source: "local",
+            updatedAt: raw.updatedAt || raw.jsonDate || "",
+            profile: raw
+          });
+        }
+      } catch {
+        // Ignore
+      }
+      return candidates;
+    }
+
+    async function loadBoxesForMatcher() {
+      const localBoxes = loadLocalBoxCandidates();
+      let remoteBoxes = [];
+
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
+        if (res.ok) {
+          const rawData = await res.json();
+          const list = Array.isArray(rawData)
+            ? rawData
+            : Array.isArray(rawData?.profiles)
+              ? rawData.profiles
+              : Array.isArray(rawData?.data)
+                ? rawData.data
+                : [];
+          remoteBoxes = list.map((p, idx) => {
+            const name = p.wizardName || p.overview?.wizardName || p.fileName || `Profil ${idx + 1}`;
+            return {
+              key: `remote::${name}::${idx}`,
+              label: `${name} (GitHub)`,
+              source: "remote",
+              updatedAt: p.updatedAt || p.overview?.updatedAt || "",
+              profile: p
+            };
+          });
+        }
+      } catch {
+        // Ignore si hors ligne
+      }
+
+      availableBoxes = [...localBoxes, ...remoteBoxes];
+
+      if (!availableBoxes.length) {
+        matcherBoxSelect.innerHTML = `<option value="">-- Aucune box chargée --</option>`;
+        selectedBoxKey = "";
+        matcherStatus.textContent = "Aucune box disponible (importe un JSON dans Json)";
+        return;
+      }
+
+      const prevKey = selectedBoxKey;
+      matcherBoxSelect.innerHTML = availableBoxes
+        .map((b) => `<option value="${b.key}">${b.label}</option>`)
+        .join("");
+
+      if (prevKey && availableBoxes.some((b) => b.key === prevKey)) {
+        selectedBoxKey = prevKey;
+      } else if (localBoxes.length > 0) {
+        selectedBoxKey = localBoxes[0].key;
+      } else {
+        selectedBoxKey = availableBoxes[0].key;
+      }
+      matcherBoxSelect.value = selectedBoxKey;
+      updateMatcherStatusText();
+    }
+
+    function getActiveBoxCounts() {
+      const boxObj = availableBoxes.find((b) => b.key === selectedBoxKey);
+      if (!boxObj) return null;
+      return buildOwnedCountsFromProfile(boxObj.profile);
+    }
+
+    function evaluateOffenseMatch(item, boxCounts) {
+      const trio = Array.isArray(item.monsters) ? item.monsters.slice(0, 3) : [];
+      if (!boxCounts || !trio.length) {
+        return {
+          hasBox: Boolean(boxCounts),
+          isComplete: false,
+          ownedCount: 0,
+          totalMonsters: trio.length,
+          missingNames: trio.map((m) => m.name || "Monstre"),
+          unitOwnedFlags: trio.map(() => false)
+        };
+      }
+
+      const requiredPerMonster = new Map();
+      const monsterKeys = trio.map((m) => {
+        const idNum = Number(m.id || m.unit_master_id || 0);
+        const nameNorm = normalizeStr(m.name);
+        const elemNorm = normalizeStr(m.element);
+        return idNum > 0 ? `id_${idNum}` : `${nameNorm}__${elemNorm}`;
+      });
+
+      monsterKeys.forEach((k) => {
+        requiredPerMonster.set(k, (requiredPerMonster.get(k) || 0) + 1);
+      });
+
+      const availablePerKey = new Map();
+      trio.forEach((m, idx) => {
+        const k = monsterKeys[idx];
+        if (!availablePerKey.has(k)) {
+          availablePerKey.set(k, getOwnedQuantityForMonster(boxCounts, m));
+        }
+      });
+
+      const usedSoFar = new Map();
+      const missingNames = [];
+      const unitOwnedFlags = trio.map((m, idx) => {
+        const k = monsterKeys[idx];
+        const used = usedSoFar.get(k) || 0;
+        const avail = availablePerKey.get(k) || 0;
+        if (used < avail) {
+          usedSoFar.set(k, used + 1);
+          return true;
+        }
+        missingNames.push(m.name || "Monstre");
+        return false;
+      });
+
+      const ownedCount = unitOwnedFlags.filter(Boolean).length;
+      return {
+        hasBox: true,
+        isComplete: missingNames.length === 0 && trio.length === 3,
+        ownedCount,
+        totalMonsters: trio.length,
+        missingNames,
+        unitOwnedFlags
+      };
+    }
+
+    function updateMatcherStatusText(matchedCount = null, totalCount = null) {
+      const boxObj = availableBoxes.find((b) => b.key === selectedBoxKey);
+      if (!boxObj) {
+        matcherStatus.textContent = "Aucune box disponible (importe un JSON dans Json)";
+        return;
+      }
+      if (matchedCount !== null && totalCount !== null) {
+        matcherStatus.textContent = matcherFilterEnabled
+          ? `${matchedCount}/${totalCount} offenses faisables avec ${boxObj.label}`
+          : `${boxObj.label} sélectionnée · ${matchedCount}/${totalCount} compos faisables`;
+      } else {
+        matcherStatus.textContent = `${boxObj.label} sélectionnée`;
       }
     }
 
@@ -971,7 +1331,9 @@
 
     function renderOffenseCards() {
       const q = offenseSearchInput.value.trim().toLowerCase();
-      const list = savedOffenses.filter((item) => {
+      const boxCounts = getActiveBoxCounts();
+
+      const searchedList = savedOffenses.filter((item) => {
         if (!q) return true;
         const monstersText = (item.monsters || [])
           .map((m) => `${m.name || ""} ${m.element || ""}`)
@@ -987,30 +1349,72 @@
         );
       });
 
+      const evaluatedList = searchedList.map((item) => ({
+        item,
+        match: evaluateOffenseMatch(item, boxCounts)
+      }));
+
+      const completeCount = evaluatedList.filter((x) => x.match.isComplete).length;
+      updateMatcherStatusText(completeCount, evaluatedList.length);
+
+      const visibleList = matcherFilterEnabled
+        ? evaluatedList.filter((x) => x.match.isComplete)
+        : evaluatedList;
+
       offenseGrid.innerHTML = "";
-      list.forEach((item) => {
+
+      if (!visibleList.length) {
+        offenseGrid.innerHTML = `
+          <div class="pink-card" style="grid-column: 1 / -1;">
+            <p class="pink-section-text">
+              ${matcherFilterEnabled
+                ? "Aucune offense siège ne correspond entièrement à la box sélectionnée."
+                : "Aucune offense siège trouvée."}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      visibleList.forEach(({ item, match }) => {
         const card = document.createElement("article");
         card.className = "pink-card";
+        if (match.hasBox && match.isComplete) {
+          card.classList.add("match-ready");
+        }
+
         const trio = Array.isArray(item.monsters) ? item.monsters.slice(0, 3) : [];
         const trioHtml = trio
-          .map(
-            (m) => `
-              <div class="trio-unit">
+          .map((m, idx) => {
+            const ownedClass = match.hasBox
+              ? (match.unitOwnedFlags[idx] ? "owned" : "missing")
+              : "";
+            return `
+              <div class="trio-unit ${ownedClass}">
                 <img src="${m.imageUrl}" alt="${m.name}" />
                 <div class="trio-name">${m.name}</div>
                 <div class="trio-sub">${m.element} · ${m.stars}★</div>
               </div>
-            `
-          )
+            `;
+          })
           .join("");
 
         const tagBadgeHtml = item.tag
           ? `<span class="offense-tag-badge">${item.tag}</span>`
           : `<span></span>`;
 
+        const matchBadgeHtml = match.hasBox
+          ? (match.isComplete
+              ? `<span class="match-badge ok">Box OK (${match.ownedCount}/${match.totalMonsters})</span>`
+              : `<span class="match-badge missing">Manque : ${match.missingNames.join(", ")}</span>`)
+          : "";
+
         card.innerHTML = `
           <div class="pink-card-top">
-            ${tagBadgeHtml}
+            <div class="pink-card-badges">
+              ${tagBadgeHtml}
+              ${matchBadgeHtml}
+            </div>
             <button type="button" class="btn-delete" data-id="${item.id}">Supprimer</button>
           </div>
           <div class="pink-card-header">
@@ -1314,6 +1718,29 @@
       resetFormAfterSubmit();
     });
 
+    btnMatcherBox.addEventListener("click", async () => {
+      if (!availableBoxes.length) {
+        await loadBoxesForMatcher();
+      }
+      if (!availableBoxes.length) {
+        alert("Aucune box disponible. Charge d'abord un JSON dans la page Json.");
+        return;
+      }
+      matcherFilterEnabled = !matcherFilterEnabled;
+      btnMatcherBox.classList.toggle("active", matcherFilterEnabled);
+      btnMatcherBox.setAttribute("aria-pressed", String(matcherFilterEnabled));
+      btnMatcherBox.textContent = matcherFilterEnabled
+        ? "Matcher actif (compos faisables)"
+        : "Matcher avec la box";
+      renderOffenseCards();
+    });
+
+    matcherBoxSelect.addEventListener("change", () => {
+      selectedBoxKey = matcherBoxSelect.value;
+      updateMatcherStatusText();
+      renderOffenseCards();
+    });
+
     offenseSearchInput.addEventListener("input", renderOffenseCards);
 
     const FALLBACK_MONSTERS = [
@@ -1348,6 +1775,7 @@
       ensureDefaultRunesTemplate();
       updateRunesHint();
       await loadCurrentDiscordUser();
+      await loadBoxesForMatcher();
       await fetchOffenses();
       await initSwarfarm();
     })();
