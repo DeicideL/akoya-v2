@@ -839,24 +839,23 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v6";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v7";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
-    // Positions affinées d'après la capture actuelle
     const DEFAULT_BASES = [
-      { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 11, y: 74, slotCount: 0 },
-      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 10.5, y: 57.5, slotCount: 5 },
-      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 24, y: 67.5, slotCount: 5 },
-      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 35, y: 77.5, slotCount: 5 },
-      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 32, y: 49, slotCount: 5 },
-      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 41.5, y: 62.5, slotCount: 5 },
-      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 17.5, y: 39.5, slotCount: 5 },
-      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 29, y: 34, slotCount: 5 },
-      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 42, y: 39, slotCount: 5 },
-      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 53, y: 46, slotCount: 5 },
-      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 54, y: 59, slotCount: 5 },
-      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 60.5, y: 71, slotCount: 5 },
-      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 51, y: 77.5, slotCount: 5 }
+      { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 9, y: 74, slotCount: 0 },
+      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 6, y: 58, slotCount: 5 },
+      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 20, y: 68.5, slotCount: 5 },
+      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 31, y: 78.5, slotCount: 5 },
+      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 28, y: 50, slotCount: 5 },
+      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 37, y: 63, slotCount: 5 },
+      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 13, y: 40, slotCount: 5 },
+      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 25, y: 34.5, slotCount: 5 },
+      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 38, y: 39.5, slotCount: 5 },
+      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 49, y: 46.5, slotCount: 5 },
+      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 50, y: 59.5, slotCount: 5 },
+      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 56, y: 71.5, slotCount: 5 },
+      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 47, y: 77.5, slotCount: 5 }
     ];
 
     const menu = document.querySelector(".menu-dropdown");
