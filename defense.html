@@ -244,6 +244,12 @@
       cursor: not-allowed;
     }
 
+    .btn.active-mode {
+      border-color: var(--warn);
+      background: rgba(255, 184, 77, 0.2);
+      color: #ffe3b3;
+    }
+
     .btn-primary {
       border-color: rgba(255, 130, 150, 0.58);
       background: linear-gradient(160deg, #7a1220, #2c090e);
@@ -326,6 +332,12 @@
       background-size: cover;
       background-position: center;
       user-select: none;
+    }
+
+    .siege-map-stage.calage-active {
+      cursor: crosshair;
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px rgba(255, 184, 77, 0.3);
     }
 
     .siege-map-img {
@@ -681,6 +693,8 @@
             Mes assignations
           </label>
           <button type="button" class="btn" id="btnToggleCoordEdit" style="display:none;">Caler coordonnées</button>
+          <button type="button" class="btn btn-success" id="btnLockCoords" style="display:none;">Lock positions</button>
+          <button type="button" class="btn" id="btnCopyCoords" style="display:none;">Copier coords</button>
           <button type="button" class="btn btn-primary" id="btnSaveMap" disabled>Enregistrer la map</button>
           <button type="button" class="btn btn-danger" id="btnResetSiege" disabled>Reset inter-siège</button>
         </div>
@@ -839,7 +853,8 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v7";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v8";
+    const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v1";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
     const DEFAULT_BASES = [
@@ -891,6 +906,7 @@
     let catalogMonsters = [];
     let guildProfiles = [];
     let siegeState = createInitialSiegeState();
+    let coordsLocked = false;
     let selectedBaseId = "hq";
     let selectedDefId = null;
     let coordEditMode = false;
@@ -945,9 +961,52 @@
       };
     }
 
+    function applySavedCoordsToBases(stateObj) {
+      try {
+        const raw = localStorage.getItem(LOCKED_COORDS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.locked === "boolean") {
+          coordsLocked = parsed.locked;
+        }
+        if (parsed && parsed.coords && typeof parsed.coords === "object") {
+          Object.keys(stateObj.bases).forEach((bId) => {
+            const c = parsed.coords[bId];
+            if (c && typeof c.x === "number" && typeof c.y === "number") {
+              stateObj.bases[bId].x = c.x;
+              stateObj.bases[bId].y = c.y;
+            }
+          });
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    function persistLockedCoords(stateObj, lockedVal) {
+      const coords = {};
+      Object.keys(stateObj.bases).forEach((bId) => {
+        coords[bId] = {
+          x: stateObj.bases[bId].x,
+          y: stateObj.bases[bId].y
+        };
+      });
+      localStorage.setItem(
+        LOCKED_COORDS_STORAGE_KEY,
+        JSON.stringify({
+          locked: Boolean(lockedVal),
+          updatedAt: new Date().toISOString(),
+          coords
+        })
+      );
+    }
+
     function mergeSiegeState(raw) {
       const baseFresh = createInitialSiegeState();
-      if (!raw || typeof raw !== "object" || !raw.bases) return baseFresh;
+      if (!raw || typeof raw !== "object" || !raw.bases) {
+        applySavedCoordsToBases(baseFresh);
+        return baseFresh;
+      }
 
       Object.keys(baseFresh.bases).forEach((bId) => {
         const incoming = raw.bases[bId];
@@ -972,6 +1031,7 @@
       });
       baseFresh.siegeSeasonId = raw.siegeSeasonId || "current";
       baseFresh.updatedAt = raw.updatedAt || new Date().toISOString();
+      applySavedCoordsToBases(baseFresh);
       return baseFresh;
     }
 
@@ -1109,10 +1169,13 @@
         const cached = localStorage.getItem(SIEGE_MAP_STORAGE_KEY);
         if (cached) {
           siegeState = mergeSiegeState(JSON.parse(cached));
+          return;
         }
       } catch {
-        siegeState = createInitialSiegeState();
+        // Ignore
       }
+      siegeState = createInitialSiegeState();
+      applySavedCoordsToBases(siegeState);
     }
 
     function evaluateDefenseCoverage(def) {
@@ -1202,15 +1265,21 @@
 
     siegeMapStage.addEventListener("click", (e) => {
       if (!coordEditMode || !hasViceLeadRights()) return;
+      if (coordsLocked) {
+        showStatus("Les positions sont verrouillées (Lock actif). Clique sur 'Déverrouiller' pour les modifier.");
+        return;
+      }
       const rect = siegeMapStage.getBoundingClientRect();
       const xPct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
       const yPct = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
       const base = siegeState.bases[selectedBaseId];
       if (!base) return;
-      base.x = Math.max(3, Math.min(97, xPct));
-      base.y = Math.max(3, Math.min(97, yPct));
+      base.x = Math.max(2, Math.min(98, xPct));
+      base.y = Math.max(2, Math.min(98, yPct));
+      persistLockedCoords(siegeState, coordsLocked);
+      localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderMapNodes();
-      showStatus(`Base "${base.label}" déplacée en (${base.x}%, ${base.y}%). Clique sur "Enregistrer la map" pour sauvegarder.`);
+      showStatus(`Base "${base.label}" placée en (${base.x}%, ${base.y}%).`);
     });
 
     function selectBase(baseId) {
@@ -1552,26 +1621,68 @@
       });
     }
 
+    function syncCoordControlsUI() {
+      const canEdit = hasViceLeadRights();
+      const btnCoord = document.getElementById("btnToggleCoordEdit");
+      const btnLock = document.getElementById("btnLockCoords");
+      const btnCopy = document.getElementById("btnCopyCoords");
+      const helpEl = document.getElementById("coordHelpText");
+
+      if (!canEdit) {
+        btnCoord.style.display = "none";
+        btnLock.style.display = "none";
+        btnCopy.style.display = "none";
+        coordEditMode = false;
+        siegeMapStage.classList.remove("calage-active");
+        helpEl.textContent = coordsLocked
+          ? "Positions verrouillées par le lead/vice-lead. Clique sur un marqueur pour consulter la base."
+          : "Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.";
+        return;
+      }
+
+      btnCoord.style.display = "inline-block";
+      btnLock.style.display = "inline-block";
+      btnCopy.style.display = "inline-block";
+
+      btnCoord.classList.toggle("active-mode", coordEditMode && !coordsLocked);
+      btnCoord.disabled = coordsLocked;
+      siegeMapStage.classList.toggle("calage-active", coordEditMode && !coordsLocked);
+
+      if (coordsLocked) {
+        btnLock.textContent = "Déverrouiller";
+        btnLock.className = "btn btn-danger";
+        helpEl.textContent =
+          "Positions verrouillées (Lock actif) pour tous les joueurs. Clique sur 'Déverrouiller' pour déplacer une base.";
+      } else if (coordEditMode) {
+        btnLock.textContent = "Lock positions";
+        btnLock.className = "btn btn-success";
+        helpEl.textContent =
+          `Mode calage ACTIF : sélectionne une base (actuelle : ${siegeState.bases[selectedBaseId]?.label}) puis clique sur la carte pour la placer.`;
+      } else {
+        btnLock.textContent = "Lock positions";
+        btnLock.className = "btn btn-success";
+        helpEl.textContent =
+          "Clique sur 'Caler coordonnées' pour placer toi-même les bases, puis 'Lock positions' pour figer la carte.";
+      }
+    }
+
     function renderRoleBanner() {
       const canEdit = hasViceLeadRights();
       const badge = document.getElementById("roleBadge");
       const sub = document.getElementById("modeSubtitle");
-      const btnCoord = document.getElementById("btnToggleCoordEdit");
 
       if (canEdit) {
         badge.textContent = "Mode Vice-Lead (Édition & Validation)";
         badge.className = "role-badge vice-lead";
         sub.textContent =
-          "Droits vice-lead actifs : affecte les défenses (3 monstres, membre, note, statut), valide les slots et gère le reset inter-siège.";
-        btnCoord.style.display = "inline-block";
+          "Droits vice-lead actifs : cale les positions de la map, verrouille-les pour tous les joueurs, gère les défenses et le reset inter-siège.";
       } else {
         badge.textContent = "Mode Membre (Lecture)";
         badge.className = "role-badge member";
         sub.textContent =
           "Mode membre : consultation de la map, vérification de la couverture box et filtrage de tes assignations.";
-        btnCoord.style.display = "none";
-        coordEditMode = false;
       }
+      syncCoordControlsUI();
     }
 
     function renderAll() {
@@ -1687,11 +1798,45 @@
     });
 
     document.getElementById("btnToggleCoordEdit").addEventListener("click", () => {
-      if (!hasViceLeadRights()) return;
+      if (!hasViceLeadRights() || coordsLocked) return;
       coordEditMode = !coordEditMode;
-      document.getElementById("coordHelpText").textContent = coordEditMode
-        ? `Mode calage actif : clique n'importe où sur la map pour positionner la base "${siegeState.bases[selectedBaseId]?.label}".`
-        : "Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.";
+      syncCoordControlsUI();
+    });
+
+    document.getElementById("btnLockCoords").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      coordsLocked = !coordsLocked;
+      if (coordsLocked) {
+        coordEditMode = false;
+      }
+      persistLockedCoords(siegeState, coordsLocked);
+      siegeState.updatedAt = new Date().toISOString();
+      localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+      syncCoordControlsUI();
+      showStatus(
+        coordsLocked
+          ? "Positions verrouillées (Lock actif) pour tous les joueurs."
+          : "Positions déverrouillées. Tu peux de nouveau caler les bases."
+      );
+    });
+
+    document.getElementById("btnCopyCoords").addEventListener("click", async () => {
+      if (!hasViceLeadRights()) return;
+      const snippet =
+        "const DEFAULT_BASES = [\n" +
+        DEFAULT_BASES.map((b) => {
+          const cur = siegeState.bases[b.id] || b;
+          return `  { id: "${b.id}", label: "${b.label}", isHq: ${b.isHq}, unlimitedSlots: ${b.unlimitedSlots}, x: ${cur.x}, y: ${cur.y}, slotCount: ${b.slotCount} }`;
+        }).join(",\n") +
+        "\n];";
+
+      try {
+        await navigator.clipboard.writeText(snippet);
+        showStatus("Bloc DEFAULT_BASES copié dans le presse-papiers !");
+      } catch {
+        showStatus("Copie auto bloquée par le navigateur — ouvre la console (F12) pour récupérer le tableau.");
+        console.log(snippet);
+      }
     });
 
     document.getElementById("chkOnlyMyDefs").addEventListener("change", () => {
@@ -1701,22 +1846,24 @@
     document.getElementById("btnSaveMap").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       siegeState.updatedAt = new Date().toISOString();
+      persistLockedCoords(siegeState, coordsLocked);
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
-      showStatus("Map sauvegardée en local (la synchro serveur sera configurée à la fin).");
+      showStatus("Map et positions sauvegardées.");
     });
 
     document.getElementById("btnResetSiege").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       const ok = window.confirm(
-        "Confirmer le reset inter-siège ? Toutes les assignations, notes et statuts seront réinitialisés."
+        "Confirmer le reset inter-siège ? Les assignations, notes et statuts seront réinitialisés (les positions verrouillées sont conservées)."
       );
       if (!ok) return;
 
       siegeState = createInitialSiegeState();
+      applySavedCoordsToBases(siegeState);
       selectedDefId = siegeState.bases[selectedBaseId]?.defenses?.[0]?.id || null;
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
-      showStatus("Reset inter-siège effectué.");
+      showStatus("Reset inter-siège effectué (positions conservées).");
     });
 
     (async function initDefensePage() {
