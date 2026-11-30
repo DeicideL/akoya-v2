@@ -430,7 +430,7 @@
         <div>
           <h1 class="page-title">Box, Monstres montés &amp; JSON SWEX</h1>
           <p class="muted" id="roleDescription">
-            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40, y compris autel de scellement normal) et monstres possédés non montés (1★ à 5★ nat).
+            Tous les 5★ nat (élém. &amp; L&amp;D), tous les 4★ &amp; 2★-3★ montés (6★40) et monstres possédés non montés (1★ à 5★ nat).
           </p>
         </div>
         <div class="upload-bar">
@@ -750,36 +750,13 @@
       return stars >= 6 && level >= 40;
     }
 
-    function collectSealedNormalEntries(rawJson) {
-      const candidates = [
-        rawJson.unit_storage_normal_list,
-        rawJson.sealed_unit_list,
-        rawJson.storage_normal_list
-      ];
-      const items = [];
-      candidates.forEach((list) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((entry) => {
-          if (!entry) return;
-          if (Array.isArray(entry.units)) {
-            entry.units.forEach((u) => items.push(u));
-          } else if (Array.isArray(entry.unit_list)) {
-            entry.unit_list.forEach((u) => items.push(u));
-          } else {
-            items.push(entry);
-          }
-        });
-      });
-      return items;
-    }
-
     function extractBoxFromSwex(rawJson, fileName, fileLastModified) {
       const wizard = rawJson.wizard_info || rawJson;
       const wizardName = wizard.wizard_name || wizard.name || "Invocateur";
 
       const activeUnits = Array.isArray(rawJson.unit_list) ? rawJson.unit_list : [];
       const storageUnits = Array.isArray(rawJson.unit_storage_list) ? rawJson.unit_storage_list : [];
-      const sealedNormalEntries = collectSealedNormalEntries(rawJson);
+      const sealedNormalUnits = Array.isArray(rawJson.unit_storage_normal_list) ? rawJson.unit_storage_normal_list : [];
       const sealedSummonedUnits = Array.isArray(rawJson.summoned_storage_list) ? rawJson.summoned_storage_list : [];
 
       const boxMap = new Map();
@@ -838,20 +815,10 @@
         }
       });
 
-      sealedNormalEntries.forEach((s) => {
-        const hasLevelOrClass = s && (s.unit_level !== undefined || s.class !== undefined || s.level !== undefined || s.stars !== undefined);
+      [...sealedNormalUnits, ...sealedSummonedUnits].forEach((s) => {
         const q = Number(s?.quantity ?? 1);
         const qty = q > 0 ? q : 1;
-        if (hasLevelOrClass && qty === 1) {
-          addUnit(s, 1, null);
-        } else {
-          addUnit(s, qty, isUnitSixStarMax(s) ? true : false);
-        }
-      });
-
-      sealedSummonedUnits.forEach((s) => {
-        const q = Number(s?.quantity ?? 1);
-        addUnit(s, q > 0 ? q : 1, false);
+        addUnit(s, qty, isUnitSixStarMax(s) ? true : false);
       });
 
       const allEntries = Array.from(boxMap.values()).filter((m) => m.totalCount > 0);
@@ -943,9 +910,6 @@
     }
 
     function deriveBuiltListFromProfile(rawProfile, ov, allKey, doublesKey, predicateFn) {
-      if (Array.isArray(rawProfile?.[allKey])) return rawProfile[allKey];
-      if (Array.isArray(ov?.[allKey])) return ov[allKey];
-
       const sourceList = Array.isArray(rawProfile?.allMonsters)
         ? rawProfile.allMonsters
         : rawProfile?.boxMap && typeof rawProfile.boxMap === "object"
@@ -957,10 +921,13 @@
           .filter((m) => Number(m?.readyCount ?? 0) >= 1 && predicateFn(m))
           .sort((a, b) =>
             (Number(b?.readyCount ?? 0) - Number(a?.readyCount ?? 0)) ||
+            (Number(b?.totalCount ?? 0) - Number(a?.totalCount ?? 0)) ||
             String(a?.name || "").localeCompare(String(b?.name || ""), "fr")
           );
       }
 
+      if (Array.isArray(rawProfile?.[allKey]) && rawProfile[allKey].length > 0) return rawProfile[allKey];
+      if (Array.isArray(ov?.[allKey]) && ov[allKey].length > 0) return ov[allKey];
       if (Array.isArray(rawProfile?.[doublesKey])) return rawProfile[doublesKey];
       if (Array.isArray(ov?.[doublesKey])) return ov[doublesKey];
       return [];
