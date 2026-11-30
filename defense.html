@@ -1,0 +1,1574 @@
+<!-- PAGE : defense.html — Map interactive de siège, assignation de défenses & Matcher de box -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akoya — Défense Siège &amp; Map Interactive</title>
+  <style>
+    :root {
+      --bg-dark: #090708;
+      --crimson-deep: #3b0910;
+      --crimson-mid: #6b0f1a;
+      --metal-highlight: rgba(255, 225, 228, 0.08);
+      --text-main: #f5f1f2;
+      --text-muted: #b8a9ac;
+      --border-metal: rgba(255, 190, 198, 0.16);
+      --ok: #38d996;
+      --warn: #ffb84d;
+      --err: #ff6b81;
+      --info: #6cb8ff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(135deg, var(--metal-highlight) 0%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(circle at 20% 15%, var(--crimson-mid) 0%, transparent 55%),
+        radial-gradient(circle at 80% 80%, var(--crimson-deep) 0%, var(--bg-dark) 70%);
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1.5rem 2.5rem 0.75rem;
+    }
+
+    .topbar {
+      width: 100%;
+      margin: 0 0 1.25rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
+      border: 1px solid var(--border-metal);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .brand:hover {
+      border-color: rgba(255, 190, 198, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 6px;
+      mix-blend-mode: screen;
+    }
+
+    .menu-dropdown {
+      position: relative;
+    }
+
+    .menu-button {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
+      border: 1px solid var(--border-metal);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      user-select: none;
+    }
+
+    .menu-button::-webkit-details-marker {
+      display: none;
+    }
+
+    .nav-tabs {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.65rem;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(24, 10, 13, 0.98), rgba(10, 8, 9, 0.99));
+      border: 1px solid var(--border-metal);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      z-index: 120;
+    }
+
+    .nav-tab {
+      display: block;
+      padding: 0.58rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 190, 198, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      color: var(--text-main);
+      border-color: rgba(255, 120, 136, 0.5);
+      background: linear-gradient(160deg, rgba(107, 15, 26, 0.72), rgba(34, 10, 14, 0.92));
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .panel {
+      background: #050505;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 0.25rem 0 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 190, 198, 0.25);
+      background: #141013;
+    }
+
+    .role-badge.vice-lead {
+      color: #ffd6dc;
+      border-color: rgba(255, 120, 136, 0.65);
+      background: rgba(122, 18, 32, 0.45);
+    }
+
+    .role-badge.member {
+      color: #cde8ff;
+      border-color: rgba(108, 184, 255, 0.45);
+      background: rgba(22, 54, 92, 0.35);
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    .btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 190, 198, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 190, 198, 0.45);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border-color: rgba(255, 130, 150, 0.58);
+      background: linear-gradient(160deg, #7a1220, #2c090e);
+      color: #fff;
+    }
+
+    .btn-success {
+      border-color: rgba(56, 217, 150, 0.55);
+      background: rgba(24, 92, 64, 0.35);
+      color: #bff7df;
+    }
+
+    .btn-danger {
+      border-color: rgba(255, 107, 129, 0.55);
+      background: rgba(120, 14, 28, 0.45);
+      color: #ffd6dc;
+    }
+
+    .status-banner {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: rgba(107, 15, 26, 0.35);
+      border: 1px solid rgba(255, 130, 146, 0.35);
+      color: #ffd6dc;
+      display: none;
+    }
+
+    .siege-main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .map-card {
+      background: #090709;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .map-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+
+    .legend-list {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.3rem;
+      vertical-align: middle;
+    }
+
+    .siege-map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+      background: #1b0b0e;
+      user-select: none;
+    }
+
+    .siege-map-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.06) contrast(1.03);
+    }
+
+    .base-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 34px;
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(160deg, #1b4b8a, #0e2447);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      z-index: 5;
+    }
+
+    .base-node.hq {
+      min-width: 46px;
+      height: 46px;
+      font-size: 0.84rem;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #5d239c, #240d42);
+    }
+
+    .base-node.status-validated {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 2px rgba(56, 217, 150, 0.35), 0 4px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .base-node.status-gap {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 2px rgba(255, 184, 77, 0.35), 0 4px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .base-node.selected {
+      transform: translate(-50%, -50%) scale(1.18);
+      border-color: #ff7a8f;
+      box-shadow: 0 0 0 3px rgba(255, 122, 143, 0.5), 0 8px 20px rgba(0, 0, 0, 0.9);
+      z-index: 10;
+    }
+
+    .base-count-tag {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      background: #090708;
+      color: #ffd6dc;
+      border: 1px solid rgba(255, 190, 198, 0.45);
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .sub-card {
+      background: #0c0a0e;
+      border: 1px solid rgba(255, 190, 198, 0.15);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .sub-card-title {
+      margin: 0 0 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .def-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .def-item {
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      background: #120f15;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .def-item:hover {
+      border-color: rgba(255, 190, 198, 0.35);
+    }
+
+    .def-item.active {
+      border-color: #ff7a8f;
+      background: #1b1118;
+    }
+
+    .def-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .pill {
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .pill-draft {
+      color: #ffdba1;
+      background: rgba(255, 184, 77, 0.16);
+      border-color: rgba(255, 184, 77, 0.35);
+    }
+
+    .pill-ready {
+      color: #bfe1ff;
+      background: rgba(108, 184, 255, 0.16);
+      border-color: rgba(108, 184, 255, 0.35);
+    }
+
+    .pill-validated {
+      color: #bff7df;
+      background: rgba(56, 217, 150, 0.16);
+      border-color: rgba(56, 217, 150, 0.4);
+    }
+
+    .mob-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .mob-slot-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 190, 198, 0.24);
+      background: #191420;
+      object-fit: cover;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    select.control, input.control {
+      width: 100%;
+      padding: 0.48rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 190, 198, 0.24);
+      background: #151119;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+
+    select.control:disabled, input.control:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .editor-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .matcher-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .match-member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .match-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 7px;
+      background: #120f15;
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      font-size: 0.8rem;
+    }
+
+    .gap-box {
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(255, 184, 77, 0.1);
+      border: 1px solid rgba(255, 184, 77, 0.32);
+      color: #ffe3b3;
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .gap-box.ok {
+      background: rgba(56, 217, 150, 0.1);
+      border-color: rgba(56, 217, 150, 0.35);
+      color: #c7f9e3;
+    }
+
+    @media (max-width: 1150px) {
+      .siege-main-grid, .matcher-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .editor-grid, .editor-meta-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="logo.png" alt="Logo Akoya" />
+      <span>Akoya</span>
+    </a>
+
+    <details class="menu-dropdown">
+      <summary class="menu-button">☰ Menu</summary>
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <a class="nav-tab" href="index.html">Accueil</a>
+        <a class="nav-tab" href="vitrine.html">Vitrine de monstres</a>
+        <a class="nav-tab" href="pve.html">Teams pve</a>
+        <a class="nav-tab" href="offense.html">Offense siège</a>
+        <a class="nav-tab active" href="defense.html">Défense siège</a>
+        <a class="nav-tab" href="event.html">Event guilde</a>
+        <a class="nav-tab" href="json.html">Json</a>
+        <a class="nav-tab" href="absence.html">Absence</a>
+        <a class="nav-tab" href="services.html">Services</a>
+      </nav>
+    </details>
+  </header>
+
+  <main class="page-wrap">
+    <section class="panel">
+      <div class="header-row">
+        <div>
+          <h1 class="page-title">Map Interactive de Siège &amp; Couverture Box</h1>
+          <p class="muted" id="modeSubtitle">
+            Sélectionne une base (QG ou 1 à 12) pour inspecter les défenses, vérifier la couverture box de la guilde et préparer le siège.
+          </p>
+        </div>
+        <div class="toolbar">
+          <span class="role-badge member" id="roleBadge">Mode Membre (Lecture)</span>
+          <label style="font-size:0.8rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:0.35rem;">
+            <input type="checkbox" id="chkOnlyMyDefs" />
+            Mes assignations
+          </label>
+          <button type="button" class="btn" id="btnToggleCoordEdit" style="display:none;">Caler coordonnées</button>
+          <button type="button" class="btn btn-primary" id="btnSaveMap" disabled>Enregistrer la map</button>
+          <button type="button" class="btn btn-danger" id="btnResetSiege" disabled>Reset inter-siège</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner"></div>
+    </section>
+
+    <section class="panel">
+      <div class="siege-main-grid">
+        <!-- COLONNE GAUCHE : MAP INTERACTIVE -->
+        <div class="map-card">
+          <div class="map-top-bar">
+            <strong id="selectedBaseHeader">Base sélectionnée : QG</strong>
+            <div class="legend-list">
+              <span><i class="legend-dot" style="background:#3b82f6;"></i>Assigné</span>
+              <span><i class="legend-dot" style="background:#ffb84d;"></i>Trou box / incomplet</span>
+              <span><i class="legend-dot" style="background:#38d996;"></i>Validé vice-lead</span>
+            </div>
+          </div>
+
+          <div class="siege-map-stage" id="siegeMapStage" title="Map de siège">
+            <img class="siege-map-img" src="image_7f81aa.jpg" alt="Carte de siège vide" />
+          </div>
+          <p class="muted" id="coordHelpText" style="margin-top:0.5rem;">
+            Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.
+          </p>
+        </div>
+
+        <!-- COLONNE DROITE : DEFENSES & EDITION -->
+        <div class="side-column">
+          <div class="sub-card">
+            <div class="sub-card-title">
+              <span id="baseDefListTitle">Défenses de la base (0)</span>
+              <button type="button" class="btn btn-primary" id="btnAddDefense" disabled>+ Ajouter défense</button>
+            </div>
+            <div class="def-list" id="defenseList"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-card-title">
+              <span id="editorTitle">Détail / Édition de défense</span>
+              <span class="muted" id="editorPermissionHint" style="margin:0;">Lecture seule</span>
+            </div>
+
+            <div class="editor-grid">
+              <div class="field-box">
+                <label class="field-label" for="mobSelect1">Monstre 1</label>
+                <select class="control" id="mobSelect1" disabled></select>
+              </div>
+              <div class="field-box">
+                <label class="field-label" for="mobSelect2">Monstre 2</label>
+                <select class="control" id="mobSelect2" disabled></select>
+              </div>
+              <div class="field-box">
+                <label class="field-label" for="mobSelect3">Monstre 3</label>
+                <select class="control" id="mobSelect3" disabled></select>
+              </div>
+            </div>
+
+            <div class="editor-meta-row">
+              <div class="field-box">
+                <label class="field-label" for="memberSelect">Membre assigné</label>
+                <select class="control" id="memberSelect" disabled></select>
+              </div>
+              <div class="field-box">
+                <label class="field-label" for="statusSelect">Statut</label>
+                <select class="control" id="statusSelect" disabled>
+                  <option value="draft">Brouillon</option>
+                  <option value="ready">Prêt</option>
+                  <option value="validated">Validé vice-lead</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-box" style="margin-bottom:0.75rem;">
+              <label class="field-label" for="noteInput">Note / Consigne (runage, tour, alternative...)</label>
+              <input type="text" class="control" id="noteInput" placeholder="Ex. Violent/Will +140 spd, prioritaire..." disabled />
+            </div>
+
+            <div class="toolbar">
+              <button type="button" class="btn btn-primary" id="btnApplyDefense" disabled>Mettre à jour le slot</button>
+              <button type="button" class="btn btn-success" id="btnValidateDefense" disabled>Valider défense</button>
+              <button type="button" class="btn btn-danger" id="btnRemoveDefense" disabled>Supprimer slot</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCHER DE BOX : DEFENSE CIBLEE + COUVERTURE BASE -->
+    <section class="panel">
+      <div class="sub-card-title" style="margin-bottom:0.8rem;">
+        <span>Matcher de Box — Membres, Doublons &amp; Trous de Couverture</span>
+        <span class="muted" id="guildProfilesCount" style="margin:0;">0 profil box chargé</span>
+      </div>
+
+      <div class="matcher-grid">
+        <div class="sub-card">
+          <div class="sub-card-title">
+            <span id="targetDefMatchTitle">Défense ciblée — Possesseurs &amp; Doublons</span>
+          </div>
+          <div id="targetDefGaps"></div>
+          <div class="match-member-list" id="targetDefMembers"></div>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-card-title">
+            <span id="baseCoverageTitle">Couverture de la base sélectionnée</span>
+          </div>
+          <div id="baseCoverageGaps"></div>
+          <div class="match-member-list" id="baseCoverageSummary"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AUTH_API = "https://akoya-auth.onrender.com";
+    const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v1";
+    const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
+
+    const DEFAULT_BASES = [
+      { id: "hq", label: "QG", isHq: true, x: 18, y: 74, slotCount: 6 },
+      { id: "b1", label: "1", isHq: false, x: 9, y: 51, slotCount: 5 },
+      { id: "b2", label: "2", isHq: false, x: 26, y: 63, slotCount: 5 },
+      { id: "b3", label: "3", isHq: false, x: 38, y: 82, slotCount: 5 },
+      { id: "b4", label: "4", isHq: false, x: 37, y: 45, slotCount: 5 },
+      { id: "b5", label: "5", isHq: false, x: 48, y: 64, slotCount: 5 },
+      { id: "b6", label: "6", isHq: false, x: 19, y: 31, slotCount: 5 },
+      { id: "b7", label: "7", isHq: false, x: 33, y: 27, slotCount: 5 },
+      { id: "b8", label: "8", isHq: false, x: 47, y: 34, slotCount: 5 },
+      { id: "b9", label: "9", isHq: false, x: 60, y: 41, slotCount: 5 },
+      { id: "b10", label: "10", isHq: false, x: 61, y: 59, slotCount: 5 },
+      { id: "b11", label: "11", isHq: false, x: 67, y: 76, slotCount: 5 },
+      { id: "b12", label: "12", isHq: false, x: 56, y: 84, slotCount: 5 }
+    ];
+
+    const menu = document.querySelector(".menu-dropdown");
+    document.addEventListener("click", (e) => {
+      if (menu && menu.open && !menu.contains(e.target)) {
+        menu.open = false;
+      }
+    });
+
+    let sessionState = {
+      authenticated: false,
+      canWrite: false,
+      canDelete: false,
+      user: null
+    };
+    let catalogMonsters = [];
+    let guildProfiles = [];
+    let siegeState = createInitialSiegeState();
+    let selectedBaseId = "hq";
+    let selectedDefId = null;
+    let coordEditMode = false;
+
+    const statusBanner = document.getElementById("statusBanner");
+    const siegeMapStage = document.getElementById("siegeMapStage");
+
+    function showStatus(msg) {
+      statusBanner.textContent = msg;
+      statusBanner.style.display = "block";
+    }
+
+    function getAuthToken() {
+      return (
+        localStorage.getItem("akoya_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("akoya_token") ||
+        ""
+      );
+    }
+
+    function hasViceLeadRights() {
+      const role = String(sessionState?.user?.role || "").toLowerCase();
+      return Boolean(
+        sessionState.canWrite ||
+        sessionState.canDelete ||
+        ["vice-lead", "vice_lead", "vicelead", "leader", "officer", "admin"].includes(role)
+      );
+    }
+
+    function createInitialSiegeState() {
+      const bases = {};
+      DEFAULT_BASES.forEach((b) => {
+        const defenses = Array.from({ length: b.slotCount }, (_, idx) => ({
+          id: `${b.id}_def_${idx + 1}`,
+          slotNumber: idx + 1,
+          monsters: [null, null, null],
+          assignedMember: "",
+          note: "",
+          status: "draft"
+        }));
+        bases[b.id] = {
+          ...b,
+          validated: false,
+          defenses
+        };
+      });
+      return {
+        siegeSeasonId: "current",
+        updatedAt: new Date().toISOString(),
+        bases
+      };
+    }
+
+    function mergeSiegeState(raw) {
+      const baseFresh = createInitialSiegeState();
+      if (!raw || typeof raw !== "object" || !raw.bases) return baseFresh;
+
+      Object.keys(baseFresh.bases).forEach((bId) => {
+        const incoming = raw.bases[bId];
+        if (!incoming) return;
+        if (typeof incoming.x === "number") baseFresh.bases[bId].x = incoming.x;
+        if (typeof incoming.y === "number") baseFresh.bases[bId].y = incoming.y;
+        baseFresh.bases[bId].validated = Boolean(incoming.validated);
+        if (Array.isArray(incoming.defenses)) {
+          baseFresh.bases[bId].defenses = incoming.defenses.map((d, idx) => ({
+            id: d.id || `${bId}_def_${idx + 1}`,
+            slotNumber: idx + 1,
+            monsters: [
+              d.monsters?.[0] || null,
+              d.monsters?.[1] || null,
+              d.monsters?.[2] || null
+            ],
+            assignedMember: String(d.assignedMember || ""),
+            note: String(d.note || ""),
+            status: ["draft", "ready", "validated"].includes(d.status) ? d.status : "draft"
+          }));
+        }
+      });
+      baseFresh.siegeSeasonId = raw.siegeSeasonId || "current";
+      baseFresh.updatedAt = raw.updatedAt || new Date().toISOString();
+      return baseFresh;
+    }
+
+    async function loadSession() {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const res = await fetch(`${AUTH_API}/api/session`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated) {
+          sessionState = {
+            authenticated: true,
+            canWrite: Boolean(data.canWrite),
+            canDelete: Boolean(data.canDelete),
+            user: data.user || null
+          };
+        }
+      } catch {
+        // Repli mode local/lecture
+      }
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch(`${AUTH_API}/api/sw-monsters`);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+        catalogMonsters = list
+          .filter((m) => m && m.name && !/angelmon|devilmon|rainbowmon/i.test(m.name))
+          .map((m) => ({
+            id: Number(m.unit_master_id || m.id),
+            name: m.name,
+            element: String(m.element || "").toLowerCase(),
+            naturalStars: Number(m.natural_stars || 0),
+            imageUrl: m.image_filename ? `${SWARFARM_IMG}${m.image_filename}` : "logo.png"
+          }))
+          .sort((a, b) => b.naturalStars - a.naturalStars || a.name.localeCompare(b.name, "fr"));
+      } catch {
+        // Ignore hors ligne
+      }
+    }
+
+    function normalizeMemberBox(rawProfile) {
+      const ov = rawProfile?.overview || {};
+      const wizardName = rawProfile?.wizardName || ov?.wizardName || rawProfile?.fileName || "Membre";
+      const countsMap = new Map();
+
+      const registerMob = (m, qty) => {
+        if (!m) return;
+        const keyById = Number(m.id || m.unit_master_id || 0);
+        const keyByName = `${String(m.name || "").trim().toLowerCase()}__${String(m.element || "").toLowerCase()}`;
+        const c = Math.max(1, Number(qty ?? m.totalCount ?? m.readyCount ?? 1));
+
+        if (keyById > 0) {
+          countsMap.set(`id_${keyById}`, (countsMap.get(`id_${keyById}`) || 0) + c);
+        }
+        if (m.name) {
+          countsMap.set(keyByName, Math.max(countsMap.get(keyByName) || 0, c));
+        }
+      };
+
+      const pool = [
+        ...(Array.isArray(rawProfile?.allMonsters) ? rawProfile.allMonsters : []),
+        ...(Array.isArray(rawProfile?.allNat5Elem) ? rawProfile.allNat5Elem : []),
+        ...(Array.isArray(rawProfile?.allNat5LD) ? rawProfile.allNat5LD : []),
+        ...(Array.isArray(rawProfile?.builtNat4ElemAll) ? rawProfile.builtNat4ElemAll : []),
+        ...(Array.isArray(rawProfile?.builtNat4LDAll) ? rawProfile.builtNat4LDAll : []),
+        ...(Array.isArray(rawProfile?.builtNat23All) ? rawProfile.builtNat23All : []),
+        ...(Array.isArray(rawProfile?.unbuiltAllMonsters) ? rawProfile.unbuiltAllMonsters : []),
+        ...(Array.isArray(ov?.allNat5Elem) ? ov.allNat5Elem : []),
+        ...(Array.isArray(ov?.allNat5LD) ? ov.allNat5LD : []),
+        ...(Array.isArray(ov?.builtNat4ElemAll) ? ov.builtNat4ElemAll : []),
+        ...(Array.isArray(ov?.builtNat4LDAll) ? ov.builtNat4LDAll : []),
+        ...(Array.isArray(ov?.builtNat23All) ? ov.builtNat23All : [])
+      ];
+
+      pool.forEach((m) => registerMob(m, m.totalCount || m.readyCount || 1));
+
+      if (rawProfile?.boxMap && typeof rawProfile.boxMap === "object") {
+        Object.values(rawProfile.boxMap).forEach((m) => registerMob(m, m.totalCount || m.readyCount || 1));
+      }
+
+      return { wizardName, countsMap };
+    }
+
+    function getMemberMonsterCount(memberBox, monster) {
+      if (!monster) return 0;
+      const byId = monster.id ? memberBox.countsMap.get(`id_${Number(monster.id)}`) || 0 : 0;
+      const byName = monster.name
+        ? memberBox.countsMap.get(`${String(monster.name).trim().toLowerCase()}__${String(monster.element || "").toLowerCase()}`) || 0
+        : 0;
+      return Math.max(byId, byName);
+    }
+
+    async function loadGuildBoxes() {
+      const list = [];
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/json-profiles`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          const arr = Array.isArray(data) ? data : (data?.profiles || data?.data || []);
+          arr.forEach((p) => list.push(normalizeMemberBox(p)));
+        }
+      } catch {
+        // Ignore
+      }
+
+      try {
+        const localRaw = localStorage.getItem(LOCAL_BOX_KEY);
+        if (localRaw) {
+          const parsedLocal = JSON.parse(localRaw);
+          const norm = normalizeMemberBox(parsedLocal);
+          if (!list.some((x) => x.wizardName === norm.wizardName)) {
+            list.push(norm);
+          }
+        }
+      } catch {
+        // Ignore
+      }
+
+      guildProfiles = list;
+      document.getElementById("guildProfilesCount").textContent =
+        `${guildProfiles.length} profil${guildProfiles.length > 1 ? "s" : ""} box chargé${guildProfiles.length > 1 ? "s" : ""}`;
+    }
+
+    async function loadSiegeMap() {
+      const token = getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      try {
+        const res = await fetch(`${AUTH_API}/api/siege-map`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          const mapObj = data?.map || data;
+          if (mapObj && mapObj.bases) {
+            siegeState = mergeSiegeState(mapObj);
+            localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+            return;
+          }
+        }
+      } catch {
+        // Repli localStorage
+      }
+
+      try {
+        const cached = localStorage.getItem(SIEGE_MAP_STORAGE_KEY);
+        if (cached) {
+          siegeState = mergeSiegeState(JSON.parse(cached));
+        }
+      } catch {
+        siegeState = createInitialSiegeState();
+      }
+    }
+
+    function evaluateDefenseCoverage(def) {
+      const chosen = (def?.monsters || []).filter(Boolean);
+      if (!chosen.length) {
+        return {
+          completeSlot: false,
+          missingInGuild: [],
+          owners: []
+        };
+      }
+
+      const missingInGuild = [];
+      chosen.forEach((mob) => {
+        const totalInGuild = guildProfiles.reduce((acc, mb) => acc + getMemberMonsterCount(mb, mob), 0);
+        if (totalInGuild <= 0) {
+          missingInGuild.push(mob.name);
+        }
+      });
+
+      const owners = guildProfiles
+        .map((mb) => {
+          const perMob = chosen.map((mob) => ({
+            name: mob.name,
+            count: getMemberMonsterCount(mb, mob)
+          }));
+          const hasAll = perMob.every((x) => x.count >= 1);
+          const totalDupes = perMob.reduce((acc, x) => acc + Math.max(0, x.count - 1), 0);
+          const matchedCount = perMob.filter((x) => x.count >= 1).length;
+          return {
+            wizardName: mb.wizardName,
+            hasAll,
+            matchedCount,
+            totalDupes,
+            perMob
+          };
+        })
+        .filter((o) => o.matchedCount > 0)
+        .sort((a, b) => (b.hasAll - a.hasAll) || (b.matchedCount - a.matchedCount) || (b.totalDupes - a.totalDupes));
+
+      return {
+        completeSlot: chosen.length === 3 && Boolean(def.assignedMember),
+        missingInGuild,
+        owners
+      };
+    }
+
+    function getBaseBadgeStatus(base) {
+      if (base.validated) return "status-validated";
+      const hasGap = base.defenses.some((d) => {
+        const ev = evaluateDefenseCoverage(d);
+        return ev.missingInGuild.length > 0;
+      });
+      return hasGap ? "status-gap" : "";
+    }
+
+    function renderMapNodes() {
+      siegeMapStage.querySelectorAll(".base-node").forEach((el) => el.remove());
+
+      Object.values(siegeState.bases).forEach((base) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const statusCls = getBaseBadgeStatus(base);
+        const selCls = base.id === selectedBaseId ? "selected" : "";
+        const hqCls = base.isHq ? "hq" : "";
+        btn.className = `base-node ${hqCls} ${statusCls} ${selCls}`.trim();
+        btn.style.left = `${base.x}%`;
+        btn.style.top = `${base.y}%`;
+        btn.textContent = base.label;
+
+        const assignedCount = base.defenses.filter((d) => d.monsters.some(Boolean) || d.assignedMember).length;
+        const tag = document.createElement("span");
+        tag.className = "base-count-tag";
+        tag.textContent = `${assignedCount}/${base.defenses.length}`;
+        btn.appendChild(tag);
+
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectBase(base.id);
+        });
+
+        siegeMapStage.appendChild(btn);
+      });
+    }
+
+    siegeMapStage.addEventListener("click", (e) => {
+      if (!coordEditMode || !hasViceLeadRights()) return;
+      const rect = siegeMapStage.getBoundingClientRect();
+      const xPct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+      const yPct = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+      const base = siegeState.bases[selectedBaseId];
+      if (!base) return;
+      base.x = Math.max(3, Math.min(97, xPct));
+      base.y = Math.max(3, Math.min(97, yPct));
+      renderMapNodes();
+      showStatus(`Base "${base.label}" déplacée en (${base.x}%, ${base.y}%). Clique sur "Enregistrer la map" pour sauvegarder.`);
+    });
+
+    function selectBase(baseId) {
+      selectedBaseId = baseId;
+      const base = siegeState.bases[selectedBaseId];
+      selectedDefId = base?.defenses?.[0]?.id || null;
+      renderAll();
+    }
+
+    function populateMonsterSelects() {
+      const selects = [
+        document.getElementById("mobSelect1"),
+        document.getElementById("mobSelect2"),
+        document.getElementById("mobSelect3")
+      ];
+      const optionsHtml =
+        `<option value="">-- Aucun monstre --</option>` +
+        catalogMonsters
+          .map((m) => `<option value="${m.id}">${m.name} (${m.element || "?"} · ${m.naturalStars || "?"}★)</option>`)
+          .join("");
+
+      selects.forEach((sel) => {
+        const prev = sel.value;
+        sel.innerHTML = optionsHtml;
+        sel.value = prev;
+      });
+    }
+
+    function populateMemberSelect() {
+      const sel = document.getElementById("memberSelect");
+      const prev = sel.value;
+      const names = Array.from(new Set(guildProfiles.map((p) => p.wizardName).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, "fr")
+      );
+      sel.innerHTML =
+        `<option value="">-- Non assigné --</option>` +
+        names.map((n) => `<option value="${n}">${n}</option>`).join("");
+      sel.value = prev;
+    }
+
+    function renderDefensesList() {
+      const base = siegeState.bases[selectedBaseId];
+      const listEl = document.getElementById("defenseList");
+      const onlyMine = document.getElementById("chkOnlyMyDefs").checked;
+      const myName = String(sessionState?.user?.username || sessionState?.user?.wizardName || "").toLowerCase();
+
+      const filtered = (base?.defenses || []).filter((d) => {
+        if (!onlyMine) return true;
+        return myName && String(d.assignedMember || "").toLowerCase().includes(myName);
+      });
+
+      document.getElementById("baseDefListTitle").textContent =
+        `Défenses de ${base?.isHq ? "la base QG" : `la base ${base?.label}`} (${filtered.length})`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted">Aucune défense affichée pour ce filtre.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((d, idx) => {
+          const isSel = d.id === selectedDefId;
+          const statusLabel =
+            d.status === "validated" ? "Validé" : d.status === "ready" ? "Prêt" : "Brouillon";
+          const pillCls =
+            d.status === "validated"
+              ? "pill-validated"
+              : d.status === "ready"
+                ? "pill-ready"
+                : "pill-draft";
+
+          const thumbs = [0, 1, 2]
+            .map((i) => {
+              const mob = d.monsters?.[i];
+              if (mob?.imageUrl) {
+                return `<img class="mob-slot-thumb" src="${mob.imageUrl}" alt="${mob.name}" title="${mob.name}" />`;
+              }
+              return `<span class="mob-slot-thumb" title="Slot libre">+</span>`;
+            })
+            .join("");
+
+          return `
+            <div class="def-item ${isSel ? "active" : ""}" data-def-id="${d.id}">
+              <div class="def-item-top">
+                <strong>Slot #${idx + 1} · ${d.assignedMember || "Non assigné"}</strong>
+                <span class="pill ${pillCls}">${statusLabel}</span>
+              </div>
+              <div class="mob-row">
+                ${thumbs}
+                <span class="muted" style="margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  ${d.note ? d.note : "Aucune note"}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".def-item").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectedDefId = card.getAttribute("data-def-id");
+          renderDefensesList();
+          renderEditor();
+          renderMatcher();
+        });
+      });
+    }
+
+    function renderEditor() {
+      const canEdit = hasViceLeadRights();
+      const base = siegeState.bases[selectedBaseId];
+      const def = base?.defenses?.find((d) => d.id === selectedDefId) || null;
+
+      document.getElementById("editorPermissionHint").textContent = canEdit
+        ? "Édition vice-lead active"
+        : "Lecture seule (membre)";
+
+      const controls = [
+        document.getElementById("mobSelect1"),
+        document.getElementById("mobSelect2"),
+        document.getElementById("mobSelect3"),
+        document.getElementById("memberSelect"),
+        document.getElementById("statusSelect"),
+        document.getElementById("noteInput")
+      ];
+      controls.forEach((c) => {
+        c.disabled = !canEdit || !def;
+      });
+
+      document.getElementById("btnAddDefense").disabled = !canEdit;
+      document.getElementById("btnApplyDefense").disabled = !canEdit || !def;
+      document.getElementById("btnValidateDefense").disabled = !canEdit || !def;
+      document.getElementById("btnRemoveDefense").disabled = !canEdit || !def;
+      document.getElementById("btnSaveMap").disabled = !canEdit;
+      document.getElementById("btnResetSiege").disabled = !canEdit;
+
+      if (!def) {
+        document.getElementById("editorTitle").textContent = "Aucun slot sélectionné";
+        return;
+      }
+
+      document.getElementById("editorTitle").textContent =
+        `Édition — ${base.isHq ? "QG" : `Base ${base.label}`} · Slot #${def.slotNumber}`;
+
+      const ensureOption = (sel, mob) => {
+        if (!mob || !mob.id) return;
+        const exists = Array.from(sel.options).some((o) => Number(o.value) === Number(mob.id));
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = String(mob.id);
+          opt.textContent = `${mob.name} (${mob.element || "?"})`;
+          sel.appendChild(opt);
+        }
+      };
+
+      const m1 = def.monsters?.[0] || null;
+      const m2 = def.monsters?.[1] || null;
+      const m3 = def.monsters?.[2] || null;
+      ensureOption(document.getElementById("mobSelect1"), m1);
+      ensureOption(document.getElementById("mobSelect2"), m2);
+      ensureOption(document.getElementById("mobSelect3"), m3);
+
+      document.getElementById("mobSelect1").value = m1?.id ? String(m1.id) : "";
+      document.getElementById("mobSelect2").value = m2?.id ? String(m2.id) : "";
+      document.getElementById("mobSelect3").value = m3?.id ? String(m3.id) : "";
+      document.getElementById("memberSelect").value = def.assignedMember || "";
+      document.getElementById("statusSelect").value = def.status || "draft";
+      document.getElementById("noteInput").value = def.note || "";
+    }
+
+    function renderMatcher() {
+      const base = siegeState.bases[selectedBaseId];
+      const def = base?.defenses?.find((d) => d.id === selectedDefId) || null;
+      const gapsEl = document.getElementById("targetDefGaps");
+      const membersEl = document.getElementById("targetDefMembers");
+
+      if (!def || !(def.monsters || []).some(Boolean)) {
+        document.getElementById("targetDefMatchTitle").textContent =
+          "Défense ciblée — Aucun monstre sélectionné";
+        gapsEl.innerHTML = `<div class="gap-box">Sélectionne ou compose une défense (1 à 3 monstres) pour vérifier les possesseurs et doublons.</div>`;
+        membersEl.innerHTML = "";
+      } else {
+        const chosen = def.monsters.filter(Boolean);
+        const ev = evaluateDefenseCoverage(def);
+        document.getElementById("targetDefMatchTitle").textContent =
+          `Défense ciblée (${chosen.map((m) => m.name).join(" + ")})`;
+
+        if (ev.missingInGuild.length > 0) {
+          gapsEl.innerHTML = `<div class="gap-box">Trou dans la guilde : <strong>${ev.missingInGuild.join(", ")}</strong> absent(s) des profils box chargés.</div>`;
+        } else {
+          gapsEl.innerHTML = `<div class="gap-box ok">Couverture OK : chaque monstre de cette défense est présent dans au moins une box de la guilde.</div>`;
+        }
+
+        if (!ev.owners.length) {
+          membersEl.innerHTML = `<p class="muted">Aucun membre trouvé avec ces monstres dans sa box.</p>`;
+        } else {
+          membersEl.innerHTML = ev.owners
+            .map((o) => {
+              const detailBadges = o.perMob
+                .map((x) => {
+                  const dupeTxt = x.count > 1 ? ` (doublon x${x.count})` : x.count === 1 ? " (x1)" : " (absent)";
+                  return `${x.name}${dupeTxt}`;
+                })
+                .join(" · ");
+              const fullTag = o.hasAll
+                ? `<span class="pill pill-validated">Compo complète</span>`
+                : `<span class="pill pill-draft">${o.matchedCount}/${o.perMob.length}</span>`;
+              return `
+                <div class="match-member-row">
+                  <div>
+                    <strong>${o.wizardName}</strong>
+                    <div class="muted" style="margin:0.15rem 0 0;">${detailBadges}</div>
+                  </div>
+                  ${fullTag}
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      const baseGapsEl = document.getElementById("baseCoverageGaps");
+      const baseSumEl = document.getElementById("baseCoverageSummary");
+      document.getElementById("baseCoverageTitle").textContent =
+        `Couverture de la base ${base?.isHq ? "QG" : `#${base?.label}`}`;
+
+      const baseIssues = [];
+      (base?.defenses || []).forEach((d, i) => {
+        const chosen = d.monsters.filter(Boolean);
+        const ev = evaluateDefenseCoverage(d);
+        if (!chosen.length) {
+          baseIssues.push(`Slot #${i + 1} : aucun monstre défini.`);
+        } else if (!d.assignedMember) {
+          baseIssues.push(`Slot #${i + 1} : aucun membre assigné.`);
+        }
+        if (ev.missingInGuild.length > 0) {
+          baseIssues.push(`Slot #${i + 1} : monstre(s) manquant(s) dans la guilde (${ev.missingInGuild.join(", ")}).`);
+        }
+      });
+
+      if (!baseIssues.length) {
+        baseGapsEl.innerHTML = `<div class="gap-box ok">Aucun trou détecté sur cette base : tous les slots actifs ont leurs monstres couverts et un membre assigné.</div>`;
+      } else {
+        baseGapsEl.innerHTML = `<div class="gap-box"><strong>Points d'attention (${baseIssues.length}) :</strong><br/>${baseIssues.join("<br/>")}</div>`;
+      }
+
+      const assignedByMember = new Map();
+      (base?.defenses || []).forEach((d, i) => {
+        if (!d.assignedMember) return;
+        const arr = assignedByMember.get(d.assignedMember) || [];
+        arr.push(`Slot #${i + 1} (${d.status === "validated" ? "validé" : d.status})`);
+        assignedByMember.set(d.assignedMember, arr);
+      });
+
+      if (!assignedByMember.size) {
+        baseSumEl.innerHTML = `<p class="muted">Aucun membre assigné sur cette base pour le moment.</p>`;
+      } else {
+        baseSumEl.innerHTML = Array.from(assignedByMember.entries())
+          .map(
+            ([member, slots]) => `
+              <div class="match-member-row">
+                <strong>${member}</strong>
+                <span class="muted" style="margin:0;">${slots.join(", ")}</span>
+              </div>
+            `
+          )
+          .join("");
+      }
+    }
+
+    function renderRoleBanner() {
+      const canEdit = hasViceLeadRights();
+      const badge = document.getElementById("roleBadge");
+      const sub = document.getElementById("modeSubtitle");
+      const btnCoord = document.getElementById("btnToggleCoordEdit");
+
+      if (canEdit) {
+        badge.textContent = "Mode Vice-Lead (Édition & Validation)";
+        badge.className = "role-badge vice-lead";
+        sub.textContent =
+          "Droits vice-lead actifs : affecte les défenses (3 monstres, membre, note, statut), valide les slots et gère le reset inter-siège.";
+        btnCoord.style.display = "inline-block";
+      } else {
+        badge.textContent = "Mode Membre (Lecture)";
+        badge.className = "role-badge member";
+        sub.textContent =
+          "Mode membre : consultation de la map, vérification de la couverture box et filtrage de tes assignations.";
+        btnCoord.style.display = "none";
+        coordEditMode = false;
+      }
+    }
+
+    function renderAll() {
+      const base = siegeState.bases[selectedBaseId];
+      document.getElementById("selectedBaseHeader").textContent =
+        `Base sélectionnée : ${base?.isHq ? "QG" : `Base ${base?.label}`}`;
+      renderRoleBanner();
+      renderMapNodes();
+      renderDefensesList();
+      renderEditor();
+      renderMatcher();
+    }
+
+    function findCatalogMonster(idStr) {
+      const idNum = Number(idStr);
+      if (!idNum) return null;
+      return catalogMonsters.find((m) => Number(m.id) === idNum) || null;
+    }
+
+    document.getElementById("btnAddDefense").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      const base = siegeState.bases[selectedBaseId];
+      if (!base) return;
+      const nextIdx = base.defenses.length + 1;
+      const newDef = {
+        id: `${base.id}_def_${Date.now()}`,
+        slotNumber: nextIdx,
+        monsters: [null, null, null],
+        assignedMember: "",
+        note: "",
+        status: "draft"
+      };
+      base.defenses.push(newDef);
+      selectedDefId = newDef.id;
+      renderAll();
+    });
+
+    document.getElementById("btnApplyDefense").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      const base = siegeState.bases[selectedBaseId];
+      const def = base?.defenses?.find((d) => d.id === selectedDefId);
+      if (!def) return;
+
+      def.monsters = [
+        findCatalogMonster(document.getElementById("mobSelect1").value),
+        findCatalogMonster(document.getElementById("mobSelect2").value),
+        findCatalogMonster(document.getElementById("mobSelect3").value)
+      ];
+      def.assignedMember = document.getElementById("memberSelect").value;
+      def.status = document.getElementById("statusSelect").value;
+      def.note = document.getElementById("noteInput").value.trim();
+
+      renderAll();
+      showStatus(`Slot #${def.slotNumber} mis à jour. Pense à cliquer sur "Enregistrer la map".`);
+    });
+
+    document.getElementById("btnValidateDefense").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      const base = siegeState.bases[selectedBaseId];
+      const def = base?.defenses?.find((d) => d.id === selectedDefId);
+      if (!def) return;
+      def.status = "validated";
+      document.getElementById("statusSelect").value = "validated";
+      renderAll();
+      showStatus(`Slot #${def.slotNumber} marqué comme validé vice-lead.`);
+    });
+
+    document.getElementById("btnRemoveDefense").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      const base = siegeState.bases[selectedBaseId];
+      if (!base) return;
+      base.defenses = base.defenses.filter((d) => d.id !== selectedDefId);
+      selectedDefId = base.defenses[0]?.id || null;
+      renderAll();
+      showStatus("Slot supprimé de la base.");
+    });
+
+    document.getElementById("btnToggleCoordEdit").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      coordEditMode = !coordEditMode;
+      document.getElementById("coordHelpText").textContent = coordEditMode
+        ? `Mode calage actif : clique n'importe où sur la map pour positionner la base "${siegeState.bases[selectedBaseId]?.label}".`
+        : "Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.";
+    });
+
+    document.getElementById("chkOnlyMyDefs").addEventListener("change", () => {
+      renderDefensesList();
+    });
+
+    document.getElementById("btnSaveMap").addEventListener("click", async () => {
+      if (!hasViceLeadRights()) return;
+      siegeState.updatedAt = new Date().toISOString();
+      localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+
+      const token = getAuthToken();
+      if (!token) {
+        showStatus("Map enregistrée en local. Connecte-toi sur Discord pour synchroniser côté serveur.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/siege-map`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ map: siegeState })
+        });
+        if (res.ok) {
+          showStatus("Map de siège enregistrée sur le serveur et en local.");
+        } else {
+          showStatus(`Sauvegarde locale OK (réponse serveur HTTP ${res.status} — vérifie la route /api/siege-map dans server.js).`);
+        }
+      } catch {
+        showStatus("Map enregistrée en local (serveur inaccessible).");
+      }
+    });
+
+    document.getElementById("btnResetSiege").addEventListener("click", async () => {
+      if (!hasViceLeadRights()) return;
+      const ok = window.confirm(
+        "Confirmer le reset inter-siège ? Toutes les assignations, notes et statuts seront réinitialisés."
+      );
+      if (!ok) return;
+
+      siegeState = createInitialSiegeState();
+      selectedDefId = siegeState.bases[selectedBaseId]?.defenses?.[0]?.id || null;
+      localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+      renderAll();
+
+      const token = getAuthToken();
+      if (token) {
+        try {
+          await fetch(`${AUTH_API}/api/siege-map/reset`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          });
+        } catch {
+          // Ignore
+        }
+      }
+      showStatus("Reset inter-siège effectué.");
+    });
+
+    (async function initDefensePage() {
+      await loadSession();
+      await Promise.all([loadCatalog(), loadGuildBoxes(), loadSiegeMap()]);
+      populateMonsterSelects();
+      populateMemberSelect();
+      if (!selectedDefId) {
+        selectedDefId = siegeState.bases[selectedBaseId]?.defenses?.[0]?.id || null;
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
