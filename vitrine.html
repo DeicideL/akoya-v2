@@ -505,42 +505,68 @@
       gap: 0.75rem;
     }
 
+    .vote-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
     .like-box {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
-    .btn-like {
+    .btn-like,
+    .btn-dislike {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       border: 1px solid rgba(255, 130, 146, 0.35);
       background: rgba(255, 255, 255, 0.05);
-      color: #ff9aa8;
-      font-size: 1rem;
+      font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
+    .btn-like {
+      color: #ff9aa8;
+    }
+
+    .btn-dislike {
+      color: #c8b4b8;
+    }
+
     .btn-like:hover {
       background: rgba(107, 15, 26, 0.55);
       border-color: rgba(255, 130, 146, 0.65);
-      transform: scale(1.05);
+      transform: scale(1.06);
+    }
+
+    .btn-dislike:hover {
+      background: rgba(65, 15, 24, 0.65);
+      border-color: rgba(255, 130, 146, 0.55);
+      transform: scale(1.06);
     }
 
     .btn-like.liked {
-      background: rgba(122, 18, 32, 0.75);
-      border-color: rgba(255, 130, 146, 0.85);
+      background: rgba(122, 18, 32, 0.78);
+      border-color: rgba(255, 130, 146, 0.9);
       color: #ff6b81;
     }
 
+    .btn-dislike.disliked {
+      background: rgba(52, 12, 20, 0.85);
+      border-color: rgba(255, 120, 136, 0.75);
+      color: #ff8fa0;
+    }
+
     .like-count {
-      font-size: 0.85rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #f5f1f2;
     }
@@ -1033,6 +1059,19 @@
       previewText.textContent = `${selected.name} · ${selected.element} (${selected.natural_stars}★)`;
     }
 
+    function extractVoterIds(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .map((entry) => {
+          if (typeof entry === "string" || typeof entry === "number") return String(entry);
+          if (entry && typeof entry === "object") {
+            return String(entry.userId || entry.id || entry.username || entry.name || "");
+          }
+          return "";
+        })
+        .filter(Boolean);
+    }
+
     function renderPinkCards() {
       const q = cardSearchInput.value.trim().toLowerCase();
       const boxCounts = getActiveBoxCounts();
@@ -1140,9 +1179,15 @@
             </div>
           </form>
           <div class="pink-footer">
-            <div class="like-box">
-              <button type="button" class="btn-like" aria-label="Liker cette fiche">♡</button>
-              <span class="like-count">0</span>
+            <div class="vote-group">
+              <div class="like-box">
+                <button type="button" class="btn-like" aria-label="Liker cette fiche">♡</button>
+                <span class="like-count">0</span>
+              </div>
+              <div class="like-box">
+                <button type="button" class="btn-dislike" aria-label="Disliker cette fiche">💔</button>
+                <span class="like-count dislike-count">0</span>
+              </div>
             </div>
             <div class="pink-author"></div>
           </div>
@@ -1200,15 +1245,26 @@
           });
         }
 
-        const likedBy = Array.isArray(item.likedBy) ? item.likedBy.map(String) : [];
-        const isLiked = Boolean(currentUserId && likedBy.includes(currentUserId));
-        const likesCount = typeof item.likes === "number" ? item.likes : likedBy.length;
+        const likedIds = extractVoterIds(item.likedBy);
+        const isLiked = Boolean(currentUserId && likedIds.includes(currentUserId));
+        const likesCount = typeof item.likes === "number" ? item.likes : likedIds.length;
+
+        const dislikedIds = extractVoterIds(item.dislikedBy);
+        const isDisliked = Boolean(currentUserId && dislikedIds.includes(currentUserId));
+        const dislikesCount = typeof item.dislikes === "number" ? item.dislikes : dislikedIds.length;
 
         const likeBtn = card.querySelector(".btn-like");
-        const likeCountEl = card.querySelector(".like-count");
+        const likeCountEl = card.querySelector(".like-count:not(.dislike-count)");
         likeBtn.textContent = isLiked ? "♥" : "♡";
         likeBtn.classList.toggle("liked", isLiked);
         likeCountEl.textContent = String(likesCount);
+
+        const dislikeBtn = card.querySelector(".btn-dislike");
+        const dislikeCountEl = card.querySelector(".dislike-count");
+        dislikeBtn.classList.toggle("disliked", isDisliked);
+        dislikeCountEl.textContent = String(dislikesCount);
+
+        const actorName = currentDiscordUser || "Membre Discord";
 
         likeBtn.addEventListener("click", async () => {
           const token = getAuthToken();
@@ -1217,17 +1273,87 @@
             return;
           }
 
-          const res = await fetch(`${AUTH_API}/api/monster-cards/${encodeURIComponent(item.id)}/like`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` }
-          });
+          try {
+            const res = await fetch(`${AUTH_API}/api/monster-cards/${encodeURIComponent(item.id)}/like`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
+            });
+            if (res.ok) {
+              await fetchSharedCards();
+              return;
+            }
+          } catch {
+            // Repli local si route pas encore déployée
+          }
 
-          if (!res.ok) {
-            alert("Impossible d'enregistrer le like.");
+          const actorKey = currentUserId || "local_user";
+          const updated = savedCards.map((c) => {
+            if (c.id !== item.id) return c;
+            const lb = extractVoterIds(c.likedBy);
+            const db = extractVoterIds(c.dislikedBy);
+            const exists = lb.includes(actorKey);
+            const nextLb = exists ? lb.filter((id) => id !== actorKey) : [...lb, actorKey];
+            const nextDb = !exists ? db.filter((id) => id !== actorKey) : db;
+            return {
+              ...c,
+              likedBy: nextLb,
+              likes: nextLb.length,
+              dislikedBy: nextDb,
+              dislikes: nextDb.length
+            };
+          });
+          savedCards = updated;
+          saveLocalFallback(updated);
+          renderPinkCards();
+        });
+
+        dislikeBtn.addEventListener("click", async () => {
+          const token = getAuthToken();
+          if (!token) {
+            alert("Tu dois être connecté avec Discord pour disliker une fiche.");
             return;
           }
 
-          await fetchSharedCards();
+          try {
+            const res = await fetch(`${AUTH_API}/api/monster-cards/${encodeURIComponent(item.id)}/dislike`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ username: actorName, author: actorName })
+            });
+            if (res.ok) {
+              await fetchSharedCards();
+              return;
+            }
+          } catch {
+            // Repli local si route pas encore déployée
+          }
+
+          const actorKey = currentUserId || "local_user";
+          const updated = savedCards.map((c) => {
+            if (c.id !== item.id) return c;
+            const lb = extractVoterIds(c.likedBy);
+            const db = extractVoterIds(c.dislikedBy);
+            const exists = db.includes(actorKey);
+            const nextDb = exists ? db.filter((id) => id !== actorKey) : [...db, actorKey];
+            const nextLb = !exists ? lb.filter((id) => id !== actorKey) : lb;
+            return {
+              ...c,
+              dislikedBy: nextDb,
+              dislikes: nextDb.length,
+              likedBy: nextLb,
+              likes: nextLb.length
+            };
+          });
+          savedCards = updated;
+          saveLocalFallback(updated);
+          renderPinkCards();
         });
 
         const delBtn = card.querySelector(".btn-delete");
@@ -1249,18 +1375,30 @@
               return;
             }
 
-            const res = await fetch(`${AUTH_API}/api/monster-cards/${encodeURIComponent(item.id)}`, {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${token}` }
-            });
-            if (!res.ok) {
-              alert("Suppression refusée ou impossible.");
+            try {
+              const res = await fetch(`${AUTH_API}/api/monster-cards/${encodeURIComponent(item.id)}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (!res.ok) {
+                alert("Suppression refusée ou impossible.");
+                return;
+              }
+              if (String(editingCardId) === String(item.id)) {
+                editingCardId = null;
+              }
+              await fetchSharedCards();
               return;
+            } catch {
+              // Repli local si route pas encore déployée
             }
+
             if (String(editingCardId) === String(item.id)) {
               editingCardId = null;
             }
-            await fetchSharedCards();
+            savedCards = savedCards.filter((c) => c.id !== item.id);
+            saveLocalFallback(savedCards);
+            renderPinkCards();
           });
         }
 
