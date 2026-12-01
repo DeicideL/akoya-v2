@@ -1058,12 +1058,7 @@
 
     function hasViceLeadRights() {
       if (!sessionState.authenticated) return false;
-      const role = String(sessionState?.user?.role || "").toLowerCase();
-      return Boolean(
-        sessionState.canWrite ||
-        sessionState.canDelete ||
-        ["vice-lead", "vice_lead", "vicelead", "leader", "officer", "admin"].includes(role)
-      );
+      return Boolean(sessionState.canWrite || sessionState.canDelete);
     }
 
     function getMonsterImageSrc(mob) {
