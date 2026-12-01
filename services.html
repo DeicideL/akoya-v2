@@ -274,39 +274,38 @@
       gap: 0.15rem;
     }
 
-    .pack-table-wrap {
+    .pack-picker {
       margin-top: 0.65rem;
-      border: 1px solid rgba(255, 190, 198, 0.16);
+      padding: 0.7rem 0.75rem;
       border-radius: 8px;
-      overflow: hidden;
       background: #120f15;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
 
-    .pack-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    .pack-table th,
-    .pack-table td {
-      padding: 0.38rem 0.6rem;
-      text-align: left;
-      border-bottom: 1px solid rgba(255, 190, 198, 0.1);
-    }
-
-    .pack-table th {
-      background: rgba(255, 190, 198, 0.08);
-      color: var(--text-main);
-      font-weight: 800;
-    }
-
-    .pack-table td {
+    .pack-picker label {
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--text-muted);
     }
 
-    .pack-table tr:last-child td {
-      border-bottom: none;
+    .pack-select {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 190, 198, 0.24);
+      background: #191420;
+      color: var(--text-main);
+      font-size: 0.83rem;
+      font-family: inherit;
+    }
+
+    .pack-price-line {
+      font-size: 0.84rem;
+      color: #bff7df;
+      font-weight: 700;
     }
 
     .btn {
@@ -370,7 +369,7 @@
     <section class="panel">
       <h1 class="page-title">Services &amp; Coaching Akoya</h1>
       <p class="muted">
-        Retrouve ici l'ensemble des accompagnements proposés : formats gratuits d'entraide et de coaching ciblé, et prestations dédiées à l'optimisation de runes/artéfacts, de compos, d'accompagnement ou d'achat de pack.
+        Retrouve ici l'ensemble des accompagnements proposés : formats gratuits d'entraide et de coaching ciblé, et prestations dédiées à l'optimisation de runes/artéfacts, de compos, d'accompagnement ou d'achat de pack du jeu avec réduction.
       </p>
     </section>
 
@@ -518,46 +517,42 @@
         <article class="service-card">
           <div>
             <div class="service-card-top">
-              <h3 class="service-name">Achat de pack</h3>
+              <h3 class="service-name">Achat de pack du jeu avec réduction</h3>
               <span class="tag tag-paid">Payant</span>
             </div>
             <p class="muted">
-              Commande de pack avec grille tarifaire affichée (prix pack de base / prix réel).
+              Achat de pack du jeu avec réduction : sélectionne un pack pour consulter son prix après réduc.
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> sélection du pack souhaité et validation des modalités avec l'équipe.</li>
+              <li><strong>Conditions :</strong> choix du pack souhaité et validation des modalités avec l'équipe.</li>
               <li><strong>Créneaux :</strong> traitement selon disponibilités et créneau convenu.</li>
-              <li><strong>Modalités :</strong> tarifs ci-dessous confirmés avant toute opération.</li>
+              <li><strong>Modalités :</strong> prix après réduc confirmé avant toute opération.</li>
             </ul>
-            <div class="pack-table-wrap">
-              <table class="pack-table" aria-label="Tarifs achat de pack">
-                <thead>
-                  <tr>
-                    <th>Prix pack de base</th>
-                    <th>Prix réel</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>pack à 110</td><td>78</td></tr>
-                  <tr><td>pack à 100</td><td>75</td></tr>
-                  <tr><td>pack à 90</td><td>64</td></tr>
-                  <tr><td>pack à 80</td><td>63</td></tr>
-                  <tr><td>pack à 65</td><td>55</td></tr>
-                  <tr><td>pack à 60</td><td>45</td></tr>
-                  <tr><td>pack à 55</td><td>42</td></tr>
-                  <tr><td>pack à 54</td><td>41</td></tr>
-                  <tr><td>pack à 47</td><td>35</td></tr>
-                  <tr><td>pack à 43</td><td>32</td></tr>
-                  <tr><td>pack à 37</td><td>28</td></tr>
-                  <tr><td>pack à 32</td><td>26</td></tr>
-                  <tr><td>pack à 22</td><td>18</td></tr>
-                  <tr><td>pack à 11</td><td>8</td></tr>
-                </tbody>
-              </table>
+
+            <div class="pack-picker">
+              <label for="packSelect">Choisir un pack (prix pack de base)</label>
+              <select class="pack-select" id="packSelect">
+                <option value="">-- Sélectionner un pack --</option>
+                <option value="78" data-pack-label="pack à 110">pack à 110</option>
+                <option value="75" data-pack-label="pack à 100">pack à 100</option>
+                <option value="64" data-pack-label="pack à 90">pack à 90</option>
+                <option value="63" data-pack-label="pack à 80">pack à 80</option>
+                <option value="55" data-pack-label="pack à 65">pack à 65</option>
+                <option value="45" data-pack-label="pack à 60">pack à 60</option>
+                <option value="42" data-pack-label="pack à 55">pack à 55</option>
+                <option value="41" data-pack-label="pack à 54">pack à 54</option>
+                <option value="35" data-pack-label="pack à 47">pack à 47</option>
+                <option value="32" data-pack-label="pack à 43">pack à 43</option>
+                <option value="28" data-pack-label="pack à 37">pack à 37</option>
+                <option value="26" data-pack-label="pack à 32">pack à 32</option>
+                <option value="18" data-pack-label="pack à 22">pack à 22</option>
+                <option value="8" data-pack-label="pack à 11">pack à 11</option>
+              </select>
+              <div class="pack-price-line" id="packPriceDisplay">Prix après réduc : sélectionne un pack</div>
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Achat de pack (Payant)">Demander un pack</button>
+            <button type="button" class="btn btn-primary" id="btnSelectPackService" data-select-service="Achat de pack du jeu avec réduction (Payant)">Demander un pack</button>
           </div>
         </article>
       </div>
@@ -576,10 +571,32 @@
       }
     });
 
+    const packSelect = document.getElementById("packSelect");
+    const packPriceDisplay = document.getElementById("packPriceDisplay");
+
+    function updatePackPriceDisplay() {
+      const opt = packSelect.options[packSelect.selectedIndex];
+      if (!packSelect.value || !opt) {
+        packPriceDisplay.textContent = "Prix après réduc : sélectionne un pack";
+        return;
+      }
+      packPriceDisplay.textContent = `Prix après réduc : ${packSelect.value}`;
+    }
+
+    packSelect.addEventListener("change", updatePackPriceDisplay);
+
     document.querySelectorAll("[data-select-service]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const serviceLabel = btn.getAttribute("data-select-service") || "";
-        window.dispatchEvent(new CustomEvent("akoya:service-selected", { detail: { service: serviceLabel } }));
+        const baseService = btn.getAttribute("data-select-service") || "";
+        const opt = packSelect.options[packSelect.selectedIndex];
+        const packInfo = btn.id === "btnSelectPackService" && packSelect.value && opt
+          ? ` — ${opt.dataset.packLabel} (Prix après réduc : ${packSelect.value})`
+          : "";
+        window.dispatchEvent(
+          new CustomEvent("akoya:service-selected", {
+            detail: { service: `${baseService}${packInfo}` }
+          })
+        );
       });
     });
   </script>
