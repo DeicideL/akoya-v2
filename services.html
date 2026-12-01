@@ -266,6 +266,49 @@
       color: var(--text-main);
     }
 
+    .sub-list {
+      margin: 0.3rem 0 0;
+      padding-left: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .pack-table-wrap {
+      margin-top: 0.65rem;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #120f15;
+    }
+
+    .pack-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .pack-table th,
+    .pack-table td {
+      padding: 0.38rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 190, 198, 0.1);
+    }
+
+    .pack-table th {
+      background: rgba(255, 190, 198, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .pack-table td {
+      color: var(--text-muted);
+    }
+
+    .pack-table tr:last-child td {
+      border-bottom: none;
+    }
+
     .btn {
       padding: 0.55rem 0.95rem;
       border-radius: 8px;
@@ -327,7 +370,7 @@
     <section class="panel">
       <h1 class="page-title">Services &amp; Coaching Akoya</h1>
       <p class="muted">
-        Retrouve ici l'ensemble des accompagnements proposés : formats gratuits d'entraide et de coaching ciblé, et prestations payantes dédiées à l'optimisation approfondie de compte et de compos.
+        Retrouve ici l'ensemble des accompagnements proposés : formats gratuits d'entraide et de coaching ciblé, et prestations dédiées à l'optimisation de runes/artéfacts, de compos, d'accompagnement ou d'achat de pack.
       </p>
     </section>
 
@@ -349,12 +392,12 @@
               <span class="tag tag-free">Gratuit</span>
             </div>
             <p class="muted">
-              Session courte et focalisée sur un point précis (siège, RTA, PVE, speed-tune ou lecture de combat) pour débloquer une situation concrète.
+              Session focalisée sur un point précis (siège, PVE, speed-tune ou lecture de combat) pour débloquer une situation concrète.
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> question ou objectif précis préparé en amont ; box ou JSON disponible si besoin.</li>
+              <li><strong>Conditions :</strong> question ou objectif précis préparé en amont ; JSON disponible si besoin.</li>
               <li><strong>Créneaux :</strong> soirs et week-ends selon disponibilités des helpeurs.</li>
-              <li><strong>Modalités :</strong> échange écrit ou vocal Discord, format court (environ 20–30 min).</li>
+              <li><strong>Modalités :</strong> échange écrit ou vocal Discord.</li>
             </ul>
           </div>
           <div>
@@ -381,6 +424,26 @@
             <button type="button" class="btn btn-primary" data-select-service="Conseils box / compos / priorités (Gratuit)">Choisir ce service</button>
           </div>
         </article>
+
+        <article class="service-card">
+          <div>
+            <div class="service-card-top">
+              <h3 class="service-name">Accompagnement avancé</h3>
+              <span class="tag tag-free">Gratuit sous conditions</span>
+            </div>
+            <p class="muted">
+              Suivi approfondi et itératif (plusieurs sessions, ajustements au fil des rushs/sièges, revue de replays ou d'avancement).
+            </p>
+            <ul class="service-meta-list">
+              <li><strong>Conditions :</strong> gratuit sous conditions (implication, suivi des consignes et disponibilités) ; peut passer en payant sous conditions selon l'ampleur du suivi demandé.</li>
+              <li><strong>Créneaux :</strong> planning récurrent ou jalonné défini ensemble.</li>
+              <li><strong>Modalités :</strong> cadre, créneaux et règles d'échange validés avant le lancement.</li>
+            </ul>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Gratuit sous conditions)">Demander un accompagnement</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -391,27 +454,35 @@
           <span>Services payants</span>
           <span class="tag tag-paid">Payant</span>
         </h2>
-        <span class="muted" style="margin:0;">Périmètre, tarif et créneau validés avant démarrage</span>
+        <span class="muted" style="margin:0;">Périmètre, conditions et créneaux validés avant démarrage</span>
       </div>
 
       <div class="services-grid">
         <article class="service-card">
           <div>
             <div class="service-card-top">
-              <h3 class="service-name">Tri de compte</h3>
+              <h3 class="service-name">Tri de Runes/Artéfacts</h3>
               <span class="tag tag-paid">Payant</span>
             </div>
             <p class="muted">
-              Analyse et nettoyage méthodique de la box et des runes/artefacts selon ton stade de jeu et tes objectifs prioritaires.
+              Tri et optimisation méthodique des runes, meulages et artéfacts selon tes objectifs de jeu.
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> export JSON récent et précisions sur tes modes de jeu prioritaires.</li>
+              <li>
+                <strong>Prestations incluses :</strong>
+                <ul class="sub-list">
+                  <li>Tri rune (750)</li>
+                  <li>Meulages (500)</li>
+                  <li>Tri arté (750)</li>
+                </ul>
+              </li>
+              <li><strong>Conditions :</strong> export JSON récent et précisions sur les priorités souhaitées.</li>
               <li><strong>Créneaux :</strong> créneau dédié réservé avec le helper / coach assigné.</li>
-              <li><strong>Modalités :</strong> devis / budget et modalités convenus avant intervention ; restitution détaillée.</li>
+              <li><strong>Modalités :</strong> modalités convenues avant intervention ; restitution détaillée.</li>
             </ul>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Tri de compte (Payant)">Demander un créneau</button>
+            <button type="button" class="btn btn-primary" data-select-service="Tri de Runes/Artéfacts (Payant)">Demander un créneau</button>
           </div>
         </article>
 
@@ -422,12 +493,21 @@
               <span class="tag tag-paid">Payant</span>
             </div>
             <p class="muted">
-              Élaboration et calage de teams dédiées (offense/défense siège, PVE, RTA) avec speed-tune, turn-order et consignes.
+              Élaboration et calage de teams dédiées avec speed-tune, turn-order et consignes.
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> liste des compos souhaitées et accès aux données de box/runes nécessaires.</li>
+              <li>
+                <strong>Prestations incluses :</strong>
+                <ul class="sub-list">
+                  <li>Compo siège</li>
+                  <li>Compo GVG</li>
+                  <li>Compo arène</li>
+                  <li>Compo DJ (Donjon)</li>
+                </ul>
+              </li>
+              <li><strong>Conditions :</strong> payant sous conditions de faire plusieurs teams en une fois ; liste des compos et données nécessaires fournies en amont.</li>
               <li><strong>Créneaux :</strong> planifié sur créneau convenu selon la charge de préparation.</li>
-              <li><strong>Modalités :</strong> budget et livrables (fiches compos, turn-order, notes) validés en amont.</li>
+              <li><strong>Modalités :</strong> livrables (fiches compos, turn-order, notes) et modalités validés en amont.</li>
             </ul>
           </div>
           <div>
@@ -438,26 +518,52 @@
         <article class="service-card">
           <div>
             <div class="service-card-top">
-              <h3 class="service-name">Accompagnement avancé</h3>
+              <h3 class="service-name">Achat de pack</h3>
               <span class="tag tag-paid">Payant</span>
             </div>
             <p class="muted">
-              Suivi approfondi et itératif (plusieurs sessions, ajustements au fil des rushs/sièges, revue de replays ou d'avancement).
+              Commande de pack avec grille tarifaire affichée (prix pack de base / prix réel).
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> objectif sur plusieurs jours/semaines et engagement mutuel sur les créneaux.</li>
-              <li><strong>Créneaux :</strong> planning récurrent ou jalonné défini ensemble.</li>
-              <li><strong>Modalités :</strong> formule, budget et règles d'échange confirmés avant le lancement.</li>
+              <li><strong>Conditions :</strong> sélection du pack souhaité et validation des modalités avec l'équipe.</li>
+              <li><strong>Créneaux :</strong> traitement selon disponibilités et créneau convenu.</li>
+              <li><strong>Modalités :</strong> tarifs ci-dessous confirmés avant toute opération.</li>
             </ul>
+            <div class="pack-table-wrap">
+              <table class="pack-table" aria-label="Tarifs achat de pack">
+                <thead>
+                  <tr>
+                    <th>Prix pack de base</th>
+                    <th>Prix réel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>pack à 110</td><td>78</td></tr>
+                  <tr><td>pack à 100</td><td>75</td></tr>
+                  <tr><td>pack à 90</td><td>64</td></tr>
+                  <tr><td>pack à 80</td><td>63</td></tr>
+                  <tr><td>pack à 65</td><td>55</td></tr>
+                  <tr><td>pack à 60</td><td>45</td></tr>
+                  <tr><td>pack à 55</td><td>42</td></tr>
+                  <tr><td>pack à 54</td><td>41</td></tr>
+                  <tr><td>pack à 47</td><td>35</td></tr>
+                  <tr><td>pack à 43</td><td>32</td></tr>
+                  <tr><td>pack à 37</td><td>28</td></tr>
+                  <tr><td>pack à 32</td><td>26</td></tr>
+                  <tr><td>pack à 22</td><td>18</td></tr>
+                  <tr><td>pack à 11</td><td>8</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Payant)">Demander un accompagnement</button>
+            <button type="button" class="btn btn-primary" data-select-service="Achat de pack (Payant)">Demander un pack</button>
           </div>
         </article>
       </div>
 
       <div class="notice-box" style="margin-top:1rem;">
-        <strong>Rappel modalités :</strong> pour tout service payant, aucun travail n'est engagé sans accord préalable sur le périmètre, le créneau et le budget. Les demandes sont transmises directement aux helpeurs sur Discord.
+        <strong>Rappel modalités :</strong> aucun travail ou commande n'est engagé sans accord préalable sur le périmètre, les conditions, le créneau et le budget. Les demandes sont transmises directement aux helpeurs sur Discord.
       </div>
     </section>
   </main>
