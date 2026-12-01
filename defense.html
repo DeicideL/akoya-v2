@@ -1,4 +1,4 @@
-<!-- PAGE : defense.html — Map interactive de siège, assignation de défenses & Matcher de box -->
+<!-- PAGE : defense.html — Map interactive de siège (Bleu / Jaune / Rouge), assignation de défenses & Matcher de box -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -353,46 +353,60 @@
     .base-node {
       position: absolute;
       transform: translate(-50%, -50%);
-      min-width: 34px;
-      height: 34px;
-      padding: 0 7px;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
       border-radius: 999px;
       border: 2px solid #ffffff;
-      background: linear-gradient(160deg, #1b4b8a, #0e2447);
-      color: #ffffff;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78);
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
       z-index: 5;
     }
 
+    .base-node.faction-blue {
+      background: linear-gradient(160deg, #1e56a8, #0e274d);
+      color: #ffffff;
+    }
+
+    .base-node.faction-yellow {
+      background: linear-gradient(160deg, #f4c430, #9c7208);
+      color: #140f02;
+      border-color: #fff6cf;
+    }
+
+    .base-node.faction-red {
+      background: linear-gradient(160deg, #d92b3a, #690b14);
+      color: #ffffff;
+      border-color: #ffd6dc;
+    }
+
     .base-node.hq {
-      min-width: 46px;
-      height: 46px;
-      font-size: 0.84rem;
-      border-radius: 12px;
-      background: linear-gradient(160deg, #5d239c, #240d42);
+      min-width: 44px;
+      height: 40px;
+      font-size: 0.78rem;
+      border-radius: 11px;
     }
 
     .base-node.status-validated {
       border-color: var(--ok);
-      box-shadow: 0 0 0 2px rgba(56, 217, 150, 0.35), 0 4px 14px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 0 2px rgba(56, 217, 150, 0.35), 0 4px 12px rgba(0, 0, 0, 0.78);
     }
 
     .base-node.status-gap {
       border-color: var(--warn);
-      box-shadow: 0 0 0 2px rgba(255, 184, 77, 0.35), 0 4px 14px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 0 2px rgba(255, 184, 77, 0.35), 0 4px 12px rgba(0, 0, 0, 0.78);
     }
 
     .base-node.selected {
       transform: translate(-50%, -50%) scale(1.18);
-      border-color: #ff7a8f;
-      box-shadow: 0 0 0 3px rgba(255, 122, 143, 0.5), 0 8px 20px rgba(0, 0, 0, 0.9);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 8px 20px rgba(0, 0, 0, 0.92);
       z-index: 10;
     }
 
@@ -402,7 +416,7 @@
       right: -7px;
       padding: 1px 4px;
       border-radius: 6px;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 900;
       background: #090708;
       color: #ffd6dc;
@@ -716,7 +730,7 @@
         <div>
           <h1 class="page-title">Map Interactive de Siège &amp; Couverture Box</h1>
           <p class="muted" id="modeSubtitle">
-            Sélectionne une base (QG ou 1 à 12) pour inspecter les défenses, vérifier la couverture box de la guilde et préparer le siège.
+            Sélectionne une base (Bleu, Jaune ou Rouge) pour inspecter les défenses, vérifier la couverture box de la guilde et préparer le siège.
           </p>
         </div>
         <div class="toolbar">
@@ -739,11 +753,12 @@
         <!-- COLONNE GAUCHE : MAP INTERACTIVE -->
         <div class="map-card">
           <div class="map-top-bar">
-            <strong id="selectedBaseHeader">Base sélectionnée : QG</strong>
+            <strong id="selectedBaseHeader">Base sélectionnée : QG Bleu</strong>
             <div class="legend-list">
-              <span><i class="legend-dot" style="background:#3b82f6;"></i>Assigné</span>
-              <span><i class="legend-dot" style="background:#ffb84d;"></i>Trou box / incomplet</span>
-              <span><i class="legend-dot" style="background:#38d996;"></i>Validé vice-lead</span>
+              <span><i class="legend-dot" style="background:#2b6cb0;"></i>Bleu (QG + 1..12)</span>
+              <span><i class="legend-dot" style="background:#f4c430;"></i>Jaune (QG sans def + 1..12)</span>
+              <span><i class="legend-dot" style="background:#d92b3a;"></i>Rouge (QG sans def + 1..12)</span>
+              <span><i class="legend-dot" style="background:#38d996;"></i>Validé</span>
             </div>
           </div>
 
@@ -751,7 +766,7 @@
             <img class="siege-map-img" id="siegeMapImg" src="siege-map-empty.jpg" alt="" />
           </div>
           <p class="muted" id="coordHelpText" style="margin-top:0.5rem;">
-            Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.
+            Clique sur un marqueur (QG ou 1 à 12 — Bleu, Jaune ou Rouge) pour charger ses défenses et son diagnostic box.
           </p>
         </div>
 
@@ -938,25 +953,61 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v9";
-    const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v1";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v10";
+    const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v2";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
-    const DEFAULT_BASES = [
-      { id: "hq", label: "QG", isHq: true, unlimitedSlots: true, x: 9, y: 74, slotCount: 0 },
-      { id: "b1", label: "1", isHq: false, unlimitedSlots: false, x: 6, y: 58, slotCount: 5 },
-      { id: "b2", label: "2", isHq: false, unlimitedSlots: false, x: 20, y: 68.5, slotCount: 5 },
-      { id: "b3", label: "3", isHq: false, unlimitedSlots: false, x: 31, y: 78.5, slotCount: 5 },
-      { id: "b4", label: "4", isHq: false, unlimitedSlots: false, x: 28, y: 50, slotCount: 5 },
-      { id: "b5", label: "5", isHq: false, unlimitedSlots: false, x: 37, y: 63, slotCount: 5 },
-      { id: "b6", label: "6", isHq: false, unlimitedSlots: false, x: 13, y: 40, slotCount: 5 },
-      { id: "b7", label: "7", isHq: false, unlimitedSlots: false, x: 25, y: 34.5, slotCount: 5 },
-      { id: "b8", label: "8", isHq: false, unlimitedSlots: false, x: 38, y: 39.5, slotCount: 5 },
-      { id: "b9", label: "9", isHq: false, unlimitedSlots: false, x: 49, y: 46.5, slotCount: 5 },
-      { id: "b10", label: "10", isHq: false, unlimitedSlots: false, x: 50, y: 59.5, slotCount: 5 },
-      { id: "b11", label: "11", isHq: false, unlimitedSlots: false, x: 56, y: 71.5, slotCount: 5 },
-      { id: "b12", label: "12", isHq: false, unlimitedSlots: false, x: 47, y: 77.5, slotCount: 5 }
-    ];
+    function buildDefaultBases() {
+      const list = [
+        // Faction Bleue : QG (illimité) + 1 à 12 (5 défenses)
+        { id: "hq", faction: "blue", label: "QG", title: "QG Bleu", isHq: true, unlimitedSlots: true, noDefMode: false, x: 9, y: 74, slotCount: 0 },
+        { id: "b1", faction: "blue", label: "1", title: "Base Bleue 1", isHq: false, unlimitedSlots: false, noDefMode: false, x: 6, y: 58, slotCount: 5 },
+        { id: "b2", faction: "blue", label: "2", title: "Base Bleue 2", isHq: false, unlimitedSlots: false, noDefMode: false, x: 20, y: 68.5, slotCount: 5 },
+        { id: "b3", faction: "blue", label: "3", title: "Base Bleue 3", isHq: false, unlimitedSlots: false, noDefMode: false, x: 31, y: 78.5, slotCount: 5 },
+        { id: "b4", faction: "blue", label: "4", title: "Base Bleue 4", isHq: false, unlimitedSlots: false, noDefMode: false, x: 28, y: 50, slotCount: 5 },
+        { id: "b5", faction: "blue", label: "5", title: "Base Bleue 5", isHq: false, unlimitedSlots: false, noDefMode: false, x: 37, y: 63, slotCount: 5 },
+        { id: "b6", faction: "blue", label: "6", title: "Base Bleue 6", isHq: false, unlimitedSlots: false, noDefMode: false, x: 13, y: 40, slotCount: 5 },
+        { id: "b7", faction: "blue", label: "7", title: "Base Bleue 7", isHq: false, unlimitedSlots: false, noDefMode: false, x: 25, y: 34.5, slotCount: 5 },
+        { id: "b8", faction: "blue", label: "8", title: "Base Bleue 8", isHq: false, unlimitedSlots: false, noDefMode: false, x: 38, y: 39.5, slotCount: 5 },
+        { id: "b9", faction: "blue", label: "9", title: "Base Bleue 9", isHq: false, unlimitedSlots: false, noDefMode: false, x: 49, y: 46.5, slotCount: 5 },
+        { id: "b10", faction: "blue", label: "10", title: "Base Bleue 10", isHq: false, unlimitedSlots: false, noDefMode: false, x: 50, y: 59.5, slotCount: 5 },
+        { id: "b11", faction: "blue", label: "11", title: "Base Bleue 11", isHq: false, unlimitedSlots: false, noDefMode: false, x: 56, y: 71.5, slotCount: 5 },
+        { id: "b12", faction: "blue", label: "12", title: "Base Bleue 12", isHq: false, unlimitedSlots: false, noDefMode: false, x: 47, y: 77.5, slotCount: 5 },
+
+        // Faction Jaune : QG Jaune (sans défense) + 1 à 12 Jaunes (5 défenses)
+        { id: "hq_yellow", faction: "yellow", label: "QG", title: "QG Jaune", isHq: true, unlimitedSlots: false, noDefMode: true, x: 50, y: 7, slotCount: 0 },
+        { id: "y1", faction: "yellow", label: "1", title: "Base Jaune 1", isHq: false, unlimitedSlots: false, noDefMode: false, x: 44, y: 16, slotCount: 5 },
+        { id: "y2", faction: "yellow", label: "2", title: "Base Jaune 2", isHq: false, unlimitedSlots: false, noDefMode: false, x: 56, y: 16, slotCount: 5 },
+        { id: "y3", faction: "yellow", label: "3", title: "Base Jaune 3", isHq: false, unlimitedSlots: false, noDefMode: false, x: 38, y: 23, slotCount: 5 },
+        { id: "y4", faction: "yellow", label: "4", title: "Base Jaune 4", isHq: false, unlimitedSlots: false, noDefMode: false, x: 50, y: 23, slotCount: 5 },
+        { id: "y5", faction: "yellow", label: "5", title: "Base Jaune 5", isHq: false, unlimitedSlots: false, noDefMode: false, x: 62, y: 23, slotCount: 5 },
+        { id: "y6", faction: "yellow", label: "6", title: "Base Jaune 6", isHq: false, unlimitedSlots: false, noDefMode: false, x: 33, y: 30, slotCount: 5 },
+        { id: "y7", faction: "yellow", label: "7", title: "Base Jaune 7", isHq: false, unlimitedSlots: false, noDefMode: false, x: 45, y: 31, slotCount: 5 },
+        { id: "y8", faction: "yellow", label: "8", title: "Base Jaune 8", isHq: false, unlimitedSlots: false, noDefMode: false, x: 57, y: 31, slotCount: 5 },
+        { id: "y9", faction: "yellow", label: "9", title: "Base Jaune 9", isHq: false, unlimitedSlots: false, noDefMode: false, x: 68, y: 29, slotCount: 5 },
+        { id: "y10", faction: "yellow", label: "10", title: "Base Jaune 10", isHq: false, unlimitedSlots: false, noDefMode: false, x: 51, y: 38, slotCount: 5 },
+        { id: "y11", faction: "yellow", label: "11", title: "Base Jaune 11", isHq: false, unlimitedSlots: false, noDefMode: false, x: 63, y: 39, slotCount: 5 },
+        { id: "y12", faction: "yellow", label: "12", title: "Base Jaune 12", isHq: false, unlimitedSlots: false, noDefMode: false, x: 74, y: 37, slotCount: 5 },
+
+        // Faction Rouge : QG Rouge (sans défense) + 1 à 12 Rouges (5 défenses)
+        { id: "hq_red", faction: "red", label: "QG", title: "QG Rouge", isHq: true, unlimitedSlots: false, noDefMode: true, x: 91, y: 74, slotCount: 0 },
+        { id: "r1", faction: "red", label: "1", title: "Base Rouge 1", isHq: false, unlimitedSlots: false, noDefMode: false, x: 85, y: 65, slotCount: 5 },
+        { id: "r2", faction: "red", label: "2", title: "Base Rouge 2", isHq: false, unlimitedSlots: false, noDefMode: false, x: 76, y: 73, slotCount: 5 },
+        { id: "r3", faction: "red", label: "3", title: "Base Rouge 3", isHq: false, unlimitedSlots: false, noDefMode: false, x: 67, y: 79, slotCount: 5 },
+        { id: "r4", faction: "red", label: "4", title: "Base Rouge 4", isHq: false, unlimitedSlots: false, noDefMode: false, x: 79, y: 55, slotCount: 5 },
+        { id: "r5", faction: "red", label: "5", title: "Base Rouge 5", isHq: false, unlimitedSlots: false, noDefMode: false, x: 69, y: 63, slotCount: 5 },
+        { id: "r6", faction: "red", label: "6", title: "Base Rouge 6", isHq: false, unlimitedSlots: false, noDefMode: false, x: 88, y: 46, slotCount: 5 },
+        { id: "r7", faction: "red", label: "7", title: "Base Rouge 7", isHq: false, unlimitedSlots: false, noDefMode: false, x: 77, y: 45, slotCount: 5 },
+        { id: "r8", faction: "red", label: "8", title: "Base Rouge 8", isHq: false, unlimitedSlots: false, noDefMode: false, x: 66, y: 52, slotCount: 5 },
+        { id: "r9", faction: "red", label: "9", title: "Base Rouge 9", isHq: false, unlimitedSlots: false, noDefMode: false, x: 58, y: 59, slotCount: 5 },
+        { id: "r10", faction: "red", label: "10", title: "Base Rouge 10", isHq: false, unlimitedSlots: false, noDefMode: false, x: 83, y: 35, slotCount: 5 },
+        { id: "r11", faction: "red", label: "11", title: "Base Rouge 11", isHq: false, unlimitedSlots: false, noDefMode: false, x: 72, y: 35, slotCount: 5 },
+        { id: "r12", faction: "red", label: "12", title: "Base Rouge 12", isHq: false, unlimitedSlots: false, noDefMode: false, x: 61, y: 44, slotCount: 5 }
+      ];
+      return list;
+    }
+
+    const DEFAULT_BASES = buildDefaultBases();
 
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
@@ -1049,16 +1100,18 @@
     function createInitialSiegeState() {
       const bases = {};
       DEFAULT_BASES.forEach((b) => {
-        const defenses = Array.from({ length: b.slotCount }, (_, idx) => ({
-          id: `${b.id}_def_${idx + 1}`,
-          slotNumber: idx + 1,
-          monsters: [null, null, null],
-          assignedMember: "",
-          turnOrder: "",
-          tag: "",
-          note: "",
-          status: "draft"
-        }));
+        const defenses = b.noDefMode
+          ? []
+          : Array.from({ length: b.slotCount }, (_, idx) => ({
+              id: `${b.id}_def_${idx + 1}`,
+              slotNumber: idx + 1,
+              monsters: [null, null, null],
+              assignedMember: "",
+              turnOrder: "",
+              tag: "",
+              note: "",
+              status: "draft"
+            }));
         bases[b.id] = {
           ...b,
           validated: false,
@@ -1134,6 +1187,12 @@
         if (typeof incoming.x === "number") baseFresh.bases[bId].x = incoming.x;
         if (typeof incoming.y === "number") baseFresh.bases[bId].y = incoming.y;
         baseFresh.bases[bId].validated = Boolean(incoming.validated);
+
+        if (baseFresh.bases[bId].noDefMode) {
+          baseFresh.bases[bId].defenses = [];
+          return;
+        }
+
         if (Array.isArray(incoming.defenses)) {
           baseFresh.bases[bId].defenses = incoming.defenses.map((d, idx) => ({
             id: d.id || `${bId}_def_${idx + 1}`,
@@ -1417,6 +1476,7 @@
     }
 
     function getBaseBadgeStatus(base) {
+      if (base.noDefMode) return "";
       if (base.validated) return "status-validated";
       const hasGap = base.defenses.some((d) => {
         const ev = evaluateDefenseCoverage(d);
@@ -1425,26 +1485,37 @@
       return hasGap ? "status-gap" : "";
     }
 
+    function getBaseDisplayName(base) {
+      if (!base) return "Base";
+      return base.title || (base.isHq ? `QG ${base.faction}` : `Base ${base.label}`);
+    }
+
     function renderMapNodes() {
       siegeMapStage.querySelectorAll(".base-node").forEach((el) => el.remove());
 
       Object.values(siegeState.bases).forEach((base) => {
         const btn = document.createElement("button");
         btn.type = "button";
+        const factionCls = `faction-${base.faction || "blue"}`;
         const statusCls = getBaseBadgeStatus(base);
         const selCls = base.id === selectedBaseId ? "selected" : "";
         const hqCls = base.isHq ? "hq" : "";
-        btn.className = `base-node ${hqCls} ${statusCls} ${selCls}`.trim();
+        btn.className = `base-node ${factionCls} ${hqCls} ${statusCls} ${selCls}`.trim();
         btn.style.left = `${base.x}%`;
         btn.style.top = `${base.y}%`;
         btn.textContent = base.label;
+        btn.title = getBaseDisplayName(base);
 
-        const assignedCount = base.defenses.filter((d) => d.monsters.some(Boolean) || d.assignedMember).length;
         const tag = document.createElement("span");
         tag.className = "base-count-tag";
-        tag.textContent = base.isHq || base.unlimitedSlots
-          ? `${assignedCount}/∞`
-          : `${assignedCount}/${base.defenses.length}`;
+        if (base.noDefMode) {
+          tag.textContent = "—";
+        } else {
+          const assignedCount = base.defenses.filter((d) => d.monsters.some(Boolean) || d.assignedMember).length;
+          tag.textContent = base.isHq || base.unlimitedSlots
+            ? `${assignedCount}/∞`
+            : `${assignedCount}/${base.defenses.length}`;
+        }
         btn.appendChild(tag);
 
         btn.addEventListener("click", (ev) => {
@@ -1472,7 +1543,7 @@
       persistLockedCoords(siegeState, coordsLocked);
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderMapNodes();
-      showStatus(`Base "${base.label}" placée en (${base.x}%, ${base.y}%). Clique sur "Lock positions" ou "Enregistrer la map".`);
+      showStatus(`${getBaseDisplayName(base)} placée en (${base.x}%, ${base.y}%). Clique sur "Lock positions" ou "Enregistrer la map".`);
     });
 
     function selectBase(baseId) {
@@ -1552,6 +1623,16 @@
     function renderDefensesList() {
       const base = siegeState.bases[selectedBaseId];
       const listEl = document.getElementById("defenseList");
+      const addBtn = document.getElementById("btnAddDefense");
+
+      if (base?.noDefMode) {
+        document.getElementById("baseDefListTitle").textContent =
+          `${getBaseDisplayName(base)} — Aucune défense`;
+        addBtn.disabled = true;
+        listEl.innerHTML = `<p class="muted">Ce QG est configuré sans défense à assigner. Tu peux uniquement caler/verrouiller sa position sur la carte.</p>`;
+        return;
+      }
+
       const onlyMine = document.getElementById("chkOnlyMyDefs").checked;
       const myName = String(sessionState?.user?.username || sessionState?.user?.wizardName || "").toLowerCase();
 
@@ -1562,7 +1643,7 @@
 
       const suffixLimit = base?.isHq || base?.unlimitedSlots ? " — sans limite" : "";
       document.getElementById("baseDefListTitle").textContent =
-        `Défenses de ${base?.isHq ? "la base QG" : `la base ${base?.label}`} (${filtered.length}${suffixLimit})`;
+        `Défenses de ${getBaseDisplayName(base)} (${filtered.length}${suffixLimit})`;
 
       if (!filtered.length) {
         listEl.innerHTML = `<p class="muted">Aucune défense dans cette base pour le moment. Clique sur "+ Ajouter défense" ou ajoute une ligne dans "Def à test" en dessous.</p>`;
@@ -1621,7 +1702,8 @@
     function renderEditor() {
       const canEdit = hasViceLeadRights();
       const base = siegeState.bases[selectedBaseId];
-      const def = base?.defenses?.find((d) => d.id === selectedDefId) || null;
+      const noDef = Boolean(base?.noDefMode);
+      const def = noDef ? null : (base?.defenses?.find((d) => d.id === selectedDefId) || null);
 
       document.getElementById("editorPermissionHint").textContent = canEdit
         ? "Édition vice-lead active"
@@ -1638,15 +1720,22 @@
         document.getElementById("noteInput")
       ];
       controls.forEach((c) => {
-        c.disabled = !canEdit || !def;
+        c.disabled = !canEdit || noDef || !def;
       });
 
-      document.getElementById("btnAddDefense").disabled = !canEdit;
-      document.getElementById("btnApplyDefense").disabled = !canEdit || !def;
-      document.getElementById("btnValidateDefense").disabled = !canEdit || !def;
-      document.getElementById("btnRemoveDefense").disabled = !canEdit || !def;
+      document.getElementById("btnAddDefense").disabled = !canEdit || noDef;
+      document.getElementById("btnApplyDefense").disabled = !canEdit || noDef || !def;
+      document.getElementById("btnValidateDefense").disabled = !canEdit || noDef || !def;
+      document.getElementById("btnRemoveDefense").disabled = !canEdit || noDef || !def;
       document.getElementById("btnSaveMap").disabled = !canEdit;
       document.getElementById("btnResetSiege").disabled = !canEdit;
+
+      if (noDef) {
+        document.getElementById("editorTitle").textContent =
+          `${getBaseDisplayName(base)} — Sans défense`;
+        renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
+        return;
+      }
 
       if (!def) {
         document.getElementById("editorTitle").textContent =
@@ -1656,7 +1745,7 @@
       }
 
       document.getElementById("editorTitle").textContent =
-        `Édition — ${base.isHq ? "QG" : `Base ${base.label}`} · Slot #${def.slotNumber}`;
+        `Édition — ${getBaseDisplayName(base)} · Slot #${def.slotNumber}`;
 
       const ensureOption = (sel, mob) => {
         if (!mob || !mob.id) return;
@@ -1690,9 +1779,24 @@
 
     function renderMatcher() {
       const base = siegeState.bases[selectedBaseId];
-      const def = base?.defenses?.find((d) => d.id === selectedDefId) || null;
       const gapsEl = document.getElementById("targetDefGaps");
       const membersEl = document.getElementById("targetDefMembers");
+      const baseGapsEl = document.getElementById("baseCoverageGaps");
+      const baseSumEl = document.getElementById("baseCoverageSummary");
+
+      if (base?.noDefMode) {
+        document.getElementById("targetDefMatchTitle").textContent =
+          `${getBaseDisplayName(base)} — Sans défense`;
+        gapsEl.innerHTML = `<div class="gap-box ok">Aucune défense à vérifier sur ce QG.</div>`;
+        membersEl.innerHTML = "";
+        document.getElementById("baseCoverageTitle").textContent =
+          `Couverture — ${getBaseDisplayName(base)}`;
+        baseGapsEl.innerHTML = `<div class="gap-box ok">QG configuré sans défense.</div>`;
+        baseSumEl.innerHTML = "";
+        return;
+      }
+
+      const def = base?.defenses?.find((d) => d.id === selectedDefId) || null;
 
       if (!def || !(def.monsters || []).some(Boolean)) {
         document.getElementById("targetDefMatchTitle").textContent =
@@ -1739,10 +1843,8 @@
         }
       }
 
-      const baseGapsEl = document.getElementById("baseCoverageGaps");
-      const baseSumEl = document.getElementById("baseCoverageSummary");
       document.getElementById("baseCoverageTitle").textContent =
-        `Couverture de la base ${base?.isHq ? "QG" : `#${base?.label}`}`;
+        `Couverture — ${getBaseDisplayName(base)}`;
 
       const baseIssues = [];
       (base?.defenses || []).forEach((d, i) => {
@@ -1793,8 +1895,18 @@
       const container = document.getElementById("defTestList");
       const countEl = document.getElementById("defTestCount");
       const titleEl = document.getElementById("defTestTitle");
+      const addTestBtn = document.getElementById("btnAddTestDef");
 
-      titleEl.textContent = `Def à test — ${base?.isHq ? "QG" : `Base ${base?.label}`}`;
+      titleEl.textContent = `Def à test — ${getBaseDisplayName(base)}`;
+
+      if (base?.noDefMode) {
+        addTestBtn.disabled = true;
+        countEl.textContent = "—";
+        container.innerHTML = `<p class="muted">Aucune def à test sur ce QG (configuré sans défense).</p>`;
+        return;
+      }
+
+      addTestBtn.disabled = false;
       const defs = base?.defenses || [];
       countEl.textContent = `${defs.length} def`;
 
@@ -1857,7 +1969,7 @@
         siegeMapStage.classList.remove("calage-active");
         helpEl.textContent = coordsLocked
           ? "Positions verrouillées pour tous les joueurs. Clique sur un marqueur pour consulter la base."
-          : "Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.";
+          : "Clique sur un marqueur (QG ou 1 à 12 — Bleu, Jaune ou Rouge) pour charger ses défenses et son diagnostic box.";
         return;
       }
 
@@ -1877,12 +1989,12 @@
         btnLock.textContent = "Lock positions";
         btnLock.className = "btn btn-success";
         helpEl.textContent =
-          `Mode calage ACTIF : sélectionne une base (actuelle : ${siegeState.bases[selectedBaseId]?.label}) puis clique sur la carte pour la placer.`;
+          `Mode calage ACTIF : sélectionne une base (actuelle : ${getBaseDisplayName(siegeState.bases[selectedBaseId])}) puis clique sur la carte pour la placer.`;
       } else {
         btnLock.textContent = "Lock positions";
         btnLock.className = "btn btn-success";
         helpEl.textContent =
-          "Clique sur 'Caler coordonnées' pour placer toi-même les bases, puis 'Lock positions' pour figer la carte pour tous les joueurs.";
+          "Clique sur 'Caler coordonnées' pour placer toi-même les bases (Bleu, Jaune, Rouge), puis 'Lock positions' pour figer la carte.";
       }
     }
 
@@ -1895,7 +2007,7 @@
         badge.textContent = "Mode Vice-Lead (Édition & Validation)";
         badge.className = "role-badge vice-lead";
         sub.textContent =
-          "Droits vice-lead actifs : cale les positions de la map, verrouille-les pour tous les joueurs, gère les défenses et le reset inter-siège.";
+          "Droits vice-lead actifs : cale les positions de la map (Bleu, Jaune, Rouge), verrouille-les pour tous les joueurs, gère les défenses et le reset inter-siège.";
       } else {
         badge.textContent = "Mode Membre (Lecture)";
         badge.className = "role-badge member";
@@ -1908,7 +2020,7 @@
     function renderAll() {
       const base = siegeState.bases[selectedBaseId];
       document.getElementById("selectedBaseHeader").textContent =
-        `Base sélectionnée : ${base?.isHq ? "QG" : `Base ${base?.label}`}`;
+        `Base sélectionnée : ${getBaseDisplayName(base)}`;
       renderRoleBanner();
       renderMapNodes();
       renderDefensesList();
@@ -1939,7 +2051,7 @@
     document.getElementById("btnAddDefense").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       const base = siegeState.bases[selectedBaseId];
-      if (!base) return;
+      if (!base || base.noDefMode) return;
       const nextIdx = base.defenses.length + 1;
       const newDef = {
         id: `${base.id}_def_${Date.now()}`,
@@ -1963,7 +2075,10 @@
         return;
       }
       const base = siegeState.bases[selectedBaseId];
-      if (!base) return;
+      if (!base || base.noDefMode) {
+        showStatus("Ce QG est configuré sans défense.");
+        return;
+      }
 
       const m1 = findCatalogMonster(document.getElementById("testMob1").value);
       const m2 = findCatalogMonster(document.getElementById("testMob2").value);
@@ -1991,13 +2106,14 @@
       document.getElementById("testNote").value = "";
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
-      showStatus(`Def ajoutée à "Def à test" pour ${base.isHq ? "QG" : `Base ${base.label}`}.`);
+      showStatus(`Def ajoutée à "Def à test" pour ${getBaseDisplayName(base)}.`);
     });
 
     document.getElementById("btnApplyDefense").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       const base = siegeState.bases[selectedBaseId];
-      const def = base?.defenses?.find((d) => d.id === selectedDefId);
+      if (!base || base.noDefMode) return;
+      const def = base.defenses?.find((d) => d.id === selectedDefId);
       if (!def) return;
 
       def.monsters = [
@@ -2019,7 +2135,8 @@
     document.getElementById("btnValidateDefense").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       const base = siegeState.bases[selectedBaseId];
-      const def = base?.defenses?.find((d) => d.id === selectedDefId);
+      if (!base || base.noDefMode) return;
+      const def = base.defenses?.find((d) => d.id === selectedDefId);
       if (!def) return;
       def.status = "validated";
       document.getElementById("statusSelect").value = "validated";
@@ -2031,7 +2148,7 @@
     document.getElementById("btnRemoveDefense").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
       const base = siegeState.bases[selectedBaseId];
-      if (!base) return;
+      if (!base || base.noDefMode) return;
       base.defenses = base.defenses
         .filter((d) => d.id !== selectedDefId)
         .map((d, idx) => ({ ...d, slotNumber: idx + 1 }));
@@ -2091,7 +2208,7 @@
     document.getElementById("btnResetSiege").addEventListener("click", async () => {
       if (!hasViceLeadRights()) return;
       const ok = window.confirm(
-        "Confirmer le reset inter-siège ? Les assignations, notes et statuts seront réinitialisés (les positions verrouillées sont conservées)."
+        "Confirmer le reset inter-siège ? Les assignations, notes et statuts seront réinitialisés (les positions verrouillées et les QG sans défense sont conservés)."
       );
       if (!ok) return;
 
