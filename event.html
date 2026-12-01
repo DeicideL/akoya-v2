@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akoya — Event guilde</title>
+  <title>Akoya — Événements internes</title>
   <style>
     :root {
       --bg-dark: #090708;
-      --crimson-deep: #3b0910;
-      --crimson-mid: #6b0f1a;
-      --metal-highlight: rgba(255, 225, 228, 0.08);
-      --text-main: #f5f1f2;
-      --text-muted: #b8a9ac;
-      --border-metal: rgba(255, 190, 198, 0.16);
+      --bg-panel: rgba(24, 10, 13, 0.92);
+      --bg-card: rgba(34, 14, 18, 0.85);
+      --border: rgba(255, 190, 198, 0.18);
+      --border-strong: rgba(255, 120, 136, 0.45);
+      --text: #f5f1f2;
+      --muted: #c9b8bc;
+      --accent: #b81d32;
+      --accent-grad: linear-gradient(160deg, #7c1120, #24090e);
+      --gold: #f0c674;
+      --ok: #5eead4;
+      --warn: #fbbf24;
+      --err: #fb7185;
     }
 
     * {
@@ -22,217 +28,982 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      color: var(--text-main);
-      background-color: var(--bg-dark);
-      background-image:
-        linear-gradient(135deg, var(--metal-highlight) 0%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.025) 0px,
-          rgba(255, 255, 255, 0.025) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        radial-gradient(circle at 20% 15%, var(--crimson-mid) 0%, transparent 55%),
-        radial-gradient(circle at 80% 80%, var(--crimson-deep) 0%, var(--bg-dark) 70%);
-      display: flex;
-      flex-direction: column;
-      padding: 0.75rem 1.5rem 2rem 0.75rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(130, 18, 34, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(92, 14, 26, 0.22), transparent 50%),
+        var(--bg-dark);
+      color: var(--text);
+      padding-bottom: 4rem;
     }
 
-    .topbar {
-      width: 100%;
-      margin: 0 0 2rem 0;
+    header.topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      flex-wrap: wrap;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 6, 8, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
     }
 
     .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.9rem;
-      padding: 0.75rem 1.35rem;
-      border-radius: 12px;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-main);
-      text-decoration: none;
-      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
-      border: 1px solid var(--border-metal);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .brand:hover {
-      border-color: rgba(255, 190, 198, 0.35);
-      transform: translateY(-1px);
-    }
-
-    .brand-logo {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      border-radius: 6px;
-      mix-blend-mode: screen;
-    }
-
-    .menu-dropdown {
-      position: relative;
-    }
-
-    .menu-button {
-      list-style: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.7rem 1.15rem;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-main);
-      background: linear-gradient(160deg, rgba(35, 14, 18, 0.85), rgba(12, 9, 10, 0.92));
-      border: 1px solid var(--border-metal);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      user-select: none;
-      transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .menu-button::-webkit-details-marker {
-      display: none;
-    }
-
-    .menu-button:hover,
-    .menu-dropdown[open] .menu-button {
-      border-color: rgba(255, 120, 136, 0.5);
-    }
-
-    .nav-tabs {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 0.5rem);
-      min-width: 210px;
       display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      padding: 0.65rem;
-      border-radius: 12px;
-      background: linear-gradient(160deg, rgba(24, 10, 13, 0.97), rgba(10, 8, 9, 0.98));
-      border: 1px solid var(--border-metal);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
-      z-index: 100;
+      align-items: center;
+      gap: 0.85rem;
     }
 
-    .nav-tab {
-      display: block;
-      padding: 0.6rem 0.9rem;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid transparent;
-      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .nav-tab:hover {
-      color: var(--text-main);
-      border-color: rgba(255, 190, 198, 0.25);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .nav-tab.active {
-      color: var(--text-main);
-      border-color: rgba(255, 120, 136, 0.5);
-      background: linear-gradient(160deg, rgba(107, 15, 26, 0.72), rgba(34, 10, 14, 0.92));
-    }
-
-    .content {
-      flex: 1;
-      display: grid;
-      place-items: center;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 720px;
-      padding: 2.5rem;
-      border-radius: 14px;
-      background: linear-gradient(160deg, rgba(28, 12, 15, 0.88), rgba(10, 8, 9, 0.94));
-      border: 1px solid var(--border-metal);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
       letter-spacing: 0.03em;
     }
 
-    p {
+    .brand span.sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(45, 18, 24, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover, button:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: rgba(95, 16, 28, 0.7);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel-header h2 {
       margin: 0;
-      color: var(--text-muted);
-      line-height: 1.65;
+      font-size: 1.15rem;
     }
 
-    @media (max-width: 600px) {
-      .brand {
-        font-size: 1.15rem;
-        padding: 0.55rem 0.95rem;
-      }
-
-      .brand-logo {
-        width: 36px;
-        height: 36px;
-      }
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
     }
+
+    .auth-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1.15rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(38, 14, 20, 0.7);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.95rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: rgba(12, 6, 8, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 190, 198, 0.08);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .events-list {
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 1.2rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .event-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .event-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .event-title {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-cat {
+      background: rgba(240, 198, 116, 0.12);
+      border-color: rgba(240, 198, 116, 0.35);
+      color: var(--gold);
+    }
+
+    .badge-open {
+      background: rgba(94, 234, 212, 0.12);
+      border-color: rgba(94, 234, 212, 0.35);
+      color: var(--ok);
+    }
+
+    .badge-ongoing {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--warn);
+    }
+
+    .badge-finished {
+      background: rgba(201, 184, 188, 0.14);
+      border-color: rgba(201, 184, 188, 0.3);
+      color: var(--muted);
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .detail-box {
+      background: rgba(12, 6, 8, 0.6);
+      border: 1px solid rgba(255, 190, 198, 0.1);
+      border-radius: 9px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+
+    .detail-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+    }
+
+    .participants-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .participant-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .matches-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .matches-table th, .matches-table td {
+      border-bottom: 1px solid rgba(255, 190, 198, 0.12);
+      padding: 0.5rem 0.6rem;
+      text-align: left;
+    }
+
+    .matches-table th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .organizer-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 0.95rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .match-builder-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) auto;
+      gap: 0.5rem;
+      align-items: end;
+    }
+
+    .feedback {
+      font-size: 0.88rem;
+      margin-top: 0.5rem;
+    }
+
+    .feedback.ok { color: var(--ok); }
+    .feedback.err { color: var(--err); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">
-      <img class="brand-logo" src="logo.png" alt="Logo Akoya" />
-      <span>Akoya</span>
-    </a>
-
-    <details class="menu-dropdown">
-      <summary class="menu-button">☰ Menu</summary>
-      <nav class="nav-tabs" aria-label="Navigation principale">
-        <a class="nav-tab" href="index.html">Accueil</a>
-        <a class="nav-tab" href="vitrine.html">Vitrine de monstres</a>
-        <a class="nav-tab" href="pve.html">Teams pve</a>
-        <a class="nav-tab" href="offense.html">Offense siège</a>
-        <a class="nav-tab" href="defense.html">Défense siège</a>
-        <a class="nav-tab active" href="event.html">Event guilde</a>
-        <a class="nav-tab" href="json.html">Json</a>
-        <a class="nav-tab" href="absence.html">Absence</a>
-        <a class="nav-tab" href="services.html">Services</a>
-      </nav>
-    </details>
+    <div class="brand">
+      <div>
+        <h1>Akoya — Événements internes</h1>
+        <span class="sub">Création libre, inscriptions Discord &amp; suivi des matchs</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a class="btn" href="index.html">Accueil</a>
+      <a class="btn" href="services.html">Services</a>
+      <span id="authStatus" class="muted">Vérification session...</span>
+      <a id="loginBtn" class="btn btn-primary" href="#" style="display:none;">Connexion Discord</a>
+      <button id="logoutBtn" class="btn btn-sm" type="button" style="display:none;">Déconnexion</button>
+    </div>
   </header>
 
-  <main class="content">
-    <section class="card">
-      <h1>Event guilde</h1>
-      <p>Retrouvez ici les prochains événements et annonces de la guilde.</p>
+  <main class="container">
+    <!-- Bloc création libre -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Créer une fiche événement</h2>
+          <div class="muted">Tout membre connecté peut créer l'événement de son choix (1v1, 2v2, summon session, tournoi, etc.).</div>
+        </div>
+      </div>
+
+      <div id="authNotice" class="auth-banner" style="display:none; margin-bottom:1rem;">
+        <div>
+          <strong>Connexion Discord requise</strong> pour créer un événement, s'inscrire ou gérer les résultats.
+        </div>
+        <a id="bannerLoginLink" class="btn btn-primary" href="#">Se connecter avec Discord</a>
+      </div>
+
+      <form id="createEventForm">
+        <div class="grid-3">
+          <label>
+            Titre de l'événement *
+            <input id="evTitle" type="text" required placeholder="Ex. Tournoi 2v2 d'hiver, Summon Session..." />
+          </label>
+
+          <label>
+            Format / Catégorie
+            <input id="evCategory" type="text" placeholder="Ex. 2v2, 1v1, Summon session..." />
+            <div class="chips">
+              <span class="chip" data-cat="2v2">2v2</span>
+              <span class="chip" data-cat="1v1">1v1</span>
+              <span class="chip" data-cat="Summon session">Summon session</span>
+              <span class="chip" data-cat="Tournoi">Tournoi</span>
+            </div>
+          </label>
+
+          <label>
+            Mode d'inscription
+            <select id="evMode">
+              <option value="solo">Solo (1 joueur par inscription)</option>
+              <option value="duo">Duo / Équipe (joueur + partenaire)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top:0.85rem;">
+          <label>
+            Date / créneau prévu
+            <input id="evDate" type="text" placeholder="Ex. Samedi 12 décembre à 21h" />
+          </label>
+
+          <label>
+            Nombre de places max (0 = illimité)
+            <input id="evMaxSlots" type="number" min="0" value="0" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top:0.85rem;">
+          <label>
+            Règles &amp; format des matchs
+            <textarea id="evRules" placeholder="BO3, ban/pick, restrictions éventuelles..."></textarea>
+          </label>
+
+          <label>
+            Récompenses internes
+            <textarea id="evRewards" placeholder="Rôle honorifique, cagnotte interne, titre..."></textarea>
+          </label>
+        </div>
+
+        <div style="margin-top:1rem; display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+          <button id="createEventBtn" class="btn btn-primary" type="submit">Publier l'événement</button>
+          <span id="createFeedback" class="feedback"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Liste des événements -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Événements actifs &amp; historiques</h2>
+          <div class="muted">Consulte les fiches, inscris-toi avec ton compte Discord et suis les matchs.</div>
+        </div>
+        <button id="refreshEventsBtn" class="btn btn-sm" type="button">Actualiser</button>
+      </div>
+
+      <div id="eventsList" class="events-list">
+        <p class="muted">Chargement des événements...</p>
+      </div>
     </section>
   </main>
 
   <script>
-    const menu = document.querySelector('.menu-dropdown');
-    document.addEventListener('click', (e) => {
-      if (menu && menu.open && !menu.contains(e.target)) {
-        menu.open = false;
+    const BACKEND_URL = "https://akoya-auth.onrender.com";
+    const STORAGE_TOKEN_KEY = "akoya_session_token";
+
+    let currentSession = null;
+    let eventsCache = [];
+
+    function extractAndStoreToken() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/token=([^&]+)/);
+      if (match && match[1]) {
+        const token = decodeURIComponent(match[1]);
+        localStorage.setItem(STORAGE_TOKEN_KEY, token);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function getToken() {
+      return localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+    }
+
+    function authHeaders(extra = {}) {
+      const token = getToken();
+      const headers = { ...extra };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function statusBadge(status) {
+      if (status === "ongoing") return `<span class="badge badge-ongoing">En cours</span>`;
+      if (status === "finished") return `<span class="badge badge-finished">Terminé</span>`;
+      return `<span class="badge badge-open">Inscriptions ouvertes</span>`;
+    }
+
+    async function loadSession() {
+      const authStatus = document.getElementById("authStatus");
+      const loginBtn = document.getElementById("loginBtn");
+      const bannerLoginLink = document.getElementById("bannerLoginLink");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const authNotice = document.getElementById("authNotice");
+      const createBtn = document.getElementById("createEventBtn");
+
+      const loginUrl = `${BACKEND_URL}/auth/discord`;
+      loginBtn.href = loginUrl;
+      bannerLoginLink.href = loginUrl;
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/session`, {
+          headers: authHeaders(),
+          credentials: "include"
+        });
+        if (!res.ok) {
+          currentSession = null;
+        } else {
+          const data = await res.json();
+          currentSession = data.authenticated ? data.user : null;
+        }
+      } catch {
+        currentSession = null;
+      }
+
+      if (currentSession) {
+        const displayName = currentSession.globalName || currentSession.username || "Membre";
+        authStatus.textContent = `Connecté : ${displayName}`;
+        loginBtn.style.display = "none";
+        authNotice.style.display = "none";
+        logoutBtn.style.display = "inline-flex";
+        createBtn.disabled = false;
+      } else {
+        authStatus.textContent = "Non connecté";
+        loginBtn.style.display = "inline-flex";
+        authNotice.style.display = "flex";
+        logoutBtn.style.display = "none";
+        createBtn.disabled = true;
+      }
+    }
+
+    async function loadEvents() {
+      const container = document.getElementById("eventsList");
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events`, {
+          headers: authHeaders(),
+          credentials: "include"
+        });
+        if (!res.ok) throw new Error("Erreur chargement");
+        eventsCache = await res.json();
+        renderEvents();
+      } catch (err) {
+        container.innerHTML = `<p class="feedback err">Impossible de charger les événements.</p>`;
+      }
+    }
+
+    function renderEvents() {
+      const container = document.getElementById("eventsList");
+      if (!Array.isArray(eventsCache) || eventsCache.length === 0) {
+        container.innerHTML = `<p class="muted">Aucun événement pour le moment. Crée le premier ci-dessus !</p>`;
+        return;
+      }
+
+      const myId = currentSession ? String(currentSession.userId) : "";
+      const myName = currentSession
+        ? String(currentSession.globalName || currentSession.username || "").toLowerCase()
+        : "";
+      const isGlobalAdmin = Boolean(currentSession?.canDelete);
+
+      container.innerHTML = eventsCache
+        .map((ev) => {
+          const participants = Array.isArray(ev.participants) ? ev.participants : [];
+          const matches = Array.isArray(ev.matches) ? ev.matches : [];
+          const isOrganizer = Boolean(myId && String(ev.authorId) === myId);
+          const canManage = isOrganizer || isGlobalAdmin;
+
+          const isRegistered = Boolean(
+            myId &&
+              participants.some(
+                (p) =>
+                  String(p.userId) === myId ||
+                  (myName && String(p.partnerName || "").trim().toLowerCase() === myName)
+              )
+          );
+
+          const slotsLabel =
+            ev.maxSlots > 0
+              ? `${participants.length} / ${ev.maxSlots} inscrits`
+              : `${participants.length} inscrit(s)`;
+
+          const isFull = ev.maxSlots > 0 && participants.length >= ev.maxSlots;
+          const isOpen = (ev.status || "open") === "open";
+
+          const participantsHtml =
+            participants.length === 0
+              ? `<span class="muted">Aucun inscrit pour l'instant.</span>`
+              : participants
+                  .map((p) => {
+                    const duoPart =
+                      ev.registrationMode === "duo" && p.partnerName
+                        ? ` + <strong>${escapeHtml(p.partnerName)}</strong>`
+                        : "";
+                    const teamLabel = p.teamName ? `[${escapeHtml(p.teamName)}] ` : "";
+                    return `<span class="participant-pill">${teamLabel}<strong>${escapeHtml(
+                      p.discordName
+                    )}</strong>${duoPart}</span>`;
+                  })
+                  .join("");
+
+          const matchesHtml =
+            matches.length === 0
+              ? `<p class="muted" style="margin:0;">Aucun match enregistré pour le moment.</p>`
+              : `<table class="matches-table">
+                  <thead>
+                    <tr>
+                      <th>Round</th>
+                      <th>Camp A</th>
+                      <th>Camp B</th>
+                      <th>Score</th>
+                      <th>Vainqueur</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${matches
+                      .map(
+                        (m) => `
+                        <tr>
+                          <td>${escapeHtml(m.round || "-")}</td>
+                          <td>${escapeHtml(m.playerA || "-")}</td>
+                          <td>${escapeHtml(m.playerB || "-")}</td>
+                          <td>${escapeHtml(m.score || "-")}</td>
+                          <td><strong>${escapeHtml(m.winner || "-")}</strong></td>
+                        </tr>`
+                      )
+                      .join("")}
+                  </tbody>
+                </table>`;
+
+          const registrationSectionHtml = !currentSession
+            ? `<p class="muted" style="margin:0;">Connecte-toi via Discord pour t'inscrire.</p>`
+            : isRegistered
+            ? `<div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                 <span class="feedback ok" style="margin:0;">✓ Tu es inscrit à cet événement.</span>
+                 <button class="btn btn-sm btn-danger" type="button" onclick="unregisterEvent('${escapeHtml(
+                   ev.id
+                 )}')">Se désinscrire</button>
+               </div>`
+            : !isOpen
+            ? `<p class="muted" style="margin:0;">Les inscriptions sont closes pour cet événement.</p>`
+            : isFull
+            ? `<p class="muted" style="margin:0;">Complet.</p>`
+            : `<form class="grid-3" onsubmit="registerEvent(event, '${escapeHtml(ev.id)}', '${
+                ev.registrationMode
+              }')">
+                 <label>
+                   Nom d'équipe / duo (optionnel)
+                   <input type="text" name="teamName" placeholder="Ex. Duo Akoya" />
+                 </label>
+                 ${
+                   ev.registrationMode === "duo"
+                     ? `<label>
+                          Partenaire Discord *
+                          <input type="text" name="partnerName" required placeholder="Pseudo Discord du partenaire" />
+                        </label>`
+                     : `<label>
+                          Note / commentaire (optionnel)
+                          <input type="text" name="note" placeholder="Box RTA, dispo..." />
+                        </label>`
+                 }
+                 <div style="display:flex; align-items:flex-end;">
+                   <button class="btn btn-primary" type="submit">
+                     ${ev.registrationMode === "duo" ? "Inscrire mon duo" : "S'inscrire"}
+                   </button>
+                 </div>
+               </form>`;
+
+          const organizerSectionHtml = canManage
+            ? `<div class="organizer-box">
+                 <div class="detail-label">Gestion organisateur (matchs, statut &amp; résultats)</div>
+                 <div class="grid-2">
+                   <label>
+                     Statut de l'événement
+                     <select id="status-${escapeHtml(ev.id)}">
+                       <option value="open" ${ev.status === "open" ? "selected" : ""}>Inscriptions ouvertes</option>
+                       <option value="ongoing" ${ev.status === "ongoing" ? "selected" : ""}>En cours</option>
+                       <option value="finished" ${ev.status === "finished" ? "selected" : ""}>Terminé</option>
+                     </select>
+                   </label>
+                   <label>
+                     Résumé / podium des résultats
+                     <input id="summary-${escapeHtml(ev.id)}" type="text" value="${escapeHtml(
+                       ev.resultsSummary || ""
+                     )}" placeholder="Ex. 1er : Duo X — 2ème : Duo Y" />
+                   </label>
+                 </div>
+
+                 <div class="match-builder-row">
+                   <input id="mRound-${escapeHtml(ev.id)}" type="text" placeholder="Round / Poule" />
+                   <input id="mA-${escapeHtml(ev.id)}" type="text" placeholder="Joueur / Duo A" />
+                   <input id="mB-${escapeHtml(ev.id)}" type="text" placeholder="Joueur / Duo B" />
+                   <input id="mScore-${escapeHtml(ev.id)}" type="text" placeholder="Score (ex. 2-1)" />
+                   <input id="mWinner-${escapeHtml(ev.id)}" type="text" placeholder="Vainqueur" />
+                   <button class="btn btn-sm" type="button" onclick="addMatchRow('${escapeHtml(
+                     ev.id
+                   )}')">+ Match</button>
+                 </div>
+
+                 <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                   <button class="btn btn-primary btn-sm" type="button" onclick="saveEventUpdates('${escapeHtml(
+                     ev.id
+                   )}')">Enregistrer le suivi</button>
+                 </div>
+               </div>`
+            : "";
+
+          return `
+            <article class="event-card">
+              <div class="event-top">
+                <div>
+                  <div class="event-title-row">
+                    <h3 class="event-title">${escapeHtml(ev.title)}</h3>
+                    <span class="badge badge-cat">${escapeHtml(ev.category || "Libre")}</span>
+                    <span class="badge badge-cat">${
+                      ev.registrationMode === "duo" ? "Format Duo" : "Format Solo"
+                    }</span>
+                    ${statusBadge(ev.status)}
+                  </div>
+                  <div class="meta-line" style="margin-top:0.45rem;">
+                    <span>Créé par <strong>${escapeHtml(ev.author || "Membre")}</strong></span>
+                    ${ev.dateText ? `<span>📅 ${escapeHtml(ev.dateText)}</span>` : ""}
+                    <span>👥 ${escapeHtml(slotsLabel)}</span>
+                  </div>
+                </div>
+                ${
+                  canManage
+                    ? `<button class="btn btn-sm btn-danger" type="button" onclick="deleteEvent('${escapeHtml(
+                        ev.id
+                      )}')">Supprimer</button>`
+                    : ""
+                }
+              </div>
+
+              ${
+                ev.rules || ev.rewards
+                  ? `<div class="grid-2">
+                       ${
+                         ev.rules
+                           ? `<div class="detail-box"><div class="detail-label">Règles</div>${escapeHtml(
+                               ev.rules
+                             )}</div>`
+                           : ""
+                       }
+                       ${
+                         ev.rewards
+                           ? `<div class="detail-box"><div class="detail-label">Récompenses</div>${escapeHtml(
+                               ev.rewards
+                             )}</div>`
+                           : ""
+                       }
+                     </div>`
+                  : ""
+              }
+
+              <div>
+                <div class="detail-label">Inscrits</div>
+                <div class="participants-list">${participantsHtml}</div>
+              </div>
+
+              <div>
+                <div class="detail-label">Suivi des matchs &amp; résultats</div>
+                ${matchesHtml}
+                ${
+                  ev.resultsSummary
+                    ? `<p style="margin:0.6rem 0 0; font-size:0.88rem;"><strong>Résultats :</strong> ${escapeHtml(
+                        ev.resultsSummary
+                      )}</p>`
+                    : ""
+                }
+              </div>
+
+              <div>
+                <div class="detail-label">Inscription</div>
+                ${registrationSectionHtml}
+              </div>
+
+              ${organizerSectionHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("createEventForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById("createFeedback");
+      feedback.textContent = "";
+      feedback.className = "feedback";
+
+      const payload = {
+        title: document.getElementById("evTitle").value.trim(),
+        category: document.getElementById("evCategory").value.trim(),
+        registrationMode: document.getElementById("evMode").value,
+        dateText: document.getElementById("evDate").value.trim(),
+        maxSlots: Number(document.getElementById("evMaxSlots").value) || 0,
+        rules: document.getElementById("evRules").value.trim(),
+        rewards: document.getElementById("evRewards").value.trim()
+      };
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          feedback.textContent = data.error || "Erreur lors de la création.";
+          feedback.classList.add("err");
+          return;
+        }
+        e.target.reset();
+        feedback.textContent = "Événement publié !";
+        feedback.classList.add("ok");
+        await loadEvents();
+      } catch {
+        feedback.textContent = "Erreur réseau lors de la création.";
+        feedback.classList.add("err");
       }
     });
+
+    async function registerEvent(e, eventId, mode) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const payload = {
+        teamName: String(formData.get("teamName") || "").trim(),
+        partnerName: mode === "duo" ? String(formData.get("partnerName") || "").trim() : "",
+        note: String(formData.get("note") || "").trim()
+      };
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events/${encodeURIComponent(eventId)}/register`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Impossible de s'inscrire.");
+          return;
+        }
+        await loadEvents();
+      } catch {
+        alert("Erreur réseau lors de l'inscription.");
+      }
+    }
+
+    async function unregisterEvent(eventId) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events/${encodeURIComponent(eventId)}/register`, {
+          method: "DELETE",
+          headers: authHeaders(),
+          credentials: "include"
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Impossible de se désinscrire.");
+          return;
+        }
+        await loadEvents();
+      } catch {
+        alert("Erreur réseau lors de la désinscription.");
+      }
+    }
+
+    function addMatchRow(eventId) {
+      const ev = eventsCache.find((item) => item.id === eventId);
+      if (!ev) return;
+
+      const round = document.getElementById(`mRound-${eventId}`)?.value.trim() || "";
+      const playerA = document.getElementById(`mA-${eventId}`)?.value.trim() || "";
+      const playerB = document.getElementById(`mB-${eventId}`)?.value.trim() || "";
+      const score = document.getElementById(`mScore-${eventId}`)?.value.trim() || "";
+      const winner = document.getElementById(`mWinner-${eventId}`)?.value.trim() || "";
+
+      if (!playerA && !playerB) {
+        alert("Renseigne au moins un joueur ou une équipe.");
+        return;
+      }
+
+      ev.matches = Array.isArray(ev.matches) ? ev.matches : [];
+      ev.matches.push({
+        id: String(Date.now()),
+        round,
+        playerA,
+        playerB,
+        score,
+        winner
+      });
+
+      renderEvents();
+    }
+
+    async function saveEventUpdates(eventId) {
+      const ev = eventsCache.find((item) => item.id === eventId);
+      if (!ev) return;
+
+      const status = document.getElementById(`status-${eventId}`)?.value || ev.status || "open";
+      const resultsSummary = document.getElementById(`summary-${eventId}`)?.value.trim() || "";
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events/${encodeURIComponent(eventId)}`, {
+          method: "PATCH",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify({
+            status,
+            resultsSummary,
+            matches: Array.isArray(ev.matches) ? ev.matches : []
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Impossible d'enregistrer les modifications.");
+          return;
+        }
+        await loadEvents();
+      } catch {
+        alert("Erreur réseau lors de la mise à jour.");
+      }
+    }
+
+    async function deleteEvent(eventId) {
+      if (!confirm("Supprimer définitivement cet événement ?")) return;
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/events/${encodeURIComponent(eventId)}`, {
+          method: "DELETE",
+          headers: authHeaders(),
+          credentials: "include"
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Impossible de supprimer l'événement.");
+          return;
+        }
+        await loadEvents();
+      } catch {
+        alert("Erreur réseau lors de la suppression.");
+      }
+    }
+
+    document.querySelectorAll(".chip[data-cat]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("evCategory").value = chip.getAttribute("data-cat") || "";
+      });
+    });
+
+    document.getElementById("refreshEventsBtn").addEventListener("click", loadEvents);
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      currentSession = null;
+      loadSession();
+      renderEvents();
+    });
+
+    (async function init() {
+      extractAndStoreToken();
+      await loadSession();
+      await loadEvents();
+    })();
   </script>
 </body>
 </html>
