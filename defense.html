@@ -1057,6 +1057,7 @@
     }
 
     function hasViceLeadRights() {
+      if (!sessionState.authenticated) return false;
       const role = String(sessionState?.user?.role || "").toLowerCase();
       return Boolean(
         sessionState.canWrite ||
@@ -1201,12 +1202,18 @@
 
     async function loadSession() {
       const token = getAuthToken();
-      if (!token) return;
+      if (!token) {
+        sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
+        return;
+      }
       try {
         const res = await fetch(`${AUTH_API}/api/session`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
+          return;
+        }
         const data = await res.json();
         if (data.authenticated) {
           sessionState = {
@@ -1215,9 +1222,11 @@
             canDelete: Boolean(data.canDelete),
             user: data.user || null
           };
+        } else {
+          sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
         }
       } catch {
-        // Repli mode local/lecture
+        sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
       }
     }
 
@@ -1531,7 +1540,7 @@
     }
 
     siegeMapStage.addEventListener("click", (e) => {
-      if (!coordEditMode || !hasViceLeadRights()) return;
+      if (!hasViceLeadRights() || !coordEditMode) return;
       if (coordsLocked) {
         showStatus("Les positions sont verrouillées (Lock actif). Clique sur 'Déverrouiller' pour les modifier.");
         return;
@@ -1719,7 +1728,21 @@
         c.disabled = !canEdit || noDef || !def;
       });
 
+      const testControls = [
+        document.getElementById("testMob1"),
+        document.getElementById("testMob2"),
+        document.getElementById("testMob3"),
+        document.getElementById("testMember"),
+        document.getElementById("testStatus"),
+        document.getElementById("testTurnOrder"),
+        document.getElementById("testNote")
+      ];
+      testControls.forEach((c) => {
+        if (c) c.disabled = !canEdit || noDef;
+      });
+
       document.getElementById("btnAddDefense").disabled = !canEdit || noDef;
+      document.getElementById("btnAddTestDef").disabled = !canEdit || noDef;
       document.getElementById("btnApplyDefense").disabled = !canEdit || noDef || !def;
       document.getElementById("btnValidateDefense").disabled = !canEdit || noDef || !def;
       document.getElementById("btnRemoveDefense").disabled = !canEdit || noDef || !def;
@@ -1892,6 +1915,7 @@
       const countEl = document.getElementById("defTestCount");
       const titleEl = document.getElementById("defTestTitle");
       const addTestBtn = document.getElementById("btnAddTestDef");
+      const canEdit = hasViceLeadRights();
 
       titleEl.textContent = `Def à test — ${getBaseDisplayName(base)}`;
 
@@ -1902,7 +1926,7 @@
         return;
       }
 
-      addTestBtn.disabled = false;
+      addTestBtn.disabled = !canEdit;
       const defs = base?.defenses || [];
       countEl.textContent = `${defs.length} def`;
 
@@ -1937,7 +1961,7 @@
                 </div>
               </div>
               <div class="toolbar">
-                <button type="button" class="btn" data-edit-test="${d.id}">Éditer</button>
+                <button type="button" class="btn" data-edit-test="${d.id}">${canEdit ? "Éditer" : "Voir"}</button>
               </div>
             </div>
           `;
@@ -1961,9 +1985,11 @@
       const helpEl = document.getElementById("coordHelpText");
 
       if (!canEdit) {
+        coordEditMode = false;
         btnCoord.style.display = "none";
         btnLock.style.display = "none";
-        coordEditMode = false;
+        btnCoord.disabled = true;
+        btnLock.disabled = true;
         siegeMapStage.classList.remove("calage-active");
         helpEl.textContent = coordsLocked
           ? "Positions verrouillées pour tous les joueurs. Clique sur un marqueur pour consulter la base."
@@ -1973,6 +1999,7 @@
 
       btnCoord.style.display = "inline-block";
       btnLock.style.display = "inline-block";
+      btnLock.disabled = false;
 
       btnCoord.classList.toggle("active-mode", coordEditMode && !coordsLocked);
       btnCoord.disabled = coordsLocked;
@@ -1998,6 +2025,9 @@
 
     function renderRoleBanner() {
       const canEdit = hasViceLeadRights();
+      if (!canEdit) {
+        coordEditMode = false;
+      }
       const badge = document.getElementById("roleBadge");
       const sub = document.getElementById("modeSubtitle");
 
