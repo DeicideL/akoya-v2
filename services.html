@@ -274,24 +274,24 @@
       gap: 0.15rem;
     }
 
-    .pack-picker {
+    .mode-picker {
       margin-top: 0.65rem;
-      padding: 0.7rem 0.75rem;
+      padding: 0.65rem 0.75rem;
       border-radius: 8px;
       background: #120f15;
       border: 1px solid rgba(255, 190, 198, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
-    .pack-picker label {
+    .mode-picker label {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
     }
 
-    .pack-select {
+    .mode-select {
       width: 100%;
       padding: 0.45rem 0.6rem;
       border-radius: 7px;
@@ -302,10 +302,83 @@
       font-family: inherit;
     }
 
-    .pack-price-line {
+    .pack-multi-box {
+      margin-top: 0.65rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: 8px;
+      background: #120f15;
+      border: 1px solid rgba(255, 190, 198, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .pack-multi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pack-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-height: 195px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .pack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.32rem 0.45rem;
+      border-radius: 6px;
+      background: #18131e;
+      font-size: 0.8rem;
+    }
+
+    .pack-row-label {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .pack-row-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pack-unit-price {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .pack-qty-input {
+      width: 56px;
+      padding: 0.25rem 0.35rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 190, 198, 0.26);
+      background: #0c0910;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .pack-total-line {
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(255, 190, 198, 0.14);
       font-size: 0.84rem;
       color: #bff7df;
       font-weight: 700;
+      line-height: 1.4;
     }
 
     .btn {
@@ -391,16 +464,27 @@
               <span class="tag tag-free">Gratuit</span>
             </div>
             <p class="muted">
-              Session focalisée sur un point précis (siège, PVE, speed-tune ou lecture de combat) pour débloquer une situation concrète.
+              Session focalisée sur un point précis (speed-tune ou lecture de combat) pour débloquer une situation concrète.
             </p>
             <ul class="service-meta-list">
               <li><strong>Conditions :</strong> question ou objectif précis préparé en amont ; JSON disponible si besoin.</li>
               <li><strong>Créneaux :</strong> soirs et week-ends selon disponibilités des helpeurs.</li>
               <li><strong>Modalités :</strong> échange écrit ou vocal Discord.</li>
             </ul>
+            <div class="mode-picker">
+              <label for="modeCoachingCible">Domaine d'aide souhaité</label>
+              <select class="mode-select" id="modeCoachingCible">
+                <option value="">-- Tous / Non précisé --</option>
+                <option value="Arène">Arène</option>
+                <option value="PVE">PVE</option>
+                <option value="Labyrinthe">Labyrinthe</option>
+                <option value="Siège">Siège</option>
+                <option value="GVG World">GVG World</option>
+              </select>
+            </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Coaching ciblé (Gratuit)">Choisir ce service</button>
+            <button type="button" class="btn btn-primary" data-select-service="Coaching ciblé (Gratuit)" data-mode-select="modeCoachingCible">Choisir ce service</button>
           </div>
         </article>
 
@@ -418,9 +502,20 @@
               <li><strong>Créneaux :</strong> traitement au fil des disponibilités des helpeurs (souvent sous 24–72h).</li>
               <li><strong>Modalités :</strong> retour structuré sur Discord avec priorités concrètes.</li>
             </ul>
+            <div class="mode-picker">
+              <label for="modeConseilsBox">Domaine d'aide souhaité</label>
+              <select class="mode-select" id="modeConseilsBox">
+                <option value="">-- Tous / Non précisé --</option>
+                <option value="Arène">Arène</option>
+                <option value="PVE">PVE</option>
+                <option value="Labyrinthe">Labyrinthe</option>
+                <option value="Siège">Siège</option>
+                <option value="GVG World">GVG World</option>
+              </select>
+            </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Conseils box / compos / priorités (Gratuit)">Choisir ce service</button>
+            <button type="button" class="btn btn-primary" data-select-service="Conseils box / compos / priorités (Gratuit)" data-mode-select="modeConseilsBox">Choisir ce service</button>
           </div>
         </article>
 
@@ -438,9 +533,20 @@
               <li><strong>Créneaux :</strong> planning récurrent ou jalonné défini ensemble.</li>
               <li><strong>Modalités :</strong> cadre, créneaux et règles d'échange validés avant le lancement.</li>
             </ul>
+            <div class="mode-picker">
+              <label for="modeAccompagnement">Domaine d'aide souhaité</label>
+              <select class="mode-select" id="modeAccompagnement">
+                <option value="">-- Tous / Non précisé --</option>
+                <option value="Arène">Arène</option>
+                <option value="PVE">PVE</option>
+                <option value="Labyrinthe">Labyrinthe</option>
+                <option value="Siège">Siège</option>
+                <option value="GVG World">GVG World</option>
+              </select>
+            </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Gratuit sous conditions)">Demander un accompagnement</button>
+            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Gratuit sous conditions)" data-mode-select="modeAccompagnement">Demander un accompagnement</button>
           </div>
         </article>
       </div>
@@ -521,38 +627,27 @@
               <span class="tag tag-paid">Payant</span>
             </div>
             <p class="muted">
-              Achat de pack du jeu avec réduction : sélectionne un pack pour consulter son prix après réduc.
+              Achat de pack du jeu avec réduction : indique les quantités souhaitées pour commander un ou plusieurs packs en une fois.
             </p>
             <ul class="service-meta-list">
-              <li><strong>Conditions :</strong> choix du pack souhaité et validation des modalités avec l'équipe.</li>
+              <li><strong>Conditions :</strong> choix des packs et quantités souhaitées puis validation avec l'équipe.</li>
               <li><strong>Créneaux :</strong> traitement selon disponibilités et créneau convenu.</li>
               <li><strong>Modalités :</strong> prix après réduc confirmé avant toute opération.</li>
             </ul>
 
-            <div class="pack-picker">
-              <label for="packSelect">Choisir un pack (prix pack de base)</label>
-              <select class="pack-select" id="packSelect">
-                <option value="">-- Sélectionner un pack --</option>
-                <option value="78" data-pack-label="pack à 110">pack à 110</option>
-                <option value="75" data-pack-label="pack à 100">pack à 100</option>
-                <option value="64" data-pack-label="pack à 90">pack à 90</option>
-                <option value="63" data-pack-label="pack à 80">pack à 80</option>
-                <option value="55" data-pack-label="pack à 65">pack à 65</option>
-                <option value="45" data-pack-label="pack à 60">pack à 60</option>
-                <option value="42" data-pack-label="pack à 55">pack à 55</option>
-                <option value="41" data-pack-label="pack à 54">pack à 54</option>
-                <option value="35" data-pack-label="pack à 47">pack à 47</option>
-                <option value="32" data-pack-label="pack à 43">pack à 43</option>
-                <option value="28" data-pack-label="pack à 37">pack à 37</option>
-                <option value="26" data-pack-label="pack à 32">pack à 32</option>
-                <option value="18" data-pack-label="pack à 22">pack à 22</option>
-                <option value="8" data-pack-label="pack à 11">pack à 11</option>
-              </select>
-              <div class="pack-price-line" id="packPriceDisplay">Prix après réduc : sélectionne un pack</div>
+            <div class="pack-multi-box">
+              <div class="pack-multi-header">
+                <span>Pack (prix de base)</span>
+                <span>Après réduc · Qté</span>
+              </div>
+              <div class="pack-rows" id="packRowsContainer"></div>
+              <div class="pack-total-line" id="packMultiSummary">
+                Sélection : aucun pack · Total prix après réduc : 0
+              </div>
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" id="btnSelectPackService" data-select-service="Achat de pack du jeu avec réduction (Payant)">Demander un pack</button>
+            <button type="button" class="btn btn-primary" id="btnSelectPackService" data-select-service="Achat de pack du jeu avec réduction (Payant)">Demander des packs</button>
           </div>
         </article>
       </div>
@@ -571,30 +666,113 @@
       }
     });
 
-    const packSelect = document.getElementById("packSelect");
-    const packPriceDisplay = document.getElementById("packPriceDisplay");
+    const PACK_CATALOG = [
+      { label: "pack à 110", discountedPrice: 78 },
+      { label: "pack à 100", discountedPrice: 75 },
+      { label: "pack à 90", discountedPrice: 64 },
+      { label: "pack à 80", discountedPrice: 63 },
+      { label: "pack à 65", discountedPrice: 55 },
+      { label: "pack à 60", discountedPrice: 45 },
+      { label: "pack à 55", discountedPrice: 42 },
+      { label: "pack à 54", discountedPrice: 41 },
+      { label: "pack à 47", discountedPrice: 35 },
+      { label: "pack à 43", discountedPrice: 32 },
+      { label: "pack à 37", discountedPrice: 28 },
+      { label: "pack à 32", discountedPrice: 26 },
+      { label: "pack à 22", discountedPrice: 18 },
+      { label: "pack à 11", discountedPrice: 8 }
+    ];
 
-    function updatePackPriceDisplay() {
-      const opt = packSelect.options[packSelect.selectedIndex];
-      if (!packSelect.value || !opt) {
-        packPriceDisplay.textContent = "Prix après réduc : sélectionne un pack";
-        return;
-      }
-      packPriceDisplay.textContent = `Prix après réduc : ${packSelect.value}`;
+    const packRowsContainer = document.getElementById("packRowsContainer");
+    const packMultiSummary = document.getElementById("packMultiSummary");
+
+    function renderPackRows() {
+      packRowsContainer.innerHTML = PACK_CATALOG.map((p, idx) => `
+        <div class="pack-row">
+          <span class="pack-row-label">${p.label}</span>
+          <div class="pack-row-right">
+            <span class="pack-unit-price">Réduc : ${p.discountedPrice}</span>
+            <input
+              type="number"
+              min="0"
+              max="20"
+              value="0"
+              class="pack-qty-input"
+              data-pack-index="${idx}"
+              aria-label="Quantité pour ${p.label}"
+            />
+          </div>
+        </div>
+      `).join("");
+
+      packRowsContainer.querySelectorAll(".pack-qty-input").forEach((input) => {
+        input.addEventListener("input", updatePackMultiSummary);
+        input.addEventListener("change", updatePackMultiSummary);
+      });
     }
 
-    packSelect.addEventListener("change", updatePackPriceDisplay);
+    function getSelectedPacksSummary() {
+      const items = [];
+      let totalPrice = 0;
+
+      packRowsContainer.querySelectorAll(".pack-qty-input").forEach((input) => {
+        const idx = Number(input.getAttribute("data-pack-index"));
+        const pack = PACK_CATALOG[idx];
+        const qty = Math.max(0, Math.floor(Number(input.value) || 0));
+        if (input.value !== "" && Number(input.value) < 0) {
+          input.value = "0";
+        }
+        if (pack && qty > 0) {
+          const subtotal = pack.discountedPrice * qty;
+          totalPrice += subtotal;
+          items.push({
+            label: pack.label,
+            qty,
+            unitDiscounted: pack.discountedPrice,
+            subtotal
+          });
+        }
+      });
+
+      return { items, totalPrice };
+    }
+
+    function updatePackMultiSummary() {
+      const { items, totalPrice } = getSelectedPacksSummary();
+      if (!items.length) {
+        packMultiSummary.textContent = "Sélection : aucun pack · Total prix après réduc : 0";
+        return;
+      }
+      const listText = items.map((i) => `${i.qty}x ${i.label} (${i.subtotal})`).join(" + ");
+      packMultiSummary.textContent = `${listText} · Total prix après réduc : ${totalPrice}`;
+    }
+
+    renderPackRows();
 
     document.querySelectorAll("[data-select-service]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const baseService = btn.getAttribute("data-select-service") || "";
-        const opt = packSelect.options[packSelect.selectedIndex];
-        const packInfo = btn.id === "btnSelectPackService" && packSelect.value && opt
-          ? ` — ${opt.dataset.packLabel} (Prix après réduc : ${packSelect.value})`
-          : "";
+        const modeSelectId = btn.getAttribute("data-mode-select") || "";
+        let extraDetail = "";
+
+        if (modeSelectId) {
+          const modeSel = document.getElementById(modeSelectId);
+          if (modeSel && modeSel.value) {
+            extraDetail = ` — Domaine : ${modeSel.value}`;
+          }
+        }
+
+        if (btn.id === "btnSelectPackService") {
+          const { items, totalPrice } = getSelectedPacksSummary();
+          if (items.length > 0) {
+            const detail = items.map((i) => `${i.qty}x ${i.label}`).join(", ");
+            extraDetail = ` — ${detail} (Total prix après réduc : ${totalPrice})`;
+          }
+        }
+
         window.dispatchEvent(
           new CustomEvent("akoya:service-selected", {
-            detail: { service: `${baseService}${packInfo}` }
+            detail: { service: `${baseService}${extraDetail}` }
           })
         );
       });
