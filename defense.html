@@ -188,6 +188,10 @@
       margin: 0.25rem 0 0;
     }
 
+    .note-multiline {
+      white-space: pre-line;
+    }
+
     .toolbar {
       display: flex;
       align-items: center;
@@ -218,7 +222,7 @@
       background: rgba(22, 54, 92, 0.35);
     }
 
-    button, select, input {
+    button, select, input, textarea {
       font-family: inherit;
     }
 
@@ -509,8 +513,8 @@
 
     .mob-row {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      align-items: flex-start;
+      gap: 0.55rem;
     }
 
     .mob-slot-thumb {
@@ -573,7 +577,7 @@
       font-weight: 700;
     }
 
-    select.control, input.control {
+    select.control, input.control, textarea.control {
       width: 100%;
       padding: 0.48rem 0.6rem;
       border-radius: 7px;
@@ -583,7 +587,13 @@
       font-size: 0.82rem;
     }
 
-    select.control:disabled, input.control:disabled {
+    textarea.control {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    select.control:disabled, input.control:disabled, textarea.control:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
@@ -818,28 +828,14 @@
               </div>
             </div>
 
-            <div class="editor-meta-row">
-              <div class="field-box">
-                <label class="field-label" for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
-                <input type="text" class="control" id="turnOrderInput" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" disabled />
-              </div>
-              <div class="field-box">
-                <label class="field-label" for="tagSelect">Tag de la défense</label>
-                <select class="control" id="tagSelect" disabled>
-                  <option value="">Choisir un tag...</option>
-                  <option value="Tour 1">Tour 1</option>
-                  <option value="Tour 2">Tour 2</option>
-                  <option value="Tour 3">Tour 3</option>
-                  <option value="Anti-cleave">Anti-cleave</option>
-                  <option value="Anti-bruiser">Anti-bruiser</option>
-                  <option value="Speed / Trap">Speed / Trap</option>
-                </select>
-              </div>
+            <div class="field-box" style="margin-bottom:0.65rem;">
+              <label class="field-label" for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
+              <input type="text" class="control" id="turnOrderInput" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" disabled />
             </div>
 
             <div class="field-box" style="margin-bottom:0.75rem;">
-              <label class="field-label" for="noteInput">Note / Consigne (runage, stats clés, alternative...)</label>
-              <input type="text" class="control" id="noteInput" placeholder="Ex. Violent/Will +140 spd, prioritaire..." disabled />
+              <label class="field-label" for="noteInput">Note / Consigne par monstre (Entrée pour retour à la ligne)</label>
+              <textarea class="control" id="noteInput" rows="3" placeholder="Mob 1 : Violent/Will +140 spd&#10;Mob 2 : Despair/Will +120 spd&#10;Mob 3 : Violent/Nemesis +110 spd" disabled></textarea>
             </div>
 
             <div class="toolbar">
@@ -918,29 +914,15 @@
           </div>
         </div>
 
-        <div class="def-test-meta-grid">
-          <div class="field-box">
-            <label class="field-label" for="testTurnOrder">Turn order (ordre de jeu des monstres)</label>
-            <input type="text" class="control" id="testTurnOrder" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" />
-          </div>
-          <div class="field-box">
-            <label class="field-label" for="testTag">Tag de la défense</label>
-            <select class="control" id="testTag">
-              <option value="">Choisir un tag...</option>
-              <option value="Tour 1">Tour 1</option>
-              <option value="Tour 2">Tour 2</option>
-              <option value="Tour 3">Tour 3</option>
-              <option value="Anti-cleave">Anti-cleave</option>
-              <option value="Anti-bruiser">Anti-bruiser</option>
-              <option value="Speed / Trap">Speed / Trap</option>
-            </select>
-          </div>
+        <div class="field-box" style="margin-bottom:0.65rem;">
+          <label class="field-label" for="testTurnOrder">Turn order (ordre de jeu des monstres)</label>
+          <input type="text" class="control" id="testTurnOrder" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" />
         </div>
 
         <div class="def-test-note-grid">
           <div class="field-box">
-            <label class="field-label" for="testNote">Note / Consigne (runage, stats clés, alternative...)</label>
-            <input type="text" class="control" id="testNote" placeholder="Ex. Violent/Will +140 spd, test tour..." />
+            <label class="field-label" for="testNote">Note / Consigne par monstre (Entrée pour retour à la ligne)</label>
+            <textarea class="control" id="testNote" rows="3" placeholder="Mob 1 : Violent/Will +140 spd&#10;Mob 2 : Despair/Will +120 spd&#10;Mob 3 : Violent/Nemesis +110 spd"></textarea>
           </div>
           <button type="button" class="btn btn-primary" id="btnAddTestDef">+ Ajouter à def à test</button>
         </div>
@@ -953,12 +935,12 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v10";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v11";
     const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v2";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
     function buildDefaultBases() {
-      const list = [
+      return [
         // Faction Bleue : QG (illimité) + 1 à 12 (5 défenses)
         { id: "hq", faction: "blue", label: "QG", title: "QG Bleu", isHq: true, unlimitedSlots: true, noDefMode: false, x: 9, y: 74, slotCount: 0 },
         { id: "b1", faction: "blue", label: "1", title: "Base Bleue 1", isHq: false, unlimitedSlots: false, noDefMode: false, x: 6, y: 58, slotCount: 5 },
@@ -1004,7 +986,6 @@
         { id: "r11", faction: "red", label: "11", title: "Base Rouge 11", isHq: false, unlimitedSlots: false, noDefMode: false, x: 72, y: 35, slotCount: 5 },
         { id: "r12", faction: "red", label: "12", title: "Base Rouge 12", isHq: false, unlimitedSlots: false, noDefMode: false, x: 61, y: 44, slotCount: 5 }
       ];
-      return list;
     }
 
     const DEFAULT_BASES = buildDefaultBases();
@@ -1108,7 +1089,6 @@
               monsters: [null, null, null],
               assignedMember: "",
               turnOrder: "",
-              tag: "",
               note: "",
               status: "draft"
             }));
@@ -1204,7 +1184,6 @@
             ],
             assignedMember: String(d.assignedMember || ""),
             turnOrder: String(d.turnOrder || ""),
-            tag: String(d.tag || ""),
             note: String(d.note || ""),
             status: ["draft", "ready", "validated"].includes(d.status) ? d.status : "draft"
           }));
@@ -1659,13 +1638,10 @@
             .map((i) => d.monsters?.[i]?.name || `Mob ${i + 1}`)
             .join(" / ");
           const playerName = d.assignedMember ? d.assignedMember : "Non assigné";
-          const extras = [
-            d.tag ? `[${d.tag}]` : "",
-            d.turnOrder ? `TO: ${d.turnOrder}` : "",
-            d.note ? d.note : ""
-          ]
-            .filter(Boolean)
-            .join(" · ");
+          const toLine = d.turnOrder ? `<div class="muted" style="margin:0.15rem 0 0;">TO : ${d.turnOrder}</div>` : "";
+          const noteLine = d.note
+            ? `<div class="muted note-multiline" style="margin:0.15rem 0 0;">${d.note}</div>`
+            : `<div class="muted" style="margin:0.15rem 0 0;">Aucune note</div>`;
 
           return `
             <div class="def-item ${isSel ? "active" : ""}" data-def-id="${d.id}">
@@ -1676,12 +1652,9 @@
               <div class="mob-row">
                 ${thumbs}
                 <div style="flex:1;min-width:0;">
-                  <div style="font-weight:700;font-size:0.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    ${mobNames}
-                  </div>
-                  <div class="muted" style="margin:0.15rem 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    ${extras || "Aucune note"}
-                  </div>
+                  <div style="font-weight:700;font-size:0.84rem;">${mobNames}</div>
+                  ${toLine}
+                  ${noteLine}
                 </div>
               </div>
             </div>
@@ -1716,7 +1689,6 @@
         document.getElementById("memberSelect"),
         document.getElementById("statusSelect"),
         document.getElementById("turnOrderInput"),
-        document.getElementById("tagSelect"),
         document.getElementById("noteInput")
       ];
       controls.forEach((c) => {
@@ -1771,7 +1743,6 @@
       document.getElementById("memberSelect").value = def.assignedMember || "";
       document.getElementById("statusSelect").value = def.status || "draft";
       document.getElementById("turnOrderInput").value = def.turnOrder || "";
-      document.getElementById("tagSelect").value = def.tag || "";
       document.getElementById("noteInput").value = def.note || "";
 
       renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
@@ -1920,14 +1891,15 @@
           const thumbs = [0, 1, 2].map((i) => renderMobThumbHtml(d.monsters?.[i], i + 1)).join("");
           const mobLabel = [0, 1, 2].map((i) => d.monsters?.[i]?.name || `Mob ${i + 1}`).join(" / ");
           const st = getStatusDisplay(d.status);
-          const metaDetails = [
+          const playerAndTo = [
             `Joueur : ${d.assignedMember || "Non assigné"}`,
-            d.tag ? `Tag : ${d.tag}` : "",
-            d.turnOrder ? `Turn order : ${d.turnOrder}` : "",
-            d.note ? d.note : ""
+            d.turnOrder ? `Turn order : ${d.turnOrder}` : ""
           ]
             .filter(Boolean)
             .join(" · ");
+          const noteHtml = d.note
+            ? `<div class="muted note-multiline" style="margin:0.15rem 0 0;">${d.note}</div>`
+            : "";
 
           return `
             <div class="def-test-item">
@@ -1935,7 +1907,8 @@
                 ${thumbs}
                 <div>
                   <strong>Def #${idx + 1}</strong> · <span>${mobLabel}</span> <span class="pill ${st.cls}">${st.label}</span>
-                  <div class="muted" style="margin:0.15rem 0 0;">${metaDetails}</div>
+                  <div class="muted" style="margin:0.15rem 0 0;">${playerAndTo}</div>
+                  ${noteHtml}
                 </div>
               </div>
               <div class="toolbar">
@@ -2059,7 +2032,6 @@
         monsters: [null, null, null],
         assignedMember: "",
         turnOrder: "",
-        tag: "",
         note: "",
         status: "draft"
       };
@@ -2086,8 +2058,7 @@
       const member = document.getElementById("testMember").value;
       const status = document.getElementById("testStatus").value || "draft";
       const turnOrder = document.getElementById("testTurnOrder").value.trim();
-      const tag = document.getElementById("testTag").value;
-      const note = document.getElementById("testNote").value.trim();
+      const note = document.getElementById("testNote").value;
 
       const newDef = {
         id: `${base.id}_def_${Date.now()}`,
@@ -2095,14 +2066,12 @@
         monsters: [m1, m2, m3],
         assignedMember: member,
         turnOrder,
-        tag,
         note,
         status
       };
       base.defenses.push(newDef);
       selectedDefId = newDef.id;
       document.getElementById("testTurnOrder").value = "";
-      document.getElementById("testTag").value = "";
       document.getElementById("testNote").value = "";
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
@@ -2124,8 +2093,7 @@
       def.assignedMember = document.getElementById("memberSelect").value;
       def.status = document.getElementById("statusSelect").value;
       def.turnOrder = document.getElementById("turnOrderInput").value.trim();
-      def.tag = document.getElementById("tagSelect").value;
-      def.note = document.getElementById("noteInput").value.trim();
+      def.note = document.getElementById("noteInput").value;
 
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
