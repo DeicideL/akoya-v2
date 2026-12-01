@@ -210,6 +210,12 @@
       background: #141013;
     }
 
+    .role-badge.loading {
+      color: #ffe3b3;
+      border-color: rgba(255, 184, 77, 0.45);
+      background: rgba(92, 62, 16, 0.35);
+    }
+
     .role-badge.vice-lead {
       color: #ffd6dc;
       border-color: rgba(255, 120, 136, 0.65);
@@ -741,11 +747,11 @@
         <div>
           <h1 class="page-title">Map Interactive de Siège &amp; Couverture Box</h1>
           <p class="muted" id="modeSubtitle">
-            Sélectionne une base (Bleu, Jaune ou Rouge) pour inspecter les défenses, vérifier la couverture box de la guilde et préparer le siège.
+            Vérification des droits de session en cours...
           </p>
         </div>
         <div class="toolbar">
-          <span class="role-badge member" id="roleBadge">Mode Membre (Lecture)</span>
+          <span class="role-badge loading" id="roleBadge">Vérification session...</span>
           <label style="font-size:0.8rem;color:var(--text-muted);display:inline-flex;align-items:center;gap:0.35rem;">
             <input type="checkbox" id="chkOnlyMyDefs" />
             Mes assignations
@@ -797,7 +803,7 @@
           <div class="sub-card">
             <div class="sub-card-title">
               <span id="editorTitle">Détail / Édition de défense</span>
-              <span class="muted" id="editorPermissionHint" style="margin:0;">Lecture seule</span>
+              <span class="muted" id="editorPermissionHint" style="margin:0;">Vérification...</span>
             </div>
 
             <div class="editor-grid">
@@ -1018,6 +1024,7 @@
       });
     })();
 
+    let sessionLoaded = false;
     let sessionState = {
       authenticated: false,
       canWrite: false,
@@ -1057,7 +1064,7 @@
     }
 
     function hasViceLeadRights() {
-      if (!sessionState.authenticated) return false;
+      if (!sessionLoaded || !sessionState.authenticated) return false;
       return Boolean(sessionState.canWrite || sessionState.canDelete);
     }
 
@@ -1199,6 +1206,7 @@
       const token = getAuthToken();
       if (!token) {
         sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
+        sessionLoaded = true;
         return;
       }
       try {
@@ -1222,6 +1230,8 @@
         }
       } catch {
         sessionState = { authenticated: false, canWrite: false, canDelete: false, user: null };
+      } finally {
+        sessionLoaded = true;
       }
     }
 
@@ -1706,9 +1716,11 @@
       const noDef = Boolean(base?.noDefMode);
       const def = noDef ? null : (base?.defenses?.find((d) => d.id === selectedDefId) || null);
 
-      document.getElementById("editorPermissionHint").textContent = canEdit
-        ? "Édition vice-lead active"
-        : "Lecture seule (membre)";
+      document.getElementById("editorPermissionHint").textContent = !sessionLoaded
+        ? "Vérification..."
+        : canEdit
+          ? "Édition vice-lead active"
+          : "Lecture seule (membre)";
 
       const controls = [
         document.getElementById("mobSelect1"),
@@ -2026,7 +2038,11 @@
       const badge = document.getElementById("roleBadge");
       const sub = document.getElementById("modeSubtitle");
 
-      if (canEdit) {
+      if (!sessionLoaded) {
+        badge.textContent = "Vérification session...";
+        badge.className = "role-badge loading";
+        sub.textContent = "Vérification des droits de session en cours...";
+      } else if (canEdit) {
         badge.textContent = "Mode Vice-Lead (Édition & Validation)";
         badge.className = "role-badge vice-lead";
         sub.textContent =
@@ -2297,7 +2313,9 @@
     });
 
     (async function initDefensePage() {
+      renderAll();
       await loadSession();
+      renderAll();
       await Promise.all([loadCatalog(), loadGuildBoxes(), loadSiegeMap()]);
       populateMonsterSelects();
       populateMemberSelect();
