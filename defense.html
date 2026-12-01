@@ -584,6 +584,20 @@
       font-weight: 700;
     }
 
+    .mob-search-input {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 190, 198, 0.18);
+      background: #0f0c12;
+      color: var(--text-main);
+      font-size: 0.79rem;
+    }
+
+    .mob-search-input::placeholder {
+      color: #8f7e83;
+    }
+
     select.control, input.control, textarea.control {
       width: 100%;
       padding: 0.48rem 0.6rem;
@@ -809,14 +823,17 @@
             <div class="editor-grid">
               <div class="field-box">
                 <label class="field-label" for="mobSelect1">Monstre 1</label>
+                <input type="search" class="mob-search-input" id="mobSearch1" placeholder="Rechercher un monstre..." disabled />
                 <select class="control" id="mobSelect1" disabled></select>
               </div>
               <div class="field-box">
                 <label class="field-label" for="mobSelect2">Monstre 2</label>
+                <input type="search" class="mob-search-input" id="mobSearch2" placeholder="Rechercher un monstre..." disabled />
                 <select class="control" id="mobSelect2" disabled></select>
               </div>
               <div class="field-box">
                 <label class="field-label" for="mobSelect3">Monstre 3</label>
+                <input type="search" class="mob-search-input" id="mobSearch3" placeholder="Rechercher un monstre..." disabled />
                 <select class="control" id="mobSelect3" disabled></select>
               </div>
             </div>
@@ -895,14 +912,17 @@
         <div class="def-test-form-grid">
           <div class="field-box">
             <label class="field-label" for="testMob1">Monstre 1</label>
+            <input type="search" class="mob-search-input" id="testMobSearch1" placeholder="Rechercher un monstre..." />
             <select class="control" id="testMob1"></select>
           </div>
           <div class="field-box">
             <label class="field-label" for="testMob2">Monstre 2</label>
+            <input type="search" class="mob-search-input" id="testMobSearch2" placeholder="Rechercher un monstre..." />
             <select class="control" id="testMob2"></select>
           </div>
           <div class="field-box">
             <label class="field-label" for="testMob3">Monstre 3</label>
+            <input type="search" class="mob-search-input" id="testMobSearch3" placeholder="Rechercher un monstre..." />
             <select class="control" id="testMob3"></select>
           </div>
         </div>
@@ -948,6 +968,15 @@
     const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v11";
     const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v2";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
+
+    const MONSTER_SLOT_PAIRS = [
+      { selectId: "mobSelect1", searchId: "mobSearch1" },
+      { selectId: "mobSelect2", searchId: "mobSearch2" },
+      { selectId: "mobSelect3", searchId: "mobSearch3" },
+      { selectId: "testMob1", searchId: "testMobSearch1" },
+      { selectId: "testMob2", searchId: "testMobSearch2" },
+      { selectId: "testMob3", searchId: "testMobSearch3" }
+    ];
 
     function buildDefaultBases() {
       return [
@@ -1570,26 +1599,56 @@
       renderAll();
     }
 
-    function populateMonsterSelects() {
-      const selects = [
-        document.getElementById("mobSelect1"),
-        document.getElementById("mobSelect2"),
-        document.getElementById("mobSelect3"),
-        document.getElementById("testMob1"),
-        document.getElementById("testMob2"),
-        document.getElementById("testMob3")
-      ];
-      const optionsHtml =
-        `<option value="">-- Aucun monstre --</option>` +
-        catalogMonsters
-          .map((m) => `<option value="${m.id}">${m.name} (${m.element || "?"} · ${m.naturalStars || "?"}★)</option>`)
-          .join("");
+    function formatMonsterOptionText(m) {
+      return `${m.name} (${m.element || "?"} · ${m.naturalStars || "?"}★)`;
+    }
 
-      selects.forEach((sel) => {
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = optionsHtml;
+    function populateSingleMonsterSelect(sel, queryStr = "", preserveMob = null) {
+      if (!sel) return;
+      const prev = sel.value;
+      const q = String(queryStr || "").trim().toLowerCase();
+
+      const filtered = q
+        ? catalogMonsters.filter((m) =>
+            `${m.name} ${m.element} ${m.naturalStars}★ ${m.naturalStars} stars`
+              .toLowerCase()
+              .includes(q)
+          )
+        : catalogMonsters;
+
+      const options = [`<option value="">-- Aucun monstre --</option>`];
+      const includedIds = new Set();
+
+      if (preserveMob && preserveMob.id) {
+        includedIds.add(Number(preserveMob.id));
+        options.push(
+          `<option value="${preserveMob.id}">${preserveMob.name} (${preserveMob.element || "?"})</option>`
+        );
+      }
+
+      filtered.forEach((m) => {
+        if (includedIds.has(Number(m.id))) return;
+        includedIds.add(Number(m.id));
+        options.push(`<option value="${m.id}">${formatMonsterOptionText(m)}</option>`);
+      });
+
+      sel.innerHTML = options.join("");
+
+      if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
         sel.value = prev;
+      } else if (q && filtered.length === 1) {
+        sel.value = String(filtered[0].id);
+        sel.dispatchEvent(new Event("change"));
+      } else {
+        sel.value = "";
+      }
+    }
+
+    function populateMonsterSelects() {
+      MONSTER_SLOT_PAIRS.forEach(({ selectId, searchId }) => {
+        const sel = document.getElementById(selectId);
+        const searchEl = document.getElementById(searchId);
+        populateSingleMonsterSelect(sel, searchEl?.value || "");
       });
     }
 
@@ -1723,6 +1782,9 @@
           : "Lecture seule (membre)";
 
       const controls = [
+        document.getElementById("mobSearch1"),
+        document.getElementById("mobSearch2"),
+        document.getElementById("mobSearch3"),
         document.getElementById("mobSelect1"),
         document.getElementById("mobSelect2"),
         document.getElementById("mobSelect3"),
@@ -1736,6 +1798,9 @@
       });
 
       const testControls = [
+        document.getElementById("testMobSearch1"),
+        document.getElementById("testMobSearch2"),
+        document.getElementById("testMobSearch3"),
         document.getElementById("testMob1"),
         document.getElementById("testMob2"),
         document.getElementById("testMob3"),
@@ -1774,23 +1839,13 @@
       document.getElementById("editorTitle").textContent =
         `Édition — ${getBaseDisplayName(base)} · Slot #${def.slotNumber}`;
 
-      const ensureOption = (sel, mob) => {
-        if (!mob || !mob.id) return;
-        const exists = Array.from(sel.options).some((o) => Number(o.value) === Number(mob.id));
-        if (!exists) {
-          const opt = document.createElement("option");
-          opt.value = String(mob.id);
-          opt.textContent = `${mob.name} (${mob.element || "?"})`;
-          sel.appendChild(opt);
-        }
-      };
-
       const m1 = def.monsters?.[0] || null;
       const m2 = def.monsters?.[1] || null;
       const m3 = def.monsters?.[2] || null;
-      ensureOption(document.getElementById("mobSelect1"), m1);
-      ensureOption(document.getElementById("mobSelect2"), m2);
-      ensureOption(document.getElementById("mobSelect3"), m3);
+
+      populateSingleMonsterSelect(document.getElementById("mobSelect1"), document.getElementById("mobSearch1")?.value || "", m1);
+      populateSingleMonsterSelect(document.getElementById("mobSelect2"), document.getElementById("mobSearch2")?.value || "", m2);
+      populateSingleMonsterSelect(document.getElementById("mobSelect3"), document.getElementById("mobSearch3")?.value || "", m3);
 
       document.getElementById("mobSelect1").value = m1?.id ? String(m1.id) : "";
       document.getElementById("mobSelect2").value = m2?.id ? String(m2.id) : "";
@@ -1799,7 +1854,6 @@
       document.getElementById("statusSelect").value = def.status || "draft";
       document.getElementById("turnOrderInput").value = def.turnOrder || "";
       document.getElementById("noteInput").value = def.note || "";
-
       renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
     }
 
@@ -2075,16 +2129,23 @@
       return catalogMonsters.find((m) => Number(m.id) === idNum) || null;
     }
 
-    ["mobSelect1", "mobSelect2", "mobSelect3"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", () => {
-        renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
-      });
-    });
+    MONSTER_SLOT_PAIRS.forEach(({ selectId, searchId }) => {
+      const sel = document.getElementById(selectId);
+      const searchEl = document.getElementById(searchId);
 
-    ["testMob1", "testMob2", "testMob3"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", () => {
-        renderPreviewStrip("testMobPreviews", ["testMob1", "testMob2", "testMob3"]);
-      });
+      if (searchEl && sel) {
+        searchEl.addEventListener("input", () => {
+          const currentMob = findCatalogMonster(sel.value);
+          populateSingleMonsterSelect(sel, searchEl.value, currentMob);
+        });
+      }
+
+      if (sel) {
+        sel.addEventListener("change", () => {
+          renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
+          renderPreviewStrip("testMobPreviews", ["testMob1", "testMob2", "testMob3"]);
+        });
+      }
     });
 
     document.getElementById("btnAddDefense").addEventListener("click", () => {
