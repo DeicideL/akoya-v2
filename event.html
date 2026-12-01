@@ -43,12 +43,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       border-bottom: 1px solid var(--border);
-      background: rgba(14, 6, 8, 0.9);
+      background: rgba(14, 6, 8, 0.92);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       backdrop-filter: blur(8px);
     }
 
@@ -58,15 +58,26 @@
       gap: 0.85rem;
     }
 
+    .brand-tag {
+      background: rgba(45, 18, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+    }
+
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: 0.03em;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
     }
 
     .brand span.sub {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
+      display: block;
     }
 
     .nav-actions {
@@ -117,6 +128,40 @@
     .btn-sm {
       padding: 0.35rem 0.65rem;
       font-size: 0.8rem;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 4.35rem;
+      right: 1.25rem;
+      width: 230px;
+      background: rgba(18, 8, 11, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+      z-index: 40;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .side-drawer.open {
+      display: flex;
+    }
+
+    .side-drawer a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+
+    .side-drawer a:hover, .side-drawer a.active {
+      background: rgba(124, 17, 32, 0.35);
+      border-color: var(--border-strong);
     }
 
     .container {
@@ -381,19 +426,32 @@
 <body>
   <header class="topbar">
     <div class="brand">
+      <span class="brand-tag">AKOYA</span>
       <div>
-        <h1>Akoya — Événements internes</h1>
+        <h1>Événements internes</h1>
         <span class="sub">Création libre, inscriptions Discord &amp; suivi des matchs</span>
       </div>
     </div>
+
     <div class="nav-actions">
-      <a class="btn" href="index.html">Accueil</a>
-      <a class="btn" href="services.html">Services</a>
       <span id="authStatus" class="muted">Vérification session...</span>
-      <a id="loginBtn" class="btn btn-primary" href="#" style="display:none;">Connexion Discord</a>
+      <a id="loginBtn" class="btn btn-primary btn-sm" href="#" style="display:none;">Connexion Discord</a>
       <button id="logoutBtn" class="btn btn-sm" type="button" style="display:none;">Déconnexion</button>
+      <button id="menuToggleBtn" class="btn btn-sm" type="button" aria-expanded="false">☰ Menu</button>
     </div>
   </header>
+
+  <nav id="sideDrawer" class="side-drawer" aria-label="Navigation Akoya">
+    <a href="index.html">Accueil</a>
+    <a href="vitrine.html">Vitrine de monstres</a>
+    <a href="pve.html">Teams pve</a>
+    <a href="offense.html">Offense siège</a>
+    <a href="defense.html">Défense siège</a>
+    <a class="active" href="event.html">Event guilde</a>
+    <a href="json.html">Json</a>
+    <a href="absence.html">Absence</a>
+    <a href="services.html">Services</a>
+  </nav>
 
   <main class="container">
     <!-- Bloc création libre -->
@@ -488,7 +546,7 @@
 
   <script>
     const BACKEND_URL = "https://akoya-auth.onrender.com";
-    const STORAGE_TOKEN_KEY = "akoya_session_token";
+    const TOKEN_KEYS = ["akoya_session_token", "akoya_token", "token"];
 
     let currentSession = null;
     let eventsCache = [];
@@ -498,13 +556,24 @@
       const match = hash.match(/token=([^&]+)/);
       if (match && match[1]) {
         const token = decodeURIComponent(match[1]);
-        localStorage.setItem(STORAGE_TOKEN_KEY, token);
+        localStorage.setItem(TOKEN_KEYS[0], token);
         history.replaceState(null, "", window.location.pathname + window.location.search);
       }
     }
 
     function getToken() {
-      return localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+      for (const k of TOKEN_KEYS) {
+        const v = localStorage.getItem(k) || sessionStorage.getItem(k);
+        if (v) return v;
+      }
+      return "";
+    }
+
+    function clearStoredTokens() {
+      for (const k of TOKEN_KEYS) {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      }
     }
 
     function authHeaders(extra = {}) {
@@ -559,7 +628,7 @@
 
       if (currentSession) {
         const displayName = currentSession.globalName || currentSession.username || "Membre";
-        authStatus.textContent = `Connecté : ${displayName}`;
+        authStatus.textContent = `Connecté en tant que : ${displayName}`;
         loginBtn.style.display = "none";
         authNotice.style.display = "none";
         logoutBtn.style.display = "inline-flex";
@@ -580,11 +649,16 @@
           headers: authHeaders(),
           credentials: "include"
         });
-        if (!res.ok) throw new Error("Erreur chargement");
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || `Erreur HTTP ${res.status}`);
+        }
         eventsCache = await res.json();
         renderEvents();
       } catch (err) {
-        container.innerHTML = `<p class="feedback err">Impossible de charger les événements.</p>`;
+        container.innerHTML = `<p class="feedback err">Impossible de charger les événements (${escapeHtml(
+          err.message || "backend indisponible"
+        )}).</p>`;
       }
     }
 
@@ -984,6 +1058,20 @@
       }
     }
 
+    const menuToggleBtn = document.getElementById("menuToggleBtn");
+    const sideDrawer = document.getElementById("sideDrawer");
+    menuToggleBtn.addEventListener("click", () => {
+      const isOpen = sideDrawer.classList.toggle("open");
+      menuToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!sideDrawer.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+        sideDrawer.classList.remove("open");
+        menuToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
     document.querySelectorAll(".chip[data-cat]").forEach((chip) => {
       chip.addEventListener("click", () => {
         document.getElementById("evCategory").value = chip.getAttribute("data-cat") || "";
@@ -993,7 +1081,7 @@
     document.getElementById("refreshEventsBtn").addEventListener("click", loadEvents);
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      clearStoredTokens();
       currentSession = null;
       loadSession();
       renderEvents();
