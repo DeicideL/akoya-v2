@@ -496,12 +496,12 @@
     .mob-row {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.5rem;
     }
 
     .mob-slot-thumb {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 7px;
       border: 1px solid rgba(255, 190, 198, 0.24);
       background: #191420;
@@ -514,11 +514,37 @@
       flex-shrink: 0;
     }
 
+    .mob-preview-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mob-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 7px;
+      background: #141018;
+      border: 1px solid rgba(255, 190, 198, 0.14);
+      font-size: 0.78rem;
+      min-width: 0;
+    }
+
+    .mob-preview-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
     .editor-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.6rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
     }
 
     .field-box {
@@ -552,7 +578,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.65rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
 
     .matcher-grid {
@@ -608,12 +634,19 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.65rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
 
     .def-test-meta-grid {
       display: grid;
-      grid-template-columns: 1fr 1.6fr auto;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .def-test-note-grid {
+      display: grid;
+      grid-template-columns: 1.8fr auto;
       gap: 0.65rem;
       align-items: end;
       margin-bottom: 0.85rem;
@@ -642,13 +675,13 @@
       .siege-main-grid, .matcher-grid {
         grid-template-columns: 1fr;
       }
-      .def-test-meta-grid {
-        grid-template-columns: 1fr 1fr;
+      .mob-preview-strip {
+        grid-template-columns: 1fr;
       }
     }
 
     @media (max-width: 640px) {
-      .editor-grid, .editor-meta-row, .def-test-form-grid, .def-test-meta-grid {
+      .editor-grid, .editor-meta-row, .def-test-form-grid, .def-test-meta-grid, .def-test-note-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -694,7 +727,6 @@
           </label>
           <button type="button" class="btn" id="btnToggleCoordEdit" style="display:none;">Caler coordonnées</button>
           <button type="button" class="btn btn-success" id="btnLockCoords" style="display:none;">Lock positions</button>
-          <button type="button" class="btn" id="btnCopyCoords" style="display:none;">Copier coords</button>
           <button type="button" class="btn btn-primary" id="btnSaveMap" disabled>Enregistrer la map</button>
           <button type="button" class="btn btn-danger" id="btnResetSiege" disabled>Reset inter-siège</button>
         </div>
@@ -754,23 +786,44 @@
               </div>
             </div>
 
+            <div class="mob-preview-strip" id="editorMobPreviews"></div>
+
             <div class="editor-meta-row">
               <div class="field-box">
-                <label class="field-label" for="memberSelect">Membre assigné</label>
+                <label class="field-label" for="memberSelect">Joueur / Membre assigné</label>
                 <select class="control" id="memberSelect" disabled></select>
               </div>
               <div class="field-box">
                 <label class="field-label" for="statusSelect">Statut</label>
                 <select class="control" id="statusSelect" disabled>
-                  <option value="draft">Brouillon</option>
-                  <option value="ready">Prêt</option>
+                  <option value="draft">En test</option>
+                  <option value="ready">À valider</option>
                   <option value="validated">Validé vice-lead</option>
                 </select>
               </div>
             </div>
 
+            <div class="editor-meta-row">
+              <div class="field-box">
+                <label class="field-label" for="turnOrderInput">Turn order (ordre de jeu des monstres)</label>
+                <input type="text" class="control" id="turnOrderInput" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" disabled />
+              </div>
+              <div class="field-box">
+                <label class="field-label" for="tagSelect">Tag de la défense</label>
+                <select class="control" id="tagSelect" disabled>
+                  <option value="">Choisir un tag...</option>
+                  <option value="Tour 1">Tour 1</option>
+                  <option value="Tour 2">Tour 2</option>
+                  <option value="Tour 3">Tour 3</option>
+                  <option value="Anti-cleave">Anti-cleave</option>
+                  <option value="Anti-bruiser">Anti-bruiser</option>
+                  <option value="Speed / Trap">Speed / Trap</option>
+                </select>
+              </div>
+            </div>
+
             <div class="field-box" style="margin-bottom:0.75rem;">
-              <label class="field-label" for="noteInput">Note / Consigne (runage, tour, alternative...)</label>
+              <label class="field-label" for="noteInput">Note / Consigne (runage, stats clés, alternative...)</label>
               <input type="text" class="control" id="noteInput" placeholder="Ex. Violent/Will +140 spd, prioritaire..." disabled />
             </div>
 
@@ -833,13 +886,45 @@
           </div>
         </div>
 
+        <div class="mob-preview-strip" id="testMobPreviews"></div>
+
         <div class="def-test-meta-grid">
           <div class="field-box">
-            <label class="field-label" for="testMember">Membre assigné</label>
+            <label class="field-label" for="testMember">Joueur / Membre assigné</label>
             <select class="control" id="testMember"></select>
           </div>
           <div class="field-box">
-            <label class="field-label" for="testNote">Note / Consigne (runage, tour, alternative...)</label>
+            <label class="field-label" for="testStatus">Statut</label>
+            <select class="control" id="testStatus">
+              <option value="draft">En test</option>
+              <option value="ready">À valider</option>
+              <option value="validated">Validé vice-lead</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="def-test-meta-grid">
+          <div class="field-box">
+            <label class="field-label" for="testTurnOrder">Turn order (ordre de jeu des monstres)</label>
+            <input type="text" class="control" id="testTurnOrder" placeholder="Ex : Leader > Monstre 2 > Monstre 3 (ou speed tune)" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="testTag">Tag de la défense</label>
+            <select class="control" id="testTag">
+              <option value="">Choisir un tag...</option>
+              <option value="Tour 1">Tour 1</option>
+              <option value="Tour 2">Tour 2</option>
+              <option value="Tour 3">Tour 3</option>
+              <option value="Anti-cleave">Anti-cleave</option>
+              <option value="Anti-bruiser">Anti-bruiser</option>
+              <option value="Speed / Trap">Speed / Trap</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="def-test-note-grid">
+          <div class="field-box">
+            <label class="field-label" for="testNote">Note / Consigne (runage, stats clés, alternative...)</label>
             <input type="text" class="control" id="testNote" placeholder="Ex. Violent/Will +140 spd, test tour..." />
           </div>
           <button type="button" class="btn btn-primary" id="btnAddTestDef">+ Ajouter à def à test</button>
@@ -853,7 +938,7 @@
   <script>
     const AUTH_API = "https://akoya-auth.onrender.com";
     const SWARFARM_IMG = "https://swarfarm.com/static/herders/images/monsters/";
-    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v8";
+    const SIEGE_MAP_STORAGE_KEY = "akoya_siege_map_v9";
     const LOCKED_COORDS_STORAGE_KEY = "akoya_siege_coords_locked_v1";
     const LOCAL_BOX_KEY = "akoya_my_box_profile_v11";
 
@@ -920,6 +1005,13 @@
     }
 
     function getAuthToken() {
+      const hash = window.location.hash || "";
+      const matchHash = hash.match(/token=([^&]+)/);
+      if (matchHash && matchHash[1]) {
+        const t = decodeURIComponent(matchHash[1]);
+        localStorage.setItem("akoya_token", t);
+        return t;
+      }
       return (
         localStorage.getItem("akoya_token") ||
         localStorage.getItem("token") ||
@@ -937,6 +1029,23 @@
       );
     }
 
+    function getMonsterImageSrc(mob) {
+      if (!mob) return "";
+      if (mob.imageUrl && /^https?:\/\//i.test(mob.imageUrl)) return mob.imageUrl;
+      if (mob.image_filename) return `${SWARFARM_IMG}${mob.image_filename}`;
+      if (mob.imageUrl) return mob.imageUrl;
+      return "logo.png";
+    }
+
+    function renderMobThumbHtml(mob, slotNum) {
+      if (!mob) {
+        return `<span class="mob-slot-thumb" title="Slot ${slotNum} vide">+</span>`;
+      }
+      const src = getMonsterImageSrc(mob);
+      const safeName = String(mob.name || "Monstre").replace(/"/g, "&quot;");
+      return `<img class="mob-slot-thumb" src="${src}" alt="${safeName}" title="${safeName}" onerror="this.onerror=null;this.src='logo.png';" />`;
+    }
+
     function createInitialSiegeState() {
       const bases = {};
       DEFAULT_BASES.forEach((b) => {
@@ -945,6 +1054,8 @@
           slotNumber: idx + 1,
           monsters: [null, null, null],
           assignedMember: "",
+          turnOrder: "",
+          tag: "",
           note: "",
           status: "draft"
         }));
@@ -961,6 +1072,28 @@
       };
     }
 
+    function applyCoordsObjectToBases(stateObj, coordsObj) {
+      if (!stateObj?.bases || !coordsObj || typeof coordsObj !== "object") return;
+      Object.keys(stateObj.bases).forEach((bId) => {
+        const c = coordsObj[bId];
+        if (c && typeof c.x === "number" && typeof c.y === "number") {
+          stateObj.bases[bId].x = c.x;
+          stateObj.bases[bId].y = c.y;
+        }
+      });
+    }
+
+    function buildCoordsMap() {
+      const coords = {};
+      Object.keys(siegeState.bases).forEach((bId) => {
+        coords[bId] = {
+          x: siegeState.bases[bId].x,
+          y: siegeState.bases[bId].y
+        };
+      });
+      return coords;
+    }
+
     function applySavedCoordsToBases(stateObj) {
       try {
         const raw = localStorage.getItem(LOCKED_COORDS_STORAGE_KEY);
@@ -969,14 +1102,8 @@
         if (parsed && typeof parsed.locked === "boolean") {
           coordsLocked = parsed.locked;
         }
-        if (parsed && parsed.coords && typeof parsed.coords === "object") {
-          Object.keys(stateObj.bases).forEach((bId) => {
-            const c = parsed.coords[bId];
-            if (c && typeof c.x === "number" && typeof c.y === "number") {
-              stateObj.bases[bId].x = c.x;
-              stateObj.bases[bId].y = c.y;
-            }
-          });
+        if (parsed && parsed.coords) {
+          applyCoordsObjectToBases(stateObj, parsed.coords);
         }
       } catch {
         // Ignore
@@ -984,19 +1111,12 @@
     }
 
     function persistLockedCoords(stateObj, lockedVal) {
-      const coords = {};
-      Object.keys(stateObj.bases).forEach((bId) => {
-        coords[bId] = {
-          x: stateObj.bases[bId].x,
-          y: stateObj.bases[bId].y
-        };
-      });
       localStorage.setItem(
         LOCKED_COORDS_STORAGE_KEY,
         JSON.stringify({
           locked: Boolean(lockedVal),
           updatedAt: new Date().toISOString(),
-          coords
+          coords: buildCoordsMap()
         })
       );
     }
@@ -1024,6 +1144,8 @@
               d.monsters?.[2] || null
             ],
             assignedMember: String(d.assignedMember || ""),
+            turnOrder: String(d.turnOrder || ""),
+            tag: String(d.tag || ""),
             note: String(d.note || ""),
             status: ["draft", "ready", "validated"].includes(d.status) ? d.status : "draft"
           }));
@@ -1169,13 +1291,84 @@
         const cached = localStorage.getItem(SIEGE_MAP_STORAGE_KEY);
         if (cached) {
           siegeState = mergeSiegeState(JSON.parse(cached));
-          return;
+        } else {
+          siegeState = createInitialSiegeState();
+          applySavedCoordsToBases(siegeState);
         }
       } catch {
-        // Ignore
+        siegeState = createInitialSiegeState();
+        applySavedCoordsToBases(siegeState);
       }
-      siegeState = createInitialSiegeState();
-      applySavedCoordsToBases(siegeState);
+
+      try {
+        const token = getAuthToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await fetch(`${AUTH_API}/api/siege-map`, { headers });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data?.siegeState && typeof data.siegeState === "object") {
+          siegeState = mergeSiegeState(data.siegeState);
+        }
+        if (data?.lockedCoords && typeof data.lockedCoords === "object") {
+          if (typeof data.lockedCoords.locked === "boolean") {
+            coordsLocked = data.lockedCoords.locked;
+          }
+          if (data.lockedCoords.coords) {
+            applyCoordsObjectToBases(siegeState, data.lockedCoords.coords);
+          }
+          persistLockedCoords(siegeState, coordsLocked);
+        }
+        localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+      } catch {
+        // Repli localStorage
+      }
+    }
+
+    async function saveSiegeMapToServer() {
+      const token = getAuthToken();
+      if (!token) return false;
+      try {
+        const res = await fetch(`${AUTH_API}/api/siege-map`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            siegeState,
+            lockedCoords: {
+              locked: coordsLocked,
+              coords: buildCoordsMap(),
+              updatedAt: new Date().toISOString()
+            }
+          })
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function saveLockToServer() {
+      const token = getAuthToken();
+      if (!token) return false;
+      try {
+        const res = await fetch(`${AUTH_API}/api/siege-map/lock`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            locked: coordsLocked,
+            coords: buildCoordsMap()
+          })
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
     }
 
     function evaluateDefenseCoverage(def) {
@@ -1279,7 +1472,7 @@
       persistLockedCoords(siegeState, coordsLocked);
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderMapNodes();
-      showStatus(`Base "${base.label}" placée en (${base.x}%, ${base.y}%).`);
+      showStatus(`Base "${base.label}" placée en (${base.x}%, ${base.y}%). Clique sur "Lock positions" ou "Enregistrer la map".`);
     });
 
     function selectBase(baseId) {
@@ -1332,6 +1525,30 @@
       });
     }
 
+    function renderPreviewStrip(containerId, selectIds) {
+      const strip = document.getElementById(containerId);
+      if (!strip) return;
+      strip.innerHTML = selectIds
+        .map((selId, idx) => {
+          const val = document.getElementById(selId)?.value;
+          const mob = findCatalogMonster(val);
+          const label = mob ? mob.name : `Monstre ${idx + 1}`;
+          return `
+            <div class="mob-preview-card">
+              ${renderMobThumbHtml(mob, idx + 1)}
+              <span class="mob-preview-name">${label}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function getStatusDisplay(status) {
+      if (status === "validated") return { label: "Validé vice-lead", cls: "pill-validated" };
+      if (status === "ready") return { label: "À valider", cls: "pill-ready" };
+      return { label: "En test", cls: "pill-draft" };
+    }
+
     function renderDefensesList() {
       const base = siegeState.bases[selectedBaseId];
       const listEl = document.getElementById("defenseList");
@@ -1355,36 +1572,36 @@
       listEl.innerHTML = filtered
         .map((d, idx) => {
           const isSel = d.id === selectedDefId;
-          const statusLabel =
-            d.status === "validated" ? "Validé" : d.status === "ready" ? "Prêt" : "Brouillon";
-          const pillCls =
-            d.status === "validated"
-              ? "pill-validated"
-              : d.status === "ready"
-                ? "pill-ready"
-                : "pill-draft";
-
-          const thumbs = [0, 1, 2]
-            .map((i) => {
-              const mob = d.monsters?.[i];
-              if (mob?.imageUrl) {
-                return `<img class="mob-slot-thumb" src="${mob.imageUrl}" alt="${mob.name}" title="${mob.name}" />`;
-              }
-              return `<span class="mob-slot-thumb" title="Slot libre">+</span>`;
-            })
-            .join("");
+          const st = getStatusDisplay(d.status);
+          const thumbs = [0, 1, 2].map((i) => renderMobThumbHtml(d.monsters?.[i], i + 1)).join("");
+          const mobNames = [0, 1, 2]
+            .map((i) => d.monsters?.[i]?.name || `Mob ${i + 1}`)
+            .join(" / ");
+          const playerName = d.assignedMember ? d.assignedMember : "Non assigné";
+          const extras = [
+            d.tag ? `[${d.tag}]` : "",
+            d.turnOrder ? `TO: ${d.turnOrder}` : "",
+            d.note ? d.note : ""
+          ]
+            .filter(Boolean)
+            .join(" · ");
 
           return `
             <div class="def-item ${isSel ? "active" : ""}" data-def-id="${d.id}">
               <div class="def-item-top">
-                <strong>Slot #${idx + 1} · ${d.assignedMember || "Non assigné"}</strong>
-                <span class="pill ${pillCls}">${statusLabel}</span>
+                <strong>Slot #${idx + 1} · Joueur : ${playerName}</strong>
+                <span class="pill ${st.cls}">${st.label}</span>
               </div>
               <div class="mob-row">
                 ${thumbs}
-                <span class="muted" style="margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                  ${d.note ? d.note : "Aucune note"}
-                </span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:0.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    ${mobNames}
+                  </div>
+                  <div class="muted" style="margin:0.15rem 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    ${extras || "Aucune note"}
+                  </div>
+                </div>
               </div>
             </div>
           `;
@@ -1416,6 +1633,8 @@
         document.getElementById("mobSelect3"),
         document.getElementById("memberSelect"),
         document.getElementById("statusSelect"),
+        document.getElementById("turnOrderInput"),
+        document.getElementById("tagSelect"),
         document.getElementById("noteInput")
       ];
       controls.forEach((c) => {
@@ -1432,6 +1651,7 @@
       if (!def) {
         document.getElementById("editorTitle").textContent =
           base?.isHq ? "QG sans limite — Clique sur + Ajouter défense" : "Aucun slot sélectionné";
+        renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
         return;
       }
 
@@ -1461,7 +1681,11 @@
       document.getElementById("mobSelect3").value = m3?.id ? String(m3.id) : "";
       document.getElementById("memberSelect").value = def.assignedMember || "";
       document.getElementById("statusSelect").value = def.status || "draft";
+      document.getElementById("turnOrderInput").value = def.turnOrder || "";
+      document.getElementById("tagSelect").value = def.tag || "";
       document.getElementById("noteInput").value = def.note || "";
+
+      renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
     }
 
     function renderMatcher() {
@@ -1544,7 +1768,7 @@
       (base?.defenses || []).forEach((d, i) => {
         if (!d.assignedMember) return;
         const arr = assignedByMember.get(d.assignedMember) || [];
-        arr.push(`Slot #${i + 1} (${d.status === "validated" ? "validé" : d.status})`);
+        arr.push(`Slot #${i + 1} (${getStatusDisplay(d.status).label})`);
         assignedByMember.set(d.assignedMember, arr);
       });
 
@@ -1581,26 +1805,25 @@
 
       container.innerHTML = defs
         .map((d, idx) => {
-          const thumbs = [0, 1, 2]
-            .map((i) => {
-              const mob = d.monsters?.[i];
-              if (mob?.imageUrl) {
-                return `<img class="mob-slot-thumb" src="${mob.imageUrl}" alt="${mob.name}" title="${mob.name}" />`;
-              }
-              return `<span class="mob-slot-thumb" title="Slot libre">+</span>`;
-            })
-            .join("");
-          const mobLabel = [0, 1, 2].map((i) => d.monsters?.[i]?.name || "—").join(" / ");
+          const thumbs = [0, 1, 2].map((i) => renderMobThumbHtml(d.monsters?.[i], i + 1)).join("");
+          const mobLabel = [0, 1, 2].map((i) => d.monsters?.[i]?.name || `Mob ${i + 1}`).join(" / ");
+          const st = getStatusDisplay(d.status);
+          const metaDetails = [
+            `Joueur : ${d.assignedMember || "Non assigné"}`,
+            d.tag ? `Tag : ${d.tag}` : "",
+            d.turnOrder ? `Turn order : ${d.turnOrder}` : "",
+            d.note ? d.note : ""
+          ]
+            .filter(Boolean)
+            .join(" · ");
 
           return `
             <div class="def-test-item">
               <div class="mob-row">
                 ${thumbs}
                 <div>
-                  <strong>Def #${idx + 1}</strong> · <span>${mobLabel}</span>
-                  <div class="muted" style="margin:0.1rem 0 0;">
-                    Membre : ${d.assignedMember || "Non assigné"}${d.note ? ` · ${d.note}` : ""}
-                  </div>
+                  <strong>Def #${idx + 1}</strong> · <span>${mobLabel}</span> <span class="pill ${st.cls}">${st.label}</span>
+                  <div class="muted" style="margin:0.15rem 0 0;">${metaDetails}</div>
                 </div>
               </div>
               <div class="toolbar">
@@ -1625,24 +1848,21 @@
       const canEdit = hasViceLeadRights();
       const btnCoord = document.getElementById("btnToggleCoordEdit");
       const btnLock = document.getElementById("btnLockCoords");
-      const btnCopy = document.getElementById("btnCopyCoords");
       const helpEl = document.getElementById("coordHelpText");
 
       if (!canEdit) {
         btnCoord.style.display = "none";
         btnLock.style.display = "none";
-        btnCopy.style.display = "none";
         coordEditMode = false;
         siegeMapStage.classList.remove("calage-active");
         helpEl.textContent = coordsLocked
-          ? "Positions verrouillées par le lead/vice-lead. Clique sur un marqueur pour consulter la base."
+          ? "Positions verrouillées pour tous les joueurs. Clique sur un marqueur pour consulter la base."
           : "Clique sur un marqueur (QG ou 1 à 12) pour charger ses défenses et son diagnostic box.";
         return;
       }
 
       btnCoord.style.display = "inline-block";
       btnLock.style.display = "inline-block";
-      btnCopy.style.display = "inline-block";
 
       btnCoord.classList.toggle("active-mode", coordEditMode && !coordsLocked);
       btnCoord.disabled = coordsLocked;
@@ -1662,7 +1882,7 @@
         btnLock.textContent = "Lock positions";
         btnLock.className = "btn btn-success";
         helpEl.textContent =
-          "Clique sur 'Caler coordonnées' pour placer toi-même les bases, puis 'Lock positions' pour figer la carte.";
+          "Clique sur 'Caler coordonnées' pour placer toi-même les bases, puis 'Lock positions' pour figer la carte pour tous les joueurs.";
       }
     }
 
@@ -1695,6 +1915,7 @@
       renderEditor();
       renderMatcher();
       renderDefTestList();
+      renderPreviewStrip("testMobPreviews", ["testMob1", "testMob2", "testMob3"]);
     }
 
     function findCatalogMonster(idStr) {
@@ -1702,6 +1923,18 @@
       if (!idNum) return null;
       return catalogMonsters.find((m) => Number(m.id) === idNum) || null;
     }
+
+    ["mobSelect1", "mobSelect2", "mobSelect3"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        renderPreviewStrip("editorMobPreviews", ["mobSelect1", "mobSelect2", "mobSelect3"]);
+      });
+    });
+
+    ["testMob1", "testMob2", "testMob3"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        renderPreviewStrip("testMobPreviews", ["testMob1", "testMob2", "testMob3"]);
+      });
+    });
 
     document.getElementById("btnAddDefense").addEventListener("click", () => {
       if (!hasViceLeadRights()) return;
@@ -1713,6 +1946,8 @@
         slotNumber: nextIdx,
         monsters: [null, null, null],
         assignedMember: "",
+        turnOrder: "",
+        tag: "",
         note: "",
         status: "draft"
       };
@@ -1734,6 +1969,9 @@
       const m2 = findCatalogMonster(document.getElementById("testMob2").value);
       const m3 = findCatalogMonster(document.getElementById("testMob3").value);
       const member = document.getElementById("testMember").value;
+      const status = document.getElementById("testStatus").value || "draft";
+      const turnOrder = document.getElementById("testTurnOrder").value.trim();
+      const tag = document.getElementById("testTag").value;
       const note = document.getElementById("testNote").value.trim();
 
       const newDef = {
@@ -1741,11 +1979,15 @@
         slotNumber: base.defenses.length + 1,
         monsters: [m1, m2, m3],
         assignedMember: member,
+        turnOrder,
+        tag,
         note,
-        status: m1 || m2 || m3 || member ? "ready" : "draft"
+        status
       };
       base.defenses.push(newDef);
       selectedDefId = newDef.id;
+      document.getElementById("testTurnOrder").value = "";
+      document.getElementById("testTag").value = "";
       document.getElementById("testNote").value = "";
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
@@ -1765,6 +2007,8 @@
       ];
       def.assignedMember = document.getElementById("memberSelect").value;
       def.status = document.getElementById("statusSelect").value;
+      def.turnOrder = document.getElementById("turnOrderInput").value.trim();
+      def.tag = document.getElementById("tagSelect").value;
       def.note = document.getElementById("noteInput").value.trim();
 
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
@@ -1803,7 +2047,7 @@
       syncCoordControlsUI();
     });
 
-    document.getElementById("btnLockCoords").addEventListener("click", () => {
+    document.getElementById("btnLockCoords").addEventListener("click", async () => {
       if (!hasViceLeadRights()) return;
       coordsLocked = !coordsLocked;
       if (coordsLocked) {
@@ -1813,45 +2057,38 @@
       siegeState.updatedAt = new Date().toISOString();
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       syncCoordControlsUI();
+
+      const synced = await saveLockToServer();
       showStatus(
         coordsLocked
-          ? "Positions verrouillées (Lock actif) pour tous les joueurs."
-          : "Positions déverrouillées. Tu peux de nouveau caler les bases."
+          ? (synced
+              ? "Positions verrouillées et synchronisées sur le serveur pour tous les joueurs."
+              : "Positions verrouillées en local (synchro serveur indisponible).")
+          : (synced
+              ? "Positions déverrouillées sur le serveur. Tu peux de nouveau caler les bases."
+              : "Positions déverrouillées en local.")
       );
-    });
-
-    document.getElementById("btnCopyCoords").addEventListener("click", async () => {
-      if (!hasViceLeadRights()) return;
-      const snippet =
-        "const DEFAULT_BASES = [\n" +
-        DEFAULT_BASES.map((b) => {
-          const cur = siegeState.bases[b.id] || b;
-          return `  { id: "${b.id}", label: "${b.label}", isHq: ${b.isHq}, unlimitedSlots: ${b.unlimitedSlots}, x: ${cur.x}, y: ${cur.y}, slotCount: ${b.slotCount} }`;
-        }).join(",\n") +
-        "\n];";
-
-      try {
-        await navigator.clipboard.writeText(snippet);
-        showStatus("Bloc DEFAULT_BASES copié dans le presse-papiers !");
-      } catch {
-        showStatus("Copie auto bloquée par le navigateur — ouvre la console (F12) pour récupérer le tableau.");
-        console.log(snippet);
-      }
     });
 
     document.getElementById("chkOnlyMyDefs").addEventListener("change", () => {
       renderDefensesList();
     });
 
-    document.getElementById("btnSaveMap").addEventListener("click", () => {
+    document.getElementById("btnSaveMap").addEventListener("click", async () => {
       if (!hasViceLeadRights()) return;
       siegeState.updatedAt = new Date().toISOString();
       persistLockedCoords(siegeState, coordsLocked);
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
-      showStatus("Map et positions sauvegardées.");
+
+      const synced = await saveSiegeMapToServer();
+      showStatus(
+        synced
+          ? "Map et positions enregistrées sur le serveur (GitHub)."
+          : "Map enregistrée en local (synchro serveur indisponible)."
+      );
     });
 
-    document.getElementById("btnResetSiege").addEventListener("click", () => {
+    document.getElementById("btnResetSiege").addEventListener("click", async () => {
       if (!hasViceLeadRights()) return;
       const ok = window.confirm(
         "Confirmer le reset inter-siège ? Les assignations, notes et statuts seront réinitialisés (les positions verrouillées sont conservées)."
@@ -1863,7 +2100,13 @@
       selectedDefId = siegeState.bases[selectedBaseId]?.defenses?.[0]?.id || null;
       localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
       renderAll();
-      showStatus("Reset inter-siège effectué (positions conservées).");
+
+      const synced = await saveSiegeMapToServer();
+      showStatus(
+        synced
+          ? "Reset inter-siège effectué et synchronisé sur le serveur."
+          : "Reset inter-siège effectué en local (positions conservées)."
+      );
     });
 
     (async function initDefensePage() {
