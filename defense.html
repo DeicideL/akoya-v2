@@ -281,6 +281,7 @@
       border: 1px solid rgba(255, 130, 146, 0.35);
       color: #ffd6dc;
       display: none;
+      word-break: break-word;
     }
 
     .siege-main-grid {
@@ -752,6 +753,9 @@
           <button type="button" class="btn" id="btnToggleCoordEdit" style="display:none;">Caler coordonnées</button>
           <button type="button" class="btn btn-success" id="btnLockCoords" style="display:none;">Lock positions</button>
           <button type="button" class="btn btn-primary" id="btnSaveMap" disabled>Enregistrer la map</button>
+          <button type="button" class="btn" id="btnExportJson">Export JSON</button>
+          <button type="button" class="btn" id="btnImportJson" disabled>Import JSON</button>
+          <input type="file" id="fileImportJson" accept=".json,application/json" style="display:none;" />
           <button type="button" class="btn btn-danger" id="btnResetSiege" disabled>Reset inter-siège</button>
         </div>
       </div>
@@ -1363,50 +1367,70 @@
       }
     }
 
-    async function saveSiegeMapToServer() {
+    async function postJsonWithDiagnostics(url, payload) {
       const token = getAuthToken();
-      if (!token) return false;
+      if (!token) {
+        return { ok: false, reason: "aucun token de session trouvé dans le navigateur" };
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
-        const res = await fetch(`${AUTH_API}/api/siege-map`, {
+        const res = await fetch(url, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify({
-            siegeState,
-            lockedCoords: {
-              locked: coordsLocked,
-              coords: buildCoordsMap(),
-              updatedAt: new Date().toISOString()
-            }
-          })
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
-        return res.ok;
-      } catch {
-        return false;
+        clearTimeout(timeoutId);
+        let detail = "";
+        try {
+          const text = await res.text();
+          if (text) {
+            try {
+              const parsed = JSON.parse(text);
+              detail = parsed.error || parsed.message || text.slice(0, 180);
+            } catch {
+              detail = text.slice(0, 180);
+            }
+          }
+        } catch {
+          // Ignore lecture corps
+        }
+        if (!res.ok) {
+          return {
+            ok: false,
+            reason: `HTTP ${res.status}${detail ? ` — ${detail}` : ""}`
+          };
+        }
+        return { ok: true, reason: "" };
+      } catch (err) {
+        clearTimeout(timeoutId);
+        const msg = err?.name === "AbortError"
+          ? "délai dépassé (serveur Render probablement en veille/démarrage)"
+          : (err?.message || "erreur réseau / CORS");
+        return { ok: false, reason: msg };
       }
     }
 
+    async function saveSiegeMapToServer() {
+      return postJsonWithDiagnostics(`${AUTH_API}/api/siege-map`, {
+        siegeState,
+        lockedCoords: {
+          locked: coordsLocked,
+          coords: buildCoordsMap(),
+          updatedAt: new Date().toISOString()
+        }
+      });
+    }
+
     async function saveLockToServer() {
-      const token = getAuthToken();
-      if (!token) return false;
-      try {
-        const res = await fetch(`${AUTH_API}/api/siege-map/lock`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            locked: coordsLocked,
-            coords: buildCoordsMap()
-          })
-        });
-        return res.ok;
-      } catch {
-        return false;
-      }
+      return postJsonWithDiagnostics(`${AUTH_API}/api/siege-map/lock`, {
+        locked: coordsLocked,
+        coords: buildCoordsMap()
+      });
     }
 
     function evaluateDefenseCoverage(def) {
@@ -1700,6 +1724,7 @@
       document.getElementById("btnValidateDefense").disabled = !canEdit || noDef || !def;
       document.getElementById("btnRemoveDefense").disabled = !canEdit || noDef || !def;
       document.getElementById("btnSaveMap").disabled = !canEdit;
+      document.getElementById("btnImportJson").disabled = !canEdit;
       document.getElementById("btnResetSiege").disabled = !canEdit;
 
       if (noDef) {
@@ -2146,12 +2171,12 @@
       const synced = await saveLockToServer();
       showStatus(
         coordsLocked
-          ? (synced
+          ? (synced.ok
               ? "Positions verrouillées et synchronisées sur le serveur pour tous les joueurs."
-              : "Positions verrouillées en local (synchro serveur indisponible).")
-          : (synced
+              : `Positions verrouillées en local (${synced.reason}).`)
+          : (synced.ok
               ? "Positions déverrouillées sur le serveur. Tu peux de nouveau caler les bases."
-              : "Positions déverrouillées en local.")
+              : `Positions déverrouillées en local (${synced.reason}).`)
       );
     });
 
@@ -2167,10 +2192,62 @@
 
       const synced = await saveSiegeMapToServer();
       showStatus(
-        synced
-          ? "Map et positions enregistrées sur le serveur (GitHub)."
-          : "Map enregistrée en local (synchro serveur indisponible)."
+        synced.ok
+          ? "Map et positions enregistrées sur le serveur."
+          : `Map enregistrée en local (${synced.reason}).`
       );
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const payload = {
+        siegeState,
+        lockedCoords: {
+          locked: coordsLocked,
+          coords: buildCoordsMap(),
+          updatedAt: new Date().toISOString()
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `akoya-siege-map-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus("Export JSON téléchargé.");
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      if (!hasViceLeadRights()) return;
+      document.getElementById("fileImportJson").click();
+    });
+
+    document.getElementById("fileImportJson").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !hasViceLeadRights()) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rawState = parsed?.siegeState || parsed;
+        siegeState = mergeSiegeState(rawState);
+        if (parsed?.lockedCoords) {
+          if (typeof parsed.lockedCoords.locked === "boolean") coordsLocked = parsed.lockedCoords.locked;
+          if (parsed.lockedCoords.coords) applyCoordsObjectToBases(siegeState, parsed.lockedCoords.coords);
+        }
+        persistLockedCoords(siegeState, coordsLocked);
+        localStorage.setItem(SIEGE_MAP_STORAGE_KEY, JSON.stringify(siegeState));
+        selectedDefId = siegeState.bases[selectedBaseId]?.defenses?.[0]?.id || null;
+        renderAll();
+        const synced = await saveSiegeMapToServer();
+        showStatus(
+          synced.ok
+            ? "JSON importé et synchronisé sur le serveur."
+            : `JSON importé en local (${synced.reason}).`
+        );
+      } catch {
+        showStatus("Fichier JSON invalide.");
+      }
     });
 
     document.getElementById("btnResetSiege").addEventListener("click", async () => {
@@ -2188,9 +2265,9 @@
 
       const synced = await saveSiegeMapToServer();
       showStatus(
-        synced
+        synced.ok
           ? "Reset inter-siège effectué et synchronisé sur le serveur."
-          : "Reset inter-siège effectué en local (positions conservées)."
+          : `Reset inter-siège effectué en local (${synced.reason}).`
       );
     });
 
