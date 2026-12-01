@@ -24,6 +24,10 @@
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -393,9 +397,14 @@
       transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       transform: translateY(-1px);
       border-color: rgba(255, 190, 198, 0.45);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -412,6 +421,95 @@
       color: var(--text-main);
       font-size: 0.85rem;
       line-height: 1.45;
+    }
+
+    .request-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.85rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      padding: 0.58rem 0.72rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 190, 198, 0.22);
+      background: #0d0b10;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: rgba(255, 130, 150, 0.65);
+    }
+
+    .textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .selected-packs-banner {
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      background: #120f15;
+      border: 1px solid rgba(255, 190, 198, 0.18);
+      font-size: 0.83rem;
+      color: #bff7df;
+      display: none;
+    }
+
+    .selected-packs-banner.visible {
+      display: block;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .status-msg {
+      font-size: 0.86rem;
+      font-weight: 700;
+      min-height: 1.2rem;
+    }
+
+    .status-ok {
+      color: var(--ok);
+    }
+
+    .status-err {
+      color: var(--err);
+    }
+
+    .status-info {
+      color: var(--info);
     }
   </style>
 </head>
@@ -484,7 +582,7 @@
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Coaching ciblé (Gratuit)" data-mode-select="modeCoachingCible">Choisir ce service</button>
+            <button type="button" class="btn btn-primary" data-select-service="Coaching ciblé (Gratuit)" data-default-budget="Gratuit" data-mode-select="modeCoachingCible">Choisir ce service</button>
           </div>
         </article>
 
@@ -515,7 +613,7 @@
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Conseils box / compos / priorités (Gratuit)" data-mode-select="modeConseilsBox">Choisir ce service</button>
+            <button type="button" class="btn btn-primary" data-select-service="Conseils box / compos / priorités (Gratuit)" data-default-budget="Gratuit" data-mode-select="modeConseilsBox">Choisir ce service</button>
           </div>
         </article>
 
@@ -546,7 +644,7 @@
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Gratuit sous conditions)" data-mode-select="modeAccompagnement">Demander un accompagnement</button>
+            <button type="button" class="btn btn-primary" data-select-service="Accompagnement avancé (Gratuit sous conditions)" data-default-budget="Gratuit sous conditions" data-mode-select="modeAccompagnement">Demander un accompagnement</button>
           </div>
         </article>
       </div>
@@ -587,7 +685,7 @@
             </ul>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Tri de Runes/Artéfacts (Payant)">Demander un créneau</button>
+            <button type="button" class="btn btn-primary" data-select-service="Tri de Runes/Artéfacts (Payant)" data-default-budget="À convenir">Demander un créneau</button>
           </div>
         </article>
 
@@ -616,7 +714,7 @@
             </ul>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" data-select-service="Préparation de compos (Payant)">Demander un créneau</button>
+            <button type="button" class="btn btn-primary" data-select-service="Préparation de compos (Payant)" data-default-budget="À convenir">Demander un créneau</button>
           </div>
         </article>
 
@@ -647,7 +745,7 @@
             </div>
           </div>
           <div>
-            <button type="button" class="btn btn-primary" id="btnSelectPackService" data-select-service="Achat de pack du jeu avec réduction (Payant)">Demander des packs</button>
+            <button type="button" class="btn btn-primary" id="btnSelectPackService" data-select-service="Achat de pack du jeu avec réduction (Payant)" data-default-budget="">Demander des packs</button>
           </div>
         </article>
       </div>
@@ -656,9 +754,109 @@
         <strong>Rappel modalités :</strong> aucun travail ou commande n'est engagé sans accord préalable sur le périmètre, les conditions, le créneau et le budget. Les demandes sont transmises directement aux helpeurs sur Discord.
       </div>
     </section>
+
+    <!-- FORMULAIRE DE DEMANDE -->
+    <section class="panel" id="demande-service">
+      <div class="section-head">
+        <h2 class="section-title">Envoyer une demande</h2>
+        <span class="muted" id="sessionBadge" style="margin:0;">Notification Discord automatique</span>
+      </div>
+      <p class="muted">
+        Remplis ce formulaire pour notifier les helpeurs concernés sur le serveur Discord Akoya.
+      </p>
+
+      <form class="request-form" id="serviceRequestForm">
+        <div class="field">
+          <label for="reqService">Service souhaité *</label>
+          <select class="select" id="reqService" name="service" required>
+            <option value="">-- Choisir un service --</option>
+            <option value="Coaching ciblé (Gratuit)">Coaching ciblé (Gratuit)</option>
+            <option value="Conseils box / compos / priorités (Gratuit)">Conseils box / compos / priorités (Gratuit)</option>
+            <option value="Accompagnement avancé (Gratuit sous conditions)">Accompagnement avancé (Gratuit sous conditions)</option>
+            <option value="Tri de Runes/Artéfacts (Payant)">Tri de Runes/Artéfacts (Payant)</option>
+            <option value="Préparation de compos (Payant)">Préparation de compos (Payant)</option>
+            <option value="Achat de pack du jeu avec réduction (Payant)">Achat de pack du jeu avec réduction (Payant)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reqDomain">Domaine / contenu</label>
+          <select class="select" id="reqDomain" name="domain">
+            <option value="">-- Non précisé / Autre --</option>
+            <option value="Arène">Arène</option>
+            <option value="PVE">PVE</option>
+            <option value="Labyrinthe">Labyrinthe</option>
+            <option value="Siège">Siège</option>
+            <option value="GVG World">GVG World</option>
+            <option value="Compo DJ (Donjon)">Compo DJ (Donjon)</option>
+            <option value="Compo siège">Compo siège</option>
+            <option value="Compo GVG">Compo GVG</option>
+            <option value="Compo arène">Compo arène</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reqDiscord">Pseudo Discord *</label>
+          <input
+            type="text"
+            class="input"
+            id="reqDiscord"
+            name="discordUsername"
+            placeholder="Ex. pseudo_discord"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="reqAvailability">Créneau / disponibilités</label>
+          <input
+            type="text"
+            class="input"
+            id="reqAvailability"
+            name="availability"
+            placeholder="Ex. Soirs après 20h30, dimanche après-midi..."
+          />
+        </div>
+
+        <div class="field">
+          <label for="reqBudget">Budget / tarif</label>
+          <input
+            type="text"
+            class="input"
+            id="reqBudget"
+            name="budget"
+            placeholder="Ex. Gratuit, Total après réduc : 75, à convenir..."
+          />
+        </div>
+
+        <div class="field field-full">
+          <div class="selected-packs-banner" id="selectedPacksBanner"></div>
+        </div>
+
+        <div class="field field-full">
+          <label for="reqContext">Contexte, objectifs ou détails de la demande *</label>
+          <textarea
+            class="textarea"
+            id="reqContext"
+            name="context"
+            placeholder="Précise ton besoin, tes teams/runes/packs souhaités ou toute information utile pour l'équipe..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <div class="status-msg" id="requestStatus" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary" id="submitRequestBtn">
+            Envoyer la demande sur Discord
+          </button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <script>
+    const AUTH_API = "https://akoya-auth.onrender.com";
+
     const menu = document.querySelector(".menu-dropdown");
     document.addEventListener("click", (e) => {
       if (menu && menu.open && !menu.contains(e.target)) {
@@ -685,6 +883,18 @@
 
     const packRowsContainer = document.getElementById("packRowsContainer");
     const packMultiSummary = document.getElementById("packMultiSummary");
+    const selectedPacksBanner = document.getElementById("selectedPacksBanner");
+
+    const reqService = document.getElementById("reqService");
+    const reqDomain = document.getElementById("reqDomain");
+    const reqDiscord = document.getElementById("reqDiscord");
+    const reqAvailability = document.getElementById("reqAvailability");
+    const reqBudget = document.getElementById("reqBudget");
+    const reqContext = document.getElementById("reqContext");
+    const requestForm = document.getElementById("serviceRequestForm");
+    const submitRequestBtn = document.getElementById("submitRequestBtn");
+    const requestStatus = document.getElementById("requestStatus");
+    const sessionBadge = document.getElementById("sessionBadge");
 
     function renderPackRows() {
       packRowsContainer.innerHTML = PACK_CATALOG.map((p, idx) => `
@@ -737,45 +947,173 @@
       return { items, totalPrice };
     }
 
+    function syncSelectedPacksBanner() {
+      const { items, totalPrice } = getSelectedPacksSummary();
+      if (!items.length) {
+        selectedPacksBanner.textContent = "";
+        selectedPacksBanner.classList.remove("visible");
+        return;
+      }
+      const listText = items.map((i) => `${i.qty}x ${i.label} (${i.subtotal})`).join(", ");
+      selectedPacksBanner.textContent = `Packs joints à la demande : ${listText} — Total prix après réduc : ${totalPrice}`;
+      selectedPacksBanner.classList.add("visible");
+    }
+
     function updatePackMultiSummary() {
       const { items, totalPrice } = getSelectedPacksSummary();
       if (!items.length) {
         packMultiSummary.textContent = "Sélection : aucun pack · Total prix après réduc : 0";
-        return;
+      } else {
+        const listText = items.map((i) => `${i.qty}x ${i.label} (${i.subtotal})`).join(" + ");
+        packMultiSummary.textContent = `${listText} · Total prix après réduc : ${totalPrice}`;
       }
-      const listText = items.map((i) => `${i.qty}x ${i.label} (${i.subtotal})`).join(" + ");
-      packMultiSummary.textContent = `${listText} · Total prix après réduc : ${totalPrice}`;
+      syncSelectedPacksBanner();
     }
 
     renderPackRows();
 
+    function getAuthToken() {
+      try {
+        const hash = window.location.hash || "";
+        const match = hash.match(/(?:^#|&)token=([^&]+)/);
+        if (match && match[1]) {
+          const decoded = decodeURIComponent(match[1]);
+          localStorage.setItem("akoya_token", decoded);
+          return decoded;
+        }
+        return localStorage.getItem("akoya_token") || "";
+      } catch {
+        return "";
+      }
+    }
+
+    async function hydrateUserFromSession() {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const r = await fetch(`${AUTH_API}/api/session`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!r.ok) return;
+        const data = await r.json();
+        const pseudo = data?.user?.globalName || data?.user?.username || "";
+        if (pseudo && !reqDiscord.value.trim()) {
+          reqDiscord.value = pseudo;
+        }
+        if (pseudo) {
+          sessionBadge.textContent = `Connecté en tant que ${pseudo}`;
+        }
+      } catch {
+        // Ignore si session indisponible
+      }
+    }
+
+    hydrateUserFromSession();
+
     document.querySelectorAll("[data-select-service]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const baseService = btn.getAttribute("data-select-service") || "";
+        const defaultBudget = btn.getAttribute("data-default-budget") || "";
         const modeSelectId = btn.getAttribute("data-mode-select") || "";
-        let extraDetail = "";
+
+        if (baseService) {
+          reqService.value = baseService;
+        }
 
         if (modeSelectId) {
           const modeSel = document.getElementById(modeSelectId);
           if (modeSel && modeSel.value) {
-            extraDetail = ` — Domaine : ${modeSel.value}`;
+            reqDomain.value = modeSel.value;
           }
         }
 
         if (btn.id === "btnSelectPackService") {
           const { items, totalPrice } = getSelectedPacksSummary();
           if (items.length > 0) {
-            const detail = items.map((i) => `${i.qty}x ${i.label}`).join(", ");
-            extraDetail = ` — ${detail} (Total prix après réduc : ${totalPrice})`;
+            reqBudget.value = `Total prix après réduc : ${totalPrice}`;
+            const packLines = items.map((i) => `- ${i.qty}x ${i.label} (après réduc : ${i.subtotal})`).join("\n");
+            if (!reqContext.value.trim()) {
+              reqContext.value = `Commande de packs :\n${packLines}\nTotal après réduc : ${totalPrice}`;
+            }
+          } else if (!reqBudget.value.trim()) {
+            reqBudget.value = "À calculer selon packs choisis";
           }
+          syncSelectedPacksBanner();
+        } else if (defaultBudget) {
+          reqBudget.value = defaultBudget;
         }
 
-        window.dispatchEvent(
-          new CustomEvent("akoya:service-selected", {
-            detail: { service: `${baseService}${extraDetail}` }
-          })
-        );
+        requestStatus.textContent = `Service sélectionné : ${baseService}`;
+        requestStatus.className = "status-msg status-info";
+
+        document.getElementById("demande-service")?.scrollIntoView({ behavior: "smooth" });
       });
+    });
+
+    requestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const serviceVal = reqService.value.trim();
+      const domainVal = reqDomain.value.trim();
+      const discordVal = reqDiscord.value.trim();
+      const availabilityVal = reqAvailability.value.trim();
+      const budgetVal = reqBudget.value.trim();
+      const contextVal = reqContext.value.trim();
+      const { items: selectedPacks, totalPrice: totalDiscountedPrice } = getSelectedPacksSummary();
+
+      if (!serviceVal || !discordVal || !contextVal) {
+        requestStatus.textContent = "Merci de renseigner le service, ton pseudo Discord et le contexte.";
+        requestStatus.className = "status-msg status-err";
+        return;
+      }
+
+      submitRequestBtn.disabled = true;
+      requestStatus.textContent = "Envoi de la demande sur Discord...";
+      requestStatus.className = "status-msg status-info";
+
+      try {
+        const token = getAuthToken();
+        const headers = { "Content-Type": "application/json" };
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+
+        const payload = {
+          service: serviceVal,
+          domain: domainVal,
+          availability: availabilityVal,
+          budget: budgetVal,
+          discordUsername: discordVal,
+          context: contextVal,
+          packs: serviceVal.toLowerCase().includes("pack") ? selectedPacks : [],
+          totalDiscountedPrice: serviceVal.toLowerCase().includes("pack") ? totalDiscountedPrice : 0
+        };
+
+        const res = await fetch(`${AUTH_API}/api/services/request`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Impossible d'envoyer la demande.");
+        }
+
+        requestStatus.textContent = "Demande envoyée avec succès sur Discord ! Les helpeurs concernés ont été notifiés.";
+        requestStatus.className = "status-msg status-ok";
+        requestForm.reset();
+        packRowsContainer.querySelectorAll(".pack-qty-input").forEach((inp) => {
+          inp.value = "0";
+        });
+        updatePackMultiSummary();
+        hydrateUserFromSession();
+      } catch (err) {
+        requestStatus.textContent = err?.message || "Erreur lors de l'envoi de la demande.";
+        requestStatus.className = "status-msg status-err";
+      } finally {
+        submitRequestBtn.disabled = false;
+      }
     });
   </script>
 </body>
